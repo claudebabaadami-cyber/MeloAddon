@@ -1,8 +1,5 @@
-name: Build MeloAddon
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main, master ]
+name: Build Forge Mod
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,14 +8,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: '8'
+      - uses: gradle/actions/setup-gradle@v3
+      - run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
         with:
-          gradle-version: '9.2.1'
-      - name: Build addon
-        run: gradle build --no-daemon
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: MeloAddon-jar
+          name: MeloAddon-Forge-1.12.2
           path: build/libs/*.jar
