@@ -311,7 +311,7 @@ func _open_jobs()->void:
         job_layer.add_child(job_panel)
     for child in job_panel.get_children():child.queue_free()
     job_panel.visible=true
-    var opts=[["Kurye teslimatı • ₺450","kurye"],["Mahalle temizliği • ₺300","temizlik"],["Market raf düzeni • ₺250","market"],["Kütüphane kitap teslimi • ₺280","kitap"],["Eczane paket taşıma • ₺320","eczane"],["Otobüs durağı bilgilendirme • ₺220","durak"]]
+    var opts=[["Kurye teslimatı • ₺450","kurye"],["Mahalle temizliği • ₺300","temizlik"],["Market raf düzeni • ₺250","market"],["Kütüphane kitap teslimi • ₺280","kitap"],["Eczane paket taşıma • ₺320","eczane"],["Otobüs durağı bilgilendirme • ₺220","durak"],["Kafe sipariş teslimi • ₺260","kafe"],["Park bakım desteği • ₺300","park"],["Mahalle yönlendirme • ₺200","rehber"],["Ev eşyası taşıma • ₺380","tasima"]]
     for i in range(opts.size()):
         var b=Button.new()
         b.text=opts[i][0];b.position=Vector2(10,12+i*65);b.size=Vector2(330,55)
@@ -335,7 +335,11 @@ func _start_job(job:String)->void:
         "market":Vector3(10,0,-2),
         "kitap":Vector3(-66,0,-42),
         "eczane":Vector3(42,0,-18),
-        "durak":Vector3(42,0,-42)
+        "durak":Vector3(42,0,-42),
+        "kafe":Vector3(34,0,10),
+        "park":Vector3(-24,0,48),
+        "rehber":Vector3(0,0,0),
+        "tasima":Vector3(10,0,-22)
     }
     job_target=destinations.get(job,Vector3(0,0,0))
     job_panel.visible=false
@@ -345,7 +349,7 @@ func _tick_jobs()->void:
     if active_job.is_empty():return
     var actor=game.vehicle.global_position if game.driving else game.player.global_position
     if actor.distance_to(job_target)<4.0:
-        var payouts={"kurye":450,"temizlik":300,"market":250,"kitap":280,"eczane":320,"durak":220}
+        var payouts={"kurye":450,"temizlik":300,"market":250,"kitap":280,"eczane":320,"durak":220,"kafe":260,"park":300,"rehber":200,"tasima":380}
         var reward=int(payouts.get(active_job,200))
         game.cash+=reward
         job_progress[active_job]=int(job_progress.get(active_job,0))+1
