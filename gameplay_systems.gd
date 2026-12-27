@@ -214,10 +214,11 @@ func _buy_decor(it:Dictionary)->void:
         _say("Dekor için ₺%d gerekiyor."%price)
         return
     game.cash-=price
+    var room_was_built=room_built
     home_furniture.append(String(it.name))
     _build_room()
-    _spawn_decor(String(it.name),home_furniture.size()-1)
-    _say("%s evine yerleştirildi. Mobilya sayısı: %d."%[String(it.name),home_furniture.size()])
+    if room_was_built:_spawn_decor(String(it.name),home_furniture.size()-1)
+    _say("%s evine eklendi. Mobilya sayısı: %d."%[String(it.name),home_furniture.size()])
     _refresh_hud()
 
 func _spawn_decor(item_name:String,index:int)->void:
@@ -524,6 +525,8 @@ func _build_room()->void:
     game._box(room_origin+Vector3(-3,0.55,-3),Vector3(2.8,1.1,1.4),Color(0.32,0.24,0.18))
     game._box(room_origin+Vector3(3,0.6,-3),Vector3(2,1.2,1.2),Color(0.2,0.28,0.48))
     game._box(room_origin+Vector3(0,0.8,3),Vector3(3,1.6,1.4),Color(0.72,0.68,0.58))
+    for i in range(2,home_furniture.size()):
+        _spawn_decor(String(home_furniture[i]),i)
 func _exit_home()->void:
     if inside:
         game.player.global_position=outside_pos;game.player.velocity=Vector3.ZERO;inside=false
