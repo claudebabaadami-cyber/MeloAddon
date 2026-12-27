@@ -506,6 +506,9 @@ func _toggle_vehicle() -> void:
         vehicle_speed = 0.0
         status_label.text = "Araçtan indin."
         return
+    if not vehicle.visible:
+        status_label.text = "Araç garajda saklı; garajdan geri çıkar."
+        return
     if player.global_position.distance_to(vehicle.global_position) <= 4.2:
         driving = true
         player.visible = false
@@ -606,6 +609,9 @@ func _load_game() -> void:
     set_vehicle_model(String(save_data.get_value("vehicle","model_id",vehicle_model_id)))
     if is_instance_valid(feature_system):
         feature_system.load_from_config(save_data)
+        var stored=bool(feature_system.vehicle_stored)
+        vehicle.visible=not stored
+        vehicle_collision_shape.disabled=stored
 
 
 func _make_street_props() -> void:
