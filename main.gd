@@ -10,6 +10,11 @@ var hair_style_index := 0
 var outfit_index := 0
 var camera: Camera3D
 var vehicle: CharacterBody3D
+var vehicle_body_mesh: MeshInstance3D
+var vehicle_cabin_mesh: MeshInstance3D
+var vehicle_collision_shape: CollisionShape3D
+var vehicle_model_id := "sedan"
+var vehicle_condition := 100.0
 var driving := false
 var yaw := 0.0
 var pitch := -0.22
@@ -201,11 +206,13 @@ func _make_vehicle() -> void:
     var shape := BoxShape3D.new()
     shape.size = Vector3(2.0, 1.25, 3.8)
     collider.shape = shape
+    vehicle_collision_shape=collider
     vehicle.add_child(collider)
     var car_body := MeshInstance3D.new()
     var body_mesh := BoxMesh.new()
     body_mesh.size = Vector3(2.0, 0.75, 3.8)
     car_body.mesh = body_mesh
+    vehicle_body_mesh=car_body
     var body_material := StandardMaterial3D.new()
     body_material.albedo_color = Color(0.72, 0.12, 0.1)
     car_body.material_override = body_material
@@ -215,6 +222,7 @@ func _make_vehicle() -> void:
     var cabin_mesh := BoxMesh.new()
     cabin_mesh.size = Vector3(1.55, 0.65, 1.8)
     cabin.mesh = cabin_mesh
+    vehicle_cabin_mesh=cabin
     var cabin_material := StandardMaterial3D.new()
     cabin_material.albedo_color = Color(0.22, 0.32, 0.4)
     cabin.material_override = cabin_material
@@ -446,6 +454,20 @@ func _interact() -> void:
         _:
             status_label.text = "Burada etkileşim yok."
 
+
+func set_vehicle_model(model_id:String)->void:
+    vehicle_model_id=model_id
+    var body_sizes={"sedan":Vector3(2.0,0.75,3.8),"hatch":Vector3(1.85,0.72,3.2),"minibus":Vector3(2.25,1.15,5.1),"scooter":Vector3(0.7,0.65,1.8)}
+    var collider_sizes={"sedan":Vector3(2.0,1.25,3.8),"hatch":Vector3(1.85,1.15,3.2),"minibus":Vector3(2.25,1.8,5.1),"scooter":Vector3(0.8,1.2,1.8)}
+    var cabin_sizes={"sedan":Vector3(1.55,0.65,1.8),"hatch":Vector3(1.45,0.6,1.45),"minibus":Vector3(1.9,0.95,2.8),"scooter":Vector3(0.0,0.0,0.0)}
+    if is_instance_valid(vehicle_body_mesh):vehicle_body_mesh.mesh.size=body_sizes.get(model_id,body_sizes.sedan)
+    if is_instance_valid(vehicle_collision_shape):vehicle_collision_shape.shape.size=collider_sizes.get(model_id,collider_sizes.sedan)
+    if is_instance_valid(vehicle_cabin_mesh):
+        vehicle_cabin_mesh.visible=model_id!="scooter"
+        if model_id!="scooter":vehicle_cabin_mesh.mesh.size=cabin_sizes.get(model_id,cabin_sizes.sedan)
+    vehicle_condition=100.0
+    if is_instance_valid(status_label):status_label.text="Araç modeli: %s"%model_id.capitalize()
+
 func _toggle_vehicle() -> void:
     if driving:
         driving = false
@@ -524,6 +546,8 @@ func _save_game() -> void:
     save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
     save_data.set_value("vehicle", "position", vehicle.global_position)
+    save_data.set_value("vehicle", "model_id", vehicle_model_id)
+    save_data.set_value("vehicle", "condition", vehicle_condition)
     if is_instance_valid(feature_system):
         feature_system.save_to_config(save_data)
     var result := save_data.save("user://yenikent_save.cfg")
@@ -547,6 +571,8 @@ func _load_game() -> void:
     _apply_hair_style()
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
+    vehicle_condition=float(save_data.get_value("vehicle","condition",vehicle_condition))
+    set_vehicle_model(String(save_data.get_value("vehicle","model_id",vehicle_model_id)))
     if is_instance_valid(feature_system):
         feature_system.load_from_config(save_data)
 
