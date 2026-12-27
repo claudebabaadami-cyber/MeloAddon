@@ -51,6 +51,7 @@ var day_clock := 0.0
 var graphics_profile := 0
 var lod_clock := 0.0
 var feature_system
+var ui_base_layout:Dictionary={}
 
 func _ready() -> void:
     _make_environment()
@@ -60,6 +61,8 @@ func _ready() -> void:
     _make_npcs()
     _make_mission_board()
     _make_mobile_ui()
+    get_viewport().size_changed.connect(_layout_mobile_ui)
+    _layout_mobile_ui()
     feature_system = load("res://gameplay_systems.gd").new()
     add_child(feature_system)
     feature_system.setup(self)
@@ -349,21 +352,25 @@ func _make_mobile_ui() -> void:
     hud_label.position = Vector2(20, 18)
     hud_label.add_theme_font_size_override("font_size", 22)
     layer.add_child(hud_label)
+    _register_ui_layout(hud_label)
     minimap=Control.new()
     minimap.set_script(load("res://minimap.gd"))
     minimap.position=Vector2(1080,18)
     minimap.size=Vector2(175,175)
     layer.add_child(minimap)
+    _register_ui_layout(minimap)
     prompt_label = Label.new()
     prompt_label.position = Vector2(20, 108)
     prompt_label.add_theme_font_size_override("font_size", 22)
     prompt_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
     layer.add_child(prompt_label)
+    _register_ui_layout(prompt_label)
     status_label = Label.new()
     status_label.position = Vector2(20, 150)
     status_label.add_theme_font_size_override("font_size", 22)
     status_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.75))
     layer.add_child(status_label)
+    _register_ui_layout(status_label)
     _make_move_button(layer, "◀", Vector2(28, 510), Vector2(-1, 0))
     _make_move_button(layer, "▶", Vector2(208, 510), Vector2(1, 0))
     _make_move_button(layer, "▲", Vector2(118, 420), Vector2(0, 1))
@@ -380,6 +387,30 @@ func _make_mobile_ui() -> void:
     hint.position = Vector2(20, 690)
     hint.add_theme_font_size_override("font_size", 18)
     layer.add_child(hint)
+    _register_ui_layout(hint)
+
+func _register_ui_layout(control:Control)->void:
+    ui_base_layout[control.get_instance_id()]={"node":control,"position":control.position,"size":control.size}
+
+func _layout_mobile_ui()->void:
+    if ui_base_layout.is_empty():return
+    var viewport_size=get_viewport().get_visible_rect().size
+    var scale_x=viewport_size.x/1280.0
+    var scale_y=viewport_size.y/720.0
+    var uniform_scale=minf(scale_x,scale_y)
+    for entry in ui_base_layout.values():
+        var control=entry.node as Control
+        if not is_instance_valid(control):continue
+        var base_position:Vector2=entry.position
+        var base_size:Vector2=entry.size
+        control.position=Vector2(base_position.x*scale_x,base_position.y*scale_y)
+        if base_size!=Vector2.ZERO:
+            control.size=Vector2(base_size.x*uniform_scale,base_size.y*uniform_scale)
+        if control is Button:
+            (control as Button).add_theme_font_size_override("font_size",maxi(12,int(18*uniform_scale)))
+    if is_instance_valid(hud_label):hud_label.add_theme_font_size_override("font_size",maxi(14,int(22*uniform_scale)))
+    if is_instance_valid(prompt_label):prompt_label.add_theme_font_size_override("font_size",maxi(14,int(22*uniform_scale)))
+    if is_instance_valid(status_label):status_label.add_theme_font_size_override("font_size",maxi(14,int(22*uniform_scale)))
 
 func _make_move_button(layer: CanvasLayer, caption: String, pos: Vector2, axis: Vector2) -> void:
     var button := Button.new()
@@ -387,6 +418,7 @@ func _make_move_button(layer: CanvasLayer, caption: String, pos: Vector2, axis: 
     button.position = pos
     button.size = Vector2(82, 82)
     layer.add_child(button)
+    _register_ui_layout(button)
     button.button_down.connect(func(): held_moves[caption] = axis; _refresh_move())
     button.button_up.connect(func(): held_moves.erase(caption); _refresh_move())
 
@@ -403,6 +435,7 @@ func _make_action_button(layer: CanvasLayer, caption: String, pos: Vector2, call
     button.position = pos
     button.size = Vector2(150, 76)
     layer.add_child(button)
+    _register_ui_layout(button)
     button.pressed.connect(callback)
 
 func _jump() -> void:
