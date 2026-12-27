@@ -307,6 +307,9 @@ func _drive_vehicle(delta: float) -> void:
     if vehicle.is_on_floor() and vehicle.velocity.y < 0.0:
         vehicle.velocity.y = -0.4
     vehicle.move_and_slide()
+    if vehicle.is_on_wall() and absf(vehicle_speed)>3.0:
+        vehicle_condition=maxf(0.0,vehicle_condition-delta*10.0)
+        vehicle_speed=move_toward(vehicle_speed,0.0,delta*4.0)
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
@@ -494,7 +497,7 @@ func _update_hud() -> void:
         return
     var hour := int(world_time)
     var minute := int((world_time - float(hour)) * 60.0)
-    var mode := "ARABA" if driving else ("KOŞU" if running else "YAYA")
+    var mode := ("ARABA %d%%" % int(vehicle_condition)) if driving else ("KOŞU" if running else "YAYA")
     var actor_position := vehicle.global_position if driving else player.global_position
     var mission_text := "Kurye teslimatı: %.0f m" % actor_position.distance_to(mission_target) if mission_active else "İş panosundan kurye görevi al"
     var extra := feature_system.hud_suffix() if is_instance_valid(feature_system) else ""
