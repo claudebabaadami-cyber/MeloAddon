@@ -7,6 +7,8 @@ var player_visual: MeshInstance3D
 var hair_visual: MeshInstance3D
 var hair_material: StandardMaterial3D
 var hair_style_index := 0
+var emote_timer := 0.0
+var emote_kind := 0
 var outfit_index := 0
 var camera: Camera3D
 var vehicle: CharacterBody3D
@@ -749,12 +751,25 @@ func _set_rain_effect(enabled:bool)->void:
 
 
 
+func play_emote(index:int)->void:
+    emote_kind=clampi(index,0,4)
+    emote_timer=1.7
+
 func _animate_player(delta:float)->void:
     if not is_instance_valid(player_visual):return
     var moving=move_vec.length()>0.08 and not driving
     var target_bob=sin(stats_clock*10.0)*0.045 if moving else 0.0
     player_visual.position.y=move_toward(player_visual.position.y,target_bob,delta*0.35)
     player_visual.rotation.z=move_toward(player_visual.rotation.z,-move_vec.x*0.07 if moving else 0.0,delta*0.8)
+    player_visual.rotation.x=move_toward(player_visual.rotation.x,0.0,delta*0.8)
+    if emote_timer>0.0:
+        emote_timer=maxf(0.0,emote_timer-delta)
+        match emote_kind:
+            0:player_visual.rotation.z=sin(emote_timer*8.0)*0.16
+            1:player_visual.rotation.x=0.12
+            2:player_visual.position.y=0.10+sin(emote_timer*10.0)*0.035
+            3:player_visual.rotation.z=0.18;player_visual.position.y=-0.04
+            4:player_visual.rotation.z=-0.14;player_visual.position.y=-0.03
 
 func apply_hair_style(index:int)->void:
     hair_style_index=clampi(index,0,3)
