@@ -1,15 +1,23 @@
 # Istanbul Open City (Android)
 
-A mobile 3D Turkish-city sandbox prototype made with Godot 4.3.
+Türkiye'den esinlenen kurgusal Yenikent'te geçen açık dünya şehir simülasyonu prototipi. Godot 4.3 ile geliştiriliyor.
 
-## Current prototype
-- Procedurally assembled city blocks, roads, buildings, a landmark tower, and waterfront
-- Third-person capsule character and camera
-- On-screen touch movement controls
-- Touch-drag camera rotation
-- Android arm64 APK export through GitHub Actions
+## Mevcut prototip
+- Prosedürel şehir blokları, yollar, binalar, simge kule ve kıyı alanı
+- Üçüncü şahıs karakter ve kamera
+- Ekran üstü dokunmatik hareket kontrolleri
+- Dokunmatik sürükleme ile kamera dönüşü
+- Android ARM64 APK dışa aktarma için GitHub Actions
 
-## Build
-Push to `main` or run the **Build Android APK** workflow manually from GitHub Actions. The workflow exports `build/IstanbulOpenCity.apk` and publishes it as an artifact.
+## Tasarım dokümanı
+Tam Game Design & Technical Design Document (Türkçe): [docs/GDD_TR.md](docs/GDD_TR.md)
 
-This is an early playable foundation; vehicle driving, missions, richer Istanbul assets, and game systems are planned next.
+GDD'de yer alan araç, NPC, ekonomi, ev yaşamı, wanted/acil servis ve içerik sistemleri planlanan geliştirme kapsamıdır; hepsi prototipte henüz uygulanmış değildir.
+
+## Android APK build
+- `main` dalına push edilince veya GitHub Actions içindeki **Build Android APK** workflow'u manuel çalıştırılınca build başlar.
+- Çıktı: `build/IstanbulOpenCity.apk`
+- Workflow artifact adı: `IstanbulOpenCity-APK`
+
+## Yol haritası
+MVP: tek mahallede oynanabilir mobil prototip → günlük yaşam ve etkileşim → araç/acil servis sistemleri → yeni bölgeler ve polish.
