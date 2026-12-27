@@ -101,7 +101,7 @@ func _make_city() -> void:
             _box(Vector3(px, 0.02, pz), Vector3(24, 0.05, 6.5), Color(0.12, 0.13, 0.15))
             if (x != 0 or z != 0) and abs(x) < 4 and abs(z) < 4:
                 var height := 5.0 + float((abs(x * 7 + z * 11) % 4)) * 2.4
-                var wall_color := [Color(0.73, 0.62, 0.49), Color(0.62, 0.68, 0.72), Color(0.78, 0.73, 0.62)][abs(x + z) % 3]
+                var wall_color: Color = [Color(0.73, 0.62, 0.49), Color(0.62, 0.68, 0.72), Color(0.78, 0.73, 0.62)][abs(x + z) % 3]
                 _building(Vector3(px + 8.2, height / 2.0, pz + 8.2), Vector3(8.4, height, 8.4), wall_color)
                 _building(Vector3(px - 8.2, height / 2.0, pz - 8.2), Vector3(8.4, height + 2.0, 8.4), wall_color.darkened(0.08))
     # Named interactive storefronts in the starting neighborhood.
@@ -648,7 +648,7 @@ func _update_hud() -> void:
     var mode := ("ARABA %d%%" % int(vehicle_condition)) if driving else ("KOŞU" if running else "YAYA")
     var actor_position := vehicle.global_position if driving else player.global_position
     var mission_text := "Kurye teslimatı: %.0f m" % actor_position.distance_to(mission_target) if mission_active else "İş panosundan kurye görevi al"
-    var extra := feature_system.hud_suffix() if is_instance_valid(feature_system) else ""
+    var extra: String = feature_system.hud_suffix() if is_instance_valid(feature_system) else ""
     hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%\n%s\n%s" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy), mission_text, extra]
 
 
@@ -855,7 +855,7 @@ func _apply_distance_lod() -> void:
     if not is_instance_valid(player) or not is_instance_valid(vehicle):
         return
     var origin := vehicle.global_position if driving else player.global_position
-    var npc_range := [28.0, 48.0, 70.0][graphics_profile]
+    var npc_range: float = [28.0, 48.0, 70.0][graphics_profile]
     for agent in npc_agents:
         var npc_node: MeshInstance3D = agent.node
         npc_node.visible = origin.distance_to(npc_node.global_position) <= npc_range
