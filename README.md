@@ -11,10 +11,11 @@ Türkiye'den esinlenen kurgusal Yenikent'te geçen açık dünya şehir simülas
 - Mobil grafik profilleri (Düşük/Orta/Yüksek), FPS sınırı, düşük maliyetli ışıklandırma
 - Mesafeye göre mesh görünürlük LOD'u ve uzak NPC görünürlük/AI bütçesi
 
-## Tasarım dokümanı
-Tam Game Design & Technical Design Document (Türkçe): [docs/GDD_TR.md](docs/GDD_TR.md)
+## Tasarım dokümanları
+- [Mevcut prototip GDD](docs/GDD_TR.md)
+- [Geniş kapsamlı Türkiye temalı açık dünya GDD + teknik tasarım](docs/GDD_YENIKENT_OPEN_WORLD_TR.md)
 
-GDD'de yer alan araç, NPC, ekonomi, ev yaşamı, wanted/acil servis ve içerik sistemleri planlanan geliştirme kapsamıdır; hepsi prototipte henüz uygulanmış değildir.
+Dokümanlarda listelenen sistemler tasarım kapsamı/roadmap'tir; tüm özellikler APK'ya henüz uygulanmış değildir.
 
 ## Android APK build
 - `main` dalına push edilince veya GitHub Actions içindeki **Build Android APK** workflow'u manuel çalıştırılınca build başlar.
