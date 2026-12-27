@@ -500,12 +500,29 @@ func _social_greet(n:String)->void:
     friends[n]=mini(100,score+3)
 
 func _social_directions(n:String)->void:
-    var routes=["Meydana ulaşmak için ana cadde boyunca ilerle; tabelaları izle.","Çarşı yönü için iki sokak ileride sağa dön.","Sahil yoluna gitmek için kuzeye çıkan ana yolu takip et."]
+    var npc_pos:Vector3=Vector3.ZERO
+    for item in game.interactables:
+        if String(item.get("name",""))==n and String(item.get("kind",""))=="npc":
+            npc_pos=item.get("position",Vector3.ZERO)
+            break
+    var player_pos:Vector3=game.player.global_position
+    var dx:float=player_pos.x-npc_pos.x
+    var dz:float=player_pos.z-npc_pos.z
+    var first:String="kuzeye"
+    var second:String="doğuya"
+    if absf(dx)>absf(dz):
+        first="doğuya" if dx>0 else "batıya"
+        second="kuzeye" if dz<0 else "güneye"
+    else:
+        first="kuzeye" if dz<0 else "güneye"
+        second="doğuya" if dx>0 else "batıya"
+    var route="Meydana gitmek için önce %s ana cadde boyunca ilerle, sonra %s dön. Tabelaları izlersen meydana ulaşırsın."%[first,second]
     var trait=String(traits.get(n,"meraklı"))
-    if trait=="aceleci":_say("%s: Hızlıca ana caddeye çık, çarşı tabelasını takip et!"%n)
-    elif trait=="şüpheci":_say("%s: Tarif edebilirim: %s"%[n,String(routes[randi()%routes.size()])])
-    elif trait=="korkak":_say("%s: Görevli tabelalarını takip et; güvenli ana yoldan git."%n)
-    else:_say("%s: %s"%[n,String(routes[randi()%routes.size()])])
+    if trait=="aceleci":_say("%s: Kısaca: %s; hızlıca ana caddeye çık!"%[n,route])
+    elif trait=="şüpheci":_say("%s: Tarif verebilirim. %s"%[n,route])
+    elif trait=="korkak":_say("%s: Güvenli ana yolu kullan. %s"%[n,route])
+    elif trait=="kaba":_say("%s: Ne alaka? Neyse, %s"%[n,route])
+    else:_say("%s: %s"%[n,route])
 
 func _social_phone(n:String)->void:
     var trait=String(traits.get(n,"meraklı"))
