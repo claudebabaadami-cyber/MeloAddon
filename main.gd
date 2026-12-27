@@ -354,6 +354,14 @@ func _interact() -> void:
         status_label.text = "Bir dükkan, kişi veya araca yaklaş."
         return
     match item.kind:
+        "mission_board":
+            if mission_active:
+                status_label.text = "Kurye işi zaten aktif. Hedefe git!"
+            else:
+                mission_active = true
+                if is_instance_valid(mission_marker):
+                    mission_marker.visible = true
+                status_label.text = "Kurye işi başladı! Paket teslim noktasına ulaş."
         "shop":
             if cash >= 80:
                 cash -= 80
@@ -403,8 +411,10 @@ func _update_hud() -> void:
         return
     var hour := int(world_time)
     var minute := int((world_time - float(hour)) * 60.0)
-    var mode := "ARABA" if driving else "YAYA"
-    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy)]
+    var mode := "ARABA" if driving else ("KOŞU" if running else "YAYA")
+    var actor_position := vehicle.global_position if driving else player.global_position
+    var mission_text := "Kurye teslimatı: %.0f m" % actor_position.distance_to(mission_target) if mission_active else "İş panosundan kurye görevi al"
+    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%\n%s" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy), mission_text]
 
 
 func _make_mission_board() -> void:
