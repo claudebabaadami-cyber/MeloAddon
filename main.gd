@@ -550,6 +550,26 @@ func _interact() -> void:
         "npc":
             var lines := ["Selam! Yenikent'e hoş geldin.", "Şu caddeyi takip edersen çarşıya ulaşırsın.", "Bugün hava güzel, değil mi?", "Biraz acelem var, sonra konuşuruz."]
             status_label.text = "%s: %s" % [item.name, lines[randi() % lines.size()]]
+        "npc_service":
+            match String(item.get("role", "")):
+                "polis":
+                    status_label.text = "Polis memuru: Yenikent'te güvenli kal. Kaybolduysan meydan yönünü tarif edebilirim. Acil durumlarda şehir servisleri menüsünü kullan."
+                "doktor":
+                    if cash >= 80:
+                        cash -= 80
+                        energy = minf(100.0, energy + 35.0)
+                        if is_instance_valid(feature_system):
+                            feature_system.cold = maxf(0.0, feature_system.cold - 35.0)
+                            feature_system.illness = maxf(0.0, feature_system.illness - 35.0)
+                        status_label.text = "Doktor: Muayene tamamlandı; enerji ve rahatsızlık göstergelerin iyileşti. ₺80 ödendi."
+                    else:
+                        status_label.text = "Doktor: Muayene ücreti ₺80. Bakiye yetersiz."
+                "itfaiye":
+                    status_label.text = "İtfaiyeci: Yangın veya duman fark edersen güvenli mesafede kal ve itfaiye çağrısı yap. İstersen ETKİLEŞ ile eğitim amaçlı tatbikat başlat."
+                    if is_instance_valid(feature_system):
+                        feature_system._dispatch("itfaiye", 16.0)
+                _:
+                    status_label.text = "%s: Şehir hizmetleri için buradayım." % item.name
         "vehicle":
             _toggle_vehicle()
         _:
