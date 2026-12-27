@@ -95,6 +95,16 @@
 - Altyazı, kamera sarsıntısı ve efekt azaltma; yerel sürüm etiketli kayıt ve migration.
 
 ## 10. Teknik mimari (Godot 4.3)
+
+### 10.1 Mobil grafik/perf profilleri (prototip uygulaması)
+- Düşük/Orta/Yüksek grafik profilleri oyun içi GRAFİK düğmesiyle çevrilir.
+- FPS sınırları sırasıyla 30/45/60; bunlar hedef üst sınırdır, cihazda sabit FPS garantisi değildir.
+- Mesh görünürlük mesafeleri profillere göre 70/115/175 metre; uzak NPC görünürlüğü ve hareket bütçesi 28/48/70 metre.
+- Glow, SSAO ve SSIL kapalı tutulur; düşük/orta profilde yönlü ışık gölgesi kapalı, yüksek profilde etkin.
+- Godot GL Compatibility renderer ve ARM64 hedefi korunur. Texture importta ETC2/ASTC mobil sıkıştırma seçeneği kullanılır.
+- GTA 5 görsel hissi hedefi stil, renk paleti, şehir silüeti ve materyal dili düzeyindedir; gerçek GTA 5 asset/model kopyalama veya mobil cihazda aynı kalite vaadi değildir.
+- Sonraki optimizasyonlar: sector streaming, occlusion culling, GPU instancing, texture atlas, NPC pooling, araç/karakter için çok kademeli mesh LOD ve cihaz bazlı profiler ölçümü.
+
 Önerilen yapı:
 - scenes/world, player, vehicles, npc, interiors, ui
 - scripts/world, player, vehicles, npc, dialogue, economy, wanted, emergency, save
