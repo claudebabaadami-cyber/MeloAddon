@@ -283,8 +283,8 @@ func handle_interaction(item:Dictionary)->bool:
     var n=String(item.get("name",""))
     if k=="npc":_dialogue(n);return true
     if k=="home":_enter_home();return true
-    if k=="clothes":_change_clothes();return true
-    if k=="barber":_say("Berber: görünüm presetleri. Saç ve aksesuar seçenekleri ileride genişletilir.");return true
+    if k=="clothes":_open_clothing_shop();return true
+    if k=="barber":_open_barber();return true
     if k=="food":_buy_food();return true
     if k in ["nuts","phone","pharmacy","hospital","police","firestation","bank","mall","parking","bus","taxi","garage","service_vehicle"]:
         _place(k,n);return true
@@ -380,10 +380,45 @@ func _purchase(label:String,cost:int,gain:float)->void:
         game.cash-=cost;game.hunger=minf(100,game.hunger+gain);_say("%s aldın (-₺%d)."%[label,cost])
     else:_say("Bakiye yetersiz; sistemler menüsünde veresiye seç.")
 func _change_clothes()->void:
-    if game.cash<250:_say("Kıyafet için ₺250 gerekir.");return
-    game.cash-=250;game.outfit_index=(game.outfit_index+1)%colors.size()
-    if is_instance_valid(game.player_body_material):game.player_body_material.albedo_color=colors[game.outfit_index]
-    _say("Kıyafet presetini değiştirdin. Mont/kazak hava uyumu simüle edilir.")
+    _open_clothing_shop()
+
+func _open_clothing_shop()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="KIYAFETÇİ • PRESET SEÇ"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var names=["Mavi günlük","Kırmızı mont","Yeşil kazak","Sarı yağmurluk","Koyu şehir"]
+    for i in range(names.size()):
+        var idx=i
+        _commerce_button(names[i]+" • ₺250",48.0+float(i)*52.0,func():game.change_outfit_to(idx))
+    _commerce_button("KAPAT",330,_commerce_close)
+
+func _open_barber()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="BERBER • SAÇ STİLİ"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var names=["Kısa saç","Dalgalı","Kıvırcık","Tıraşlı"]
+    for i in range(names.size()):
+        var idx=i
+        _commerce_button(names[i]+" • ₺150",48.0+float(i)*58.0,func():_set_hair_style(idx))
+    _commerce_button("KAPAT",330,_commerce_close)
+
+func _set_hair_style(index:int)->void:
+    if index==game.hair_style_index:
+        _say("Bu saç stili zaten seçili.")
+        return
+    if game.cash<150:
+        _say("Berber için ₺150 gerekiyor.")
+        return
+    game.cash-=150
+    game.apply_hair_style(index)
+    _say("Saç stili değiştirildi; ₺150 ödendi.")
+    _refresh_hud()
 
 func _enter_home()->void:
     if inside:_exit_home();return
