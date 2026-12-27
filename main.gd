@@ -271,6 +271,16 @@ func _make_npcs() -> void:
         npc.position = npc_positions[i]
         add_child(npc)
         interactables.append({"name": npc_names[i], "kind": "npc", "position": Vector3(npc_positions[i].x, 0, npc_positions[i].z)})
+        npc_agents.append({
+            "node": npc,
+            "home": npc_positions[i],
+            "goal": npc_positions[i],
+            "timer": randf_range(1.0, 3.0),
+            "direction": Vector3.ZERO,
+            "panic": false,
+            "panic_timer": 0.0,
+            "panic_cooldown": 0.0
+        })
 
     # Dedicated city-service NPCs: recognizable uniforms and role-based interaction.
     _make_service_npc("Polis Memuru", "polis", Vector3(-18, 0.95, 6), Color(0.12, 0.22, 0.58), Color(0.08, 0.12, 0.3))
@@ -771,8 +781,15 @@ func _make_lamp(pos: Vector3) -> void:
     add_child(bulb)
 
 func _tick_npc_agents(delta:float)->void:
+    var actor_position:Vector3 = vehicle.global_position if driving else player.global_position
     for agent in npc_agents:
         var npc_node:MeshInstance3D=agent.node
+        agent.panic_cooldown=maxf(0.0,float(agent.get("panic_cooldown",0.0))-delta)
+        # Pedestrians react to a player sprinting very close, then return to their local route.
+        if running and not driving and actor_position.distance_to(npc_node.global_position)<2.4 and not bool(agent.get("panic",false)) and float(agent.panic_cooldown)<=0.0:
+            agent.panic=true
+            agent.panic_timer=2.2
+            agent.panic_cooldown=5.0
         if bool(agent.get("panic",false)):
             var player_pos=player.global_position
             var flee=Vector3(npc_node.global_position.x-player_pos.x,0,npc_node.global_position.z-player_pos.z).normalized()
