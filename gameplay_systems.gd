@@ -519,7 +519,13 @@ func _action(a:String)->void:
         "dealer":_open_car_dealer()
         "inventory":_open_inventory()
         "jobs":_open_jobs()
-        "event":wanted=mini(5,wanted+1);wanted_left=35;_say("Kurmaca şehir olayı: aranma %d/5. Polis tepkisi görev seviyesinde soyut."%wanted)
+        "event":
+            wanted=mini(5,wanted+1)
+            wanted_left=35
+            for agent in game.npc_agents:
+                agent["panic"]=true
+                agent["panic_timer"]=18.0
+            _say("Kurmaca güvenlik olayı başladı: aranma %d/5. Yayalar kısa süreli güvenli alana yöneliyor."%wanted)
         "close":
             if inside:_exit_home()
             panel.visible=false
