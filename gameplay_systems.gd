@@ -481,7 +481,7 @@ func _dialogue(n:String)->void:
     commerce_panel.add_child(title)
     _commerce_button("Selamlaş / sohbet et",52,_social_greet.bind(n))
     _commerce_button("Yol tarifi sor",106,_social_directions.bind(n))
-    _commerce_button("Telefonundan arama rica et",160,_social_phone.bind(n))
+    _commerce_button("Telefonumun şarjı bitti • arama rica et",160,_social_phone.bind(n))
     _commerce_button("Küçük yardım iste",214,_social_help.bind(n))
     _commerce_button("Vedalaş",268,_commerce_close)
 
@@ -511,14 +511,14 @@ func _social_phone(n:String)->void:
     var trait=String(traits.get(n,"meraklı"))
     if trait=="yardımsever" or int(friends.get(n,0))>=45:
         inventory["telefon_gorusmesi"]=int(inventory.get("telefon_gorusmesi",0))+1
-        _say("%s telefonunu kısa süreli kullanmana izin verdi. Çantana görüşme izni eklendi."%n)
+        _say("%s: Şarjın bittiyse kısa bir arama yapabilirsin. Görüşme izni çantana eklendi."%n)
         friends[n]=mini(100,int(friends.get(n,0))+5)
     elif trait=="şüpheci":
-        _say("%s: Kiminle ve neden arayacağını açıklar mısın? Rica şimdilik reddedildi."%n)
+        _say("%s: Telefonumun şarjı bitmiş değil; kiminle ve neden arayacaksın? Şimdilik emin değilim."%n)
     elif trait=="korkak":
-        _say("%s: Üzgünüm, telefonumu veremem. Yakındaki görevliye danış."%n)
+        _say("%s: Şarjın bitmiş, anlıyorum ama telefonumu paylaşamam. Yakındaki görevliye danış."%n)
     else:
-        _say("%s: Şu an telefonumu paylaşamam."%n)
+        _say("%s: Kusura bakma, telefonum yanımda değil / şu an paylaşamam."%n)
 
 func _social_help(n:String)->void:
     var score=int(friends.get(n,0))
