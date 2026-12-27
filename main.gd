@@ -30,6 +30,7 @@ var world_time := 9.0
 var status_label: Label
 var prompt_label: Label
 var hud_label: Label
+var minimap:Control
 var interactables: Array[Dictionary] = []
 var touch_look_id := -1
 var stats_clock := 0.0
@@ -273,6 +274,7 @@ func _physics_process(delta: float) -> void:
         _move_player(delta)
     _update_camera()
     _animate_player(delta)
+    if is_instance_valid(minimap):minimap.set_player_world_position(vehicle.global_position if driving else player.global_position)
     if is_instance_valid(rain_particles):rain_particles.global_position=player.global_position+Vector3(0,7,0)
     day_clock+=delta
     if day_clock>=1.0:
@@ -338,6 +340,11 @@ func _make_mobile_ui() -> void:
     hud_label.position = Vector2(20, 18)
     hud_label.add_theme_font_size_override("font_size", 22)
     layer.add_child(hud_label)
+    minimap=Control.new()
+    minimap.set_script(load("res://minimap.gd"))
+    minimap.position=Vector2(1080,18)
+    minimap.size=Vector2(175,175)
+    layer.add_child(minimap)
     prompt_label = Label.new()
     prompt_label.position = Vector2(20, 108)
     prompt_label.add_theme_font_size_override("font_size", 22)
