@@ -12,6 +12,8 @@ var wanted=0
 var wanted_left=0.0
 var taxi_left=0.0
 var taxi_arrived=false
+var taxi_vehicle:Node3D
+var taxi_target:Vector3=Vector3.ZERO
 var bill=0
 var water=0.0
 var electricity=0.0
@@ -527,13 +529,70 @@ func _exit_home()->void:
 
 func _call_taxi()->void:
     if taxi_arrived:
+        _open_taxi_destinations()
+    elif taxi_left<=0.0:
+        taxi_target=game.player.global_position
+        _spawn_taxi()
+        taxi_left=12.0
         taxi_arrived=false
-        if game.cash>=100:
-            game.cash-=100;game.player.global_position+=Vector3(45,0,25);game.player.velocity=Vector3.ZERO
-            _say("Taksiyle hedef durağa gittin (-₺100).")
-        else:_say("Taksi ücreti ₺100; bakiye yetersiz.")
-    elif taxi_left<=0:taxi_left=7;_say("Taksi tag ile çağrıldı; birkaç saniye içinde durağa varacak.")
-    else:_say("Taksi yolda; %.1f sn kaldı."%taxi_left)
+        _say("TAG taksisi çağrıldı; araç konumuna doğru geliyor.")
+    else:
+        _say("Taksi yolda; tahmini kalan %.1f sn."%taxi_left)
+
+func _spawn_taxi()->void:
+    if is_instance_valid(taxi_vehicle):taxi_vehicle.queue_free()
+    taxi_vehicle=Node3D.new()
+    taxi_vehicle.position=Vector3(-42,0.55,-42)
+    var body=MeshInstance3D.new()
+    var body_mesh=BoxMesh.new()
+    body_mesh.size=Vector3(2.0,0.75,3.8)
+    body.mesh=body_mesh
+    var yellow=StandardMaterial3D.new()
+    yellow.albedo_color=Color(0.92,0.72,0.12)
+    body.material_override=yellow
+    taxi_vehicle.add_child(body)
+    var cabin=MeshInstance3D.new()
+    var cabin_mesh=BoxMesh.new()
+    cabin_mesh.size=Vector3(1.5,0.65,1.8)
+    cabin.mesh=cabin_mesh
+    cabin.position=Vector3(0,0.72,-0.15)
+    var glass=StandardMaterial3D.new()
+    glass.albedo_color=Color(0.2,0.3,0.38)
+    cabin.material_override=glass
+    taxi_vehicle.add_child(cabin)
+    var sign=MeshInstance3D.new()
+    var sign_mesh=BoxMesh.new()
+    sign_mesh.size=Vector3(0.6,0.16,0.3)
+    sign.mesh=sign_mesh
+    sign.position=Vector3(0,1.12,0)
+    sign.material_override=yellow
+    taxi_vehicle.add_child(sign)
+    game.add_child(taxi_vehicle)
+
+func _open_taxi_destinations()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="TAKSİ • GİDİŞ NOKTASI"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    _commerce_button("Çarşı • ₺100",52,func():_taxi_trip(Vector3(72,1,24),"Çarşı",100))
+    _commerce_button("Sahil • ₺150",106,func():_taxi_trip(Vector3(0,1,-96),"Sahil",150))
+    _commerce_button("Konut mahallesi • ₺80",160,func():_taxi_trip(Vector3(-72,1,-24),"Konut mahallesi",80))
+    _commerce_button("Kapat",214,_commerce_close)
+
+func _taxi_trip(destination:Vector3,label:String,fare:int)->void:
+    if game.cash<fare:
+        _say("Taksi ücreti ₺%d; bakiye yetersiz."%fare)
+        return
+    game.cash-=fare
+    game.player.global_position=destination
+    game.player.velocity=Vector3.ZERO
+    taxi_arrived=false
+    if is_instance_valid(taxi_vehicle):taxi_vehicle.queue_free()
+    commerce_panel.visible=false
+    _say("Taksiyle %s noktasına ulaştın. Ücret ₺%d."%[label,fare])
+    _refresh_hud()
 func _ride_bus()->void:
     _commerce_clear()
     commerce_panel.visible=true
@@ -616,9 +675,20 @@ func tick(delta:float)->void:
     if wanted_left>0:
         wanted_left-=delta
         if wanted_left<=0:wanted=maxi(0,wanted-1);wanted_left=0;_say("Kurmaca olay kapandı; aranma %d/5."%wanted)
-    if taxi_left>0:
-        taxi_left-=delta
-        if taxi_left<=0:taxi_arrived=true;_say("Taksi durağa geldi; TAG çağrısını tekrar seçerek yolculuk yap.")
+    if taxi_left>0.0:
+        taxi_left=maxf(0.0,taxi_left-delta)
+        if is_instance_valid(taxi_vehicle):
+            var to_target=taxi_target-taxi_vehicle.global_position
+            to_target.y=0.0
+            if to_target.length()>3.0:
+                var travel=to_target.normalized()
+                taxi_vehicle.global_position+=travel*delta*18.0
+                taxi_vehicle.rotation.y=atan2(-travel.x,-travel.z)
+            else:
+                taxi_left=0.0
+        if taxi_left<=0.0:
+            taxi_arrived=true
+            _say("TAG taksisi yanına geldi; ETKİLEŞ menüsünden gideceğin hattı seç.")
     focus_left=maxf(0,focus_left-delta);focus_cooldown=maxf(0,focus_cooldown-delta)
     bill_clock+=delta
     if bill_clock>=180:
