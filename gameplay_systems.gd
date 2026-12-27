@@ -21,6 +21,9 @@ var bill=0
 var water=0.0
 var electricity=0.0
 var bill_clock=0.0
+var bill_overdue_time=0.0
+var power_cut=false
+var water_cut=false
 var cold=0.0
 var illness=0.0
 var focus_left=0.0
@@ -740,14 +743,23 @@ func _action(a:String)->void:
     match a:
         "sleep":game.energy=100;game.hunger=maxf(0,game.hunger-4);game.world_time=fmod(game.world_time+8,24);_say("Uyudun: enerji yenilendi, oyun saati ilerledi.")
         "cook":
-            if game.cash>=65:game.cash-=65;game.hunger=minf(100,game.hunger+38);game.thirst=minf(100,game.thirst+8);electricity+=1;_say("Mutfakta yemek pişirdin (-₺65).")
+            if power_cut:_say("Elektrik hizmeti kapalı; yemek pişirmek için faturayı öde.")
+            elif game.cash>=65:game.cash-=65;game.hunger=minf(100,game.hunger+38);game.thirst=minf(100,game.thirst+8);electricity+=1;_say("Mutfakta yemek pişirdin (-₺65).")
             else:_say("Malzeme için ₺65 gerekir.")
-        "wash":water+=1;_say("Ellerini yıkadın; su sayacı arttı.")
-        "tv":electricity+=2;game.energy=minf(100,game.energy+4);_say("TV izledin; elektrik tüketimi arttı.")
+        "wash":
+            if water_cut:_say("Su hizmeti kapalı: faturayı ödeyerek yeniden açabilirsin.")
+            else:water+=1;_say("Ellerini yıkadın; su sayacı arttı.")
+        "tv":
+            if power_cut:_say("Elektrik hizmeti kapalı: faturayı ödeyerek yeniden açabilirsin.")
+            else:electricity+=2;game.energy=minf(100,game.energy+4);_say("TV izledin; elektrik tüketimi arttı.")
         "bill":
             if bill<=0:bill=int(120+water*18+electricity*14)
-            if game.cash>=bill:game.cash-=bill;_say("Su/elektrik faturası ₺%d ödendi."%bill);bill=0;water=0;electricity=0
-            else:_say("Fatura ₺%d. Gecikmede ev hizmetleri oyun içinde kısıtlanır."%bill)
+            if game.cash>=bill:
+                game.cash-=bill
+                _say("Su/elektrik faturası ₺%d ödendi. Hizmetler yeniden açıldı."%bill)
+                bill=0;water=0;electricity=0;bill_overdue_time=0.0;power_cut=false;water_cut=false
+            else:
+                _say("Fatura ₺%d. Gecikmede su/elektrik hizmetleri kısıtlanabilir."%bill)
         "credit":
             if debt<600:
                 var amount=mini(200,600-debt);debt+=amount;game.cash+=amount
@@ -812,8 +824,22 @@ func tick(delta:float)->void:
     focus_left=maxf(0,focus_left-delta);focus_cooldown=maxf(0,focus_cooldown-delta)
     bill_clock+=delta
     if bill_clock>=180:
-        bill_clock=0;bill+=int(100+water*12+electricity*10);water=0;electricity=0
+        bill_clock=0
+        bill+=int(100+water*12+electricity*10)
+        water=0;electricity=0
+        if bill>0:bill_overdue_time=0.0
         _say("Dönem faturası ₺%d oluştu. SİSTEMLER > FATURA/ÖDE."%bill)
+    if bill>0:
+        bill_overdue_time+=delta
+        if bill_overdue_time>=120.0 and not power_cut:
+            power_cut=true
+            _say("Fatura gecikmesi: elektrik hizmeti oyun içinde kısıtlandı. Ödeme yapınca açılır.")
+        if bill_overdue_time>=240.0 and not water_cut:
+            water_cut=true
+            _say("Fatura uzun süre gecikti: su hizmeti oyun içinde kısıtlandı. Ödeme yapınca açılır.")
+    if power_cut:
+        game.energy=maxf(0.0,game.energy-delta*0.001)
+
     for i in range(events.size()-1,-1,-1):
         var event:Dictionary=events[i]
         event.timer=float(event.timer)-delta
@@ -846,11 +872,11 @@ func tick(delta:float)->void:
     if illness>0:game.energy=maxf(0,game.energy-delta*0.002)
 
 func hud_suffix()->String:
-    return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,int(cold),int(friends.get("Murat",0))]
+    return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Hizmet: %s/%s • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,("KAPALI" if power_cut else "AÇIK"),("KAPALI" if water_cut else "AÇIK"),int(cold),int(friends.get("Murat",0))]
 func save_to_config(cfg:ConfigFile)->void:
-    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","active_job",active_job);cfg.set_value("systems","job_target",job_target);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture);cfg.set_value("systems","vehicle_stored",vehicle_stored);cfg.set_value("systems","inside_home",inside);cfg.set_value("systems","outside_pos",outside_pos);cfg.set_value("systems","current_home_id",current_home_id);cfg.set_value("systems","built_room_ids",built_room_ids)
+    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","bill_overdue_time",bill_overdue_time);cfg.set_value("systems","power_cut",power_cut);cfg.set_value("systems","water_cut",water_cut);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","active_job",active_job);cfg.set_value("systems","job_target",job_target);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture);cfg.set_value("systems","vehicle_stored",vehicle_stored);cfg.set_value("systems","inside_home",inside);cfg.set_value("systems","outside_pos",outside_pos);cfg.set_value("systems","current_home_id",current_home_id);cfg.set_value("systems","built_room_ids",built_room_ids)
 func load_from_config(cfg:ConfigFile)->void:
-    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);active_job=String(cfg.get_value("systems","active_job",active_job));job_target=cfg.get_value("systems","job_target",job_target);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture);vehicle_stored=bool(cfg.get_value("systems","vehicle_stored",vehicle_stored));inside=bool(cfg.get_value("systems","inside_home",inside));outside_pos=cfg.get_value("systems","outside_pos",outside_pos);current_home_id=String(cfg.get_value("systems","current_home_id",current_home_id));built_room_ids=cfg.get_value("systems","built_room_ids",built_room_ids);room_origin=home_origins.get(current_home_id,home_origins["OYUNCU EVİ"]);room_built=bool(built_room_ids.get("OYUNCU EVİ",false))
+    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));bill_overdue_time=float(cfg.get_value("systems","bill_overdue_time",bill_overdue_time));power_cut=bool(cfg.get_value("systems","power_cut",power_cut));water_cut=bool(cfg.get_value("systems","water_cut",water_cut));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);active_job=String(cfg.get_value("systems","active_job",active_job));job_target=cfg.get_value("systems","job_target",job_target);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture);vehicle_stored=bool(cfg.get_value("systems","vehicle_stored",vehicle_stored));inside=bool(cfg.get_value("systems","inside_home",inside));outside_pos=cfg.get_value("systems","outside_pos",outside_pos);current_home_id=String(cfg.get_value("systems","current_home_id",current_home_id));built_room_ids=cfg.get_value("systems","built_room_ids",built_room_ids);room_origin=home_origins.get(current_home_id,home_origins["OYUNCU EVİ"]);room_built=bool(built_room_ids.get("OYUNCU EVİ",false))
     if inside:_build_room()
 func _refresh_hud()->void:
     game._update_hud()
