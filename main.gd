@@ -1,86 +1,246 @@
 extends Node3D
 
+# Yenikent mobile city prototype: movement, shops, NPC dialogue, needs and a drivable demo car.
 var player: CharacterBody3D
 var camera: Camera3D
+var vehicle: CharacterBody3D
+var driving := false
 var yaw := 0.0
-var pitch := -0.18
+var pitch := -0.22
 var move_vec := Vector2.ZERO
-var speed := 7.0
+var held_moves: Dictionary = {}
+var player_speed := 5.5
+var vehicle_speed := 0.0
+var cash := 1200
+var hunger := 100.0
+var energy := 100.0
+var thirst := 100.0
+var world_time := 9.0
+var status_label: Label
+var prompt_label: Label
+var hud_label: Label
+var interactables: Array[Dictionary] = []
 var touch_look_id := -1
+var stats_clock := 0.0
 
 func _ready() -> void:
+    _make_environment()
     _make_city()
     _make_player()
+    _make_vehicle()
+    _make_npcs()
     _make_mobile_ui()
+    _update_hud()
+
+func _make_environment() -> void:
+    var env := WorldEnvironment.new()
+    var environment := Environment.new()
+    environment.background_mode = Environment.BG_SKY
+    environment.sky = Sky.new()
+    environment.sky.sky_material = ProceduralSkyMaterial.new()
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    environment.ambient_light_color = Color(0.72, 0.78, 0.9)
+    environment.ambient_light_energy = 0.65
+    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.environment = environment
+    add_child(env)
+    var sun := DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-48, -28, 0)
+    sun.light_energy = 1.15
+    add_child(sun)
 
 func _make_city() -> void:
-    _box(Vector3(0, -0.25, 0), Vector3(240, 0.5, 240), Color(0.23, 0.42, 0.25))
-    for x in range(-5, 6):
-        for z in range(-5, 6):
-            var px := x * 20.0
-            var pz := z * 20.0
-            _box(Vector3(px, 0.02, pz), Vector3(5.5, 0.08, 20), Color(0.12, 0.13, 0.15))
-            _box(Vector3(px, 0.02, pz), Vector3(20, 0.08, 5.5), Color(0.12, 0.13, 0.15))
-            if x != 0 or z != 0:
-                var h := float(5 + ((x * 13 + z * 7) % 16 + 16) % 16)
-                var tint := Color(0.62, 0.57, 0.48) if (x + z) % 2 == 0 else Color(0.48, 0.53, 0.59)
-                _box(Vector3(px + 7.2, h / 2.0, pz + 7.2), Vector3(7.5, h, 7.5), tint)
-                _box(Vector3(px - 7.2, h / 2.0, pz - 7.2), Vector3(7.5, h, 7.5), tint.darkened(0.12))
-    _box(Vector3(0, 12, -38), Vector3(9, 24, 9), Color(0.72, 0.62, 0.42))
-    _box(Vector3(0, 25, -38), Vector3(3, 5, 3), Color(0.8, 0.72, 0.56))
+    _solid_box(Vector3(0, -0.3, 0), Vector3(240, 0.6, 240), Color(0.28, 0.43, 0.27))
+    # Road grid, with blocks of varied buildings around the streets.
+    for x in range(-4, 5):
+        for z in range(-4, 5):
+            var px := x * 24.0
+            var pz := z * 24.0
+            _box(Vector3(px, 0.015, pz), Vector3(6.5, 0.05, 24), Color(0.12, 0.13, 0.15))
+            _box(Vector3(px, 0.02, pz), Vector3(24, 0.05, 6.5), Color(0.12, 0.13, 0.15))
+            if (x != 0 or z != 0) and abs(x) < 4 and abs(z) < 4:
+                var height := 5.0 + float((abs(x * 7 + z * 11) % 4)) * 2.4
+                var wall_color := [Color(0.73, 0.62, 0.49), Color(0.62, 0.68, 0.72), Color(0.78, 0.73, 0.62)][abs(x + z) % 3]
+                _building(Vector3(px + 8.2, height / 2.0, pz + 8.2), Vector3(8.4, height, 8.4), wall_color)
+                _building(Vector3(px - 8.2, height / 2.0, pz - 8.2), Vector3(8.4, height + 2.0, 8.4), wall_color.darkened(0.08))
+    # Named interactive storefronts in the starting neighborhood.
+    _named_building(Vector3(10, 2.4, -2), Vector3(7, 4.8, 7), Color(0.78, 0.22, 0.18), "MAHALLE BAKKALI", "shop")
+    _named_building(Vector3(-10, 2.4, -2), Vector3(7, 4.8, 7), Color(0.18, 0.52, 0.28), "YENİ MARKET", "shop")
+    _named_building(Vector3(10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.82, 0.62, 0.2), "DÜRÜM & KEBAP", "food")
+    _named_building(Vector3(-10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.3, 0.42, 0.72), "BERBER", "barber")
+    _named_building(Vector3(10, 3.2, -22), Vector3(8, 6.4, 8), Color(0.72, 0.72, 0.76), "OYUNCU EVİ", "home")
     _box(Vector3(0, -0.1, -105), Vector3(240, 0.3, 25), Color(0.12, 0.35, 0.58))
+    _box(Vector3(0, 0.04, -92), Vector3(240, 0.08, 3), Color(0.7, 0.68, 0.55))
+
+func _building(pos: Vector3, size: Vector3, color: Color) -> void:
+    _solid_box(pos, size, color)
+    # Small roof parapet adds silhouette variation without expensive custom assets.
+    _box(pos + Vector3(0, size.y / 2.0 + 0.12, 0), Vector3(size.x * 0.92, 0.24, size.z * 0.92), color.darkened(0.12))
+
+func _named_building(pos: Vector3, size: Vector3, color: Color, title: String, kind: String) -> void:
+    _building(pos, size, color)
+    var sign := Label3D.new()
+    sign.text = title
+    sign.position = pos + Vector3(0, size.y / 2.0 + 0.7, size.z / 2.0 + 0.08)
+    sign.font_size = 42
+    sign.pixel_size = 0.006
+    sign.modulate = Color.WHITE
+    add_child(sign)
+    interactables.append({"name": title, "kind": kind, "position": Vector3(pos.x, 0, pos.z)})
 
 func _box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
-    var m := MeshInstance3D.new()
+    var mesh_instance := MeshInstance3D.new()
     var mesh := BoxMesh.new()
     mesh.size = size
-    m.mesh = mesh
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = color
-    m.material_override = mat
-    m.position = pos
-    add_child(m)
-    return m
+    mesh_instance.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.88
+    mesh_instance.material_override = material
+    mesh_instance.position = pos
+    add_child(mesh_instance)
+    return mesh_instance
+
+func _solid_box(pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+    var body := StaticBody3D.new()
+    body.position = pos
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    mesh_instance.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.9
+    mesh_instance.material_override = material
+    body.add_child(mesh_instance)
+    var collider := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collider.shape = shape
+    body.add_child(collider)
+    add_child(body)
+    return body
 
 func _make_player() -> void:
     player = CharacterBody3D.new()
-    player.position = Vector3(0, 1.1, 0)
+    player.position = Vector3(0, 1.05, 5)
     var collider := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
-    shape.radius = 0.42
-    shape.height = 1.8
+    shape.radius = 0.38
+    shape.height = 1.75
     collider.shape = shape
     player.add_child(collider)
-    var body := MeshInstance3D.new()
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.42
-    capsule.height = 1.8
-    body.mesh = capsule
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.18, 0.32, 0.78)
-    body.material_override = mat
-    player.add_child(body)
+    var body_mesh := MeshInstance3D.new()
+    var capsule_mesh := CapsuleMesh.new()
+    capsule_mesh.radius = 0.38
+    capsule_mesh.height = 1.75
+    body_mesh.mesh = capsule_mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.16, 0.34, 0.82)
+    body_mesh.material_override = material
+    player.add_child(body_mesh)
     add_child(player)
     camera = Camera3D.new()
-    camera.position = Vector3(0, 2.2, 5.5)
     camera.current = true
-    player.add_child(camera)
+    add_child(camera)
     _update_camera()
 
+func _make_vehicle() -> void:
+    vehicle = CharacterBody3D.new()
+    vehicle.position = Vector3(7, 0.65, 5)
+    var collider := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(2.0, 1.25, 3.8)
+    collider.shape = shape
+    vehicle.add_child(collider)
+    var car_body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = Vector3(2.0, 0.75, 3.8)
+    car_body.mesh = body_mesh
+    var body_material := StandardMaterial3D.new()
+    body_material.albedo_color = Color(0.72, 0.12, 0.1)
+    car_body.material_override = body_material
+    car_body.position.y = 0.15
+    vehicle.add_child(car_body)
+    var cabin := MeshInstance3D.new()
+    var cabin_mesh := BoxMesh.new()
+    cabin_mesh.size = Vector3(1.55, 0.65, 1.8)
+    cabin.mesh = cabin_mesh
+    var cabin_material := StandardMaterial3D.new()
+    cabin_material.albedo_color = Color(0.22, 0.32, 0.4)
+    cabin.material_override = cabin_material
+    cabin.position = Vector3(0, 0.78, -0.15)
+    vehicle.add_child(cabin)
+    add_child(vehicle)
+    interactables.append({"name": "Kırmızı sedan", "kind": "vehicle", "position": Vector3(7, 0, 5)})
+
+func _make_npcs() -> void:
+    var npc_positions := [Vector3(3, 0.95, -4), Vector3(-4, 0.95, 9), Vector3(15, 0.95, 11)]
+    var npc_colors := [Color(0.78, 0.5, 0.28), Color(0.3, 0.68, 0.5), Color(0.68, 0.4, 0.72)]
+    var npc_names := ["Murat", "Ayşe", "Efe"]
+    for i in range(npc_positions.size()):
+        var npc := MeshInstance3D.new()
+        var mesh := CapsuleMesh.new()
+        mesh.radius = 0.34
+        mesh.height = 1.7
+        npc.mesh = mesh
+        var material := StandardMaterial3D.new()
+        material.albedo_color = npc_colors[i]
+        npc.material_override = material
+        npc.position = npc_positions[i]
+        add_child(npc)
+        interactables.append({"name": npc_names[i], "kind": "npc", "position": Vector3(npc_positions[i].x, 0, npc_positions[i].z)})
+
 func _update_camera() -> void:
-    camera.rotation = Vector3(pitch, yaw, 0)
-    camera.position = Vector3(0, 2.2, 5.5)
+    if not is_instance_valid(camera):
+        return
+    var target := vehicle.global_position if driving else player.global_position
+    var camera_offset := Vector3(sin(yaw) * 5.8, 2.7, cos(yaw) * 5.8)
+    camera.global_position = target + camera_offset
+    camera.look_at(target + Vector3(0, 1.1, 0), Vector3.UP)
+    camera.rotation.x += pitch
 
 func _physics_process(delta: float) -> void:
-    var direction := -player.global_transform.basis.z * move_vec.y + player.global_transform.basis.x * move_vec.x
-    if direction.length() > 0.01:
+    world_time = fmod(world_time + delta * 0.025, 24.0)
+    stats_clock += delta
+    if stats_clock >= 12.0:
+        stats_clock = 0.0
+        hunger = maxf(0.0, hunger - 1.0)
+        thirst = maxf(0.0, thirst - 1.3)
+        energy = maxf(0.0, energy - 0.5)
+    if driving:
+        _drive_vehicle(delta)
+    else:
+        _move_player(delta)
+    _update_camera()
+    _update_prompt()
+    _update_hud()
+
+func _move_player(delta: float) -> void:
+    var forward := Vector3(-sin(yaw), 0, -cos(yaw))
+    var right := Vector3(cos(yaw), 0, -sin(yaw))
+    var direction := forward * move_vec.y + right * move_vec.x
+    if direction.length() > 1.0:
         direction = direction.normalized()
-    player.velocity.x = direction.x * speed
-    player.velocity.z = direction.z * speed
-    player.velocity.y -= 20.0 * delta
-    if player.is_on_floor() and player.velocity.y < 0:
-        player.velocity.y = -0.5
+    player.velocity.x = direction.x * player_speed
+    player.velocity.z = direction.z * player_speed
+    player.velocity.y -= 19.0 * delta
+    if player.is_on_floor() and player.velocity.y < 0.0:
+        player.velocity.y = -0.4
     player.move_and_slide()
+    if direction.length() > 0.1:
+        player.rotation.y = atan2(-direction.x, -direction.z)
+
+func _drive_vehicle(delta: float) -> void:
+    vehicle_speed = move_toward(vehicle_speed, move_vec.y * 13.0, 8.0 * delta)
+    vehicle.rotation.y -= move_vec.x * delta * clampf(absf(vehicle_speed) * 0.08, 0.0, 1.1)
+    var forward := -vehicle.global_transform.basis.z
+    vehicle.velocity.x = forward.x * vehicle_speed
+    vehicle.velocity.z = forward.z * vehicle_speed
+    vehicle.velocity.y -= 19.0 * delta
+    if vehicle.is_on_floor() and vehicle.velocity.y < 0.0:
+        vehicle.velocity.y = -0.4
+    vehicle.move_and_slide()
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
@@ -90,31 +250,149 @@ func _input(event: InputEvent) -> void:
             touch_look_id = -1
     elif event is InputEventScreenDrag and event.index == touch_look_id:
         yaw -= event.relative.x * 0.004
-        pitch = clamp(pitch - event.relative.y * 0.003, -0.8, 0.35)
-        _update_camera()
+        pitch = clampf(pitch - event.relative.y * 0.002, -0.55, 0.2)
     elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
         yaw -= event.relative.x * 0.004
-        pitch = clamp(pitch - event.relative.y * 0.003, -0.8, 0.35)
-        _update_camera()
+        pitch = clampf(pitch - event.relative.y * 0.002, -0.55, 0.2)
 
 func _make_mobile_ui() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
-    _make_button(layer, "◀", Vector2(28, 510), Vector2(90, 90), Vector2(-1, 0))
-    _make_button(layer, "▶", Vector2(208, 510), Vector2(90, 90), Vector2(1, 0))
-    _make_button(layer, "▲", Vector2(118, 420), Vector2(90, 90), Vector2(0, 1))
-    _make_button(layer, "▼", Vector2(118, 600), Vector2(90, 90), Vector2(0, -1))
+    hud_label = Label.new()
+    hud_label.position = Vector2(20, 18)
+    hud_label.add_theme_font_size_override("font_size", 22)
+    layer.add_child(hud_label)
+    prompt_label = Label.new()
+    prompt_label.position = Vector2(20, 108)
+    prompt_label.add_theme_font_size_override("font_size", 22)
+    prompt_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+    layer.add_child(prompt_label)
+    status_label = Label.new()
+    status_label.position = Vector2(20, 150)
+    status_label.add_theme_font_size_override("font_size", 22)
+    status_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.75))
+    layer.add_child(status_label)
+    _make_move_button(layer, "◀", Vector2(28, 510), Vector2(-1, 0))
+    _make_move_button(layer, "▶", Vector2(208, 510), Vector2(1, 0))
+    _make_move_button(layer, "▲", Vector2(118, 420), Vector2(0, 1))
+    _make_move_button(layer, "▼", Vector2(118, 600), Vector2(0, -1))
+    _make_action_button(layer, "ZIPLA", Vector2(1020, 470), _jump)
+    _make_action_button(layer, "ETKİLEŞ", Vector2(1020, 565), _interact)
+    _make_action_button(layer, "ARACA BİN", Vector2(1020, 660), _toggle_vehicle)
     var hint := Label.new()
-    hint.text = "İSTANBUL OPEN CITY  •  Sağ taraf: kamerayı çevir"
-    hint.position = Vector2(20, 20)
-    hint.add_theme_font_size_override("font_size", 24)
+    hint.text = "YENİKENT • sağ tarafı sürükle: kamera"
+    hint.position = Vector2(20, 690)
+    hint.add_theme_font_size_override("font_size", 18)
     layer.add_child(hint)
 
-func _make_button(layer: CanvasLayer, caption: String, pos: Vector2, dimensions: Vector2, axis: Vector2) -> void:
+func _make_move_button(layer: CanvasLayer, caption: String, pos: Vector2, axis: Vector2) -> void:
     var button := Button.new()
     button.text = caption
     button.position = pos
-    button.size = dimensions
+    button.size = Vector2(82, 82)
     layer.add_child(button)
-    button.button_down.connect(func(): move_vec = axis)
-    button.button_up.connect(func(): move_vec = Vector2.ZERO)
+    button.button_down.connect(func(): held_moves[caption] = axis; _refresh_move())
+    button.button_up.connect(func(): held_moves.erase(caption); _refresh_move())
+
+func _refresh_move() -> void:
+    move_vec = Vector2.ZERO
+    for axis in held_moves.values():
+        move_vec += axis
+    if move_vec.length() > 1.0:
+        move_vec = move_vec.normalized()
+
+func _make_action_button(layer: CanvasLayer, caption: String, pos: Vector2, callback: Callable) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = pos
+    button.size = Vector2(150, 76)
+    layer.add_child(button)
+    button.pressed.connect(callback)
+
+func _jump() -> void:
+    if driving:
+        return
+    if player.is_on_floor():
+        player.velocity.y = 7.0
+
+func _nearest_interactable(max_distance: float = 4.2) -> Dictionary:
+    var origin := vehicle.global_position if driving else player.global_position
+    var best: Dictionary = {}
+    var best_distance := max_distance
+    for item in interactables:
+        var distance := origin.distance_to(item.position)
+        if distance < best_distance:
+            best_distance = distance
+            best = item
+    return best
+
+func _update_prompt() -> void:
+    if driving:
+        prompt_label.text = "Araç sürüşü • ETKİLEŞ: araçtan in"
+        return
+    var item := _nearest_interactable()
+    if item.is_empty():
+        prompt_label.text = "Yakında etkileşim yok"
+    else:
+        prompt_label.text = "Yakınında: %s • ETKİLEŞ" % item.name
+
+func _interact() -> void:
+    if driving:
+        _toggle_vehicle()
+        return
+    var item := _nearest_interactable()
+    if item.is_empty():
+        status_label.text = "Bir dükkan, kişi veya araca yaklaş."
+        return
+    match item.kind:
+        "shop":
+            if cash >= 80:
+                cash -= 80
+                hunger = minf(100.0, hunger + 25.0)
+                thirst = minf(100.0, thirst + 12.0)
+                status_label.text = "Marketten alışveriş yaptın (-₺80)."
+            else:
+                status_label.text = "Alışveriş için yeterli paran yok."
+        "food":
+            if cash >= 140:
+                cash -= 140
+                hunger = minf(100.0, hunger + 45.0)
+                status_label.text = "Dürüm yedin (-₺140). Afiyet olsun!"
+            else:
+                status_label.text = "Yemek için paran yetmiyor."
+        "barber":
+            status_label.text = "Berber: görünüm değiştirme menüsü sonraki sürümde."
+        "home":
+            energy = 100.0
+            hunger = minf(100.0, hunger + 8.0)
+            status_label.text = "Evde dinlendin. Enerjin yenilendi."
+        "npc":
+            var lines := ["Selam! Yenikent'e hoş geldin.", "Şu caddeyi takip edersen çarşıya ulaşırsın.", "Bugün hava güzel, değil mi?", "Biraz acelem var, sonra konuşuruz."]
+            status_label.text = "%s: %s" % [item.name, lines[randi() % lines.size()]]
+        "vehicle":
+            _toggle_vehicle()
+        _:
+            status_label.text = "Burada etkileşim yok."
+
+func _toggle_vehicle() -> void:
+    if driving:
+        driving = false
+        player.global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.2 + Vector3(0, 0.4, 0)
+        player.visible = true
+        vehicle_speed = 0.0
+        status_label.text = "Araçtan indin."
+        return
+    if player.global_position.distance_to(vehicle.global_position) <= 4.2:
+        driving = true
+        player.visible = false
+        status_label.text = "Sedana bindin. Yön tuşlarıyla sür."
+    else:
+        status_label.text = "Kırmızı sedana yaklaş ve tekrar bas."
+
+func _update_hud() -> void:
+    if not is_instance_valid(hud_label):
+        return
+    var hour := int(world_time)
+    var minute := int((world_time - float(hour)) * 60.0)
+    var mode := "ARABA" if driving else "YAYA"
+    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy)]
