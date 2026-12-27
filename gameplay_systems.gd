@@ -132,8 +132,8 @@ func _create_menu()->void:
     layer.add_child(opener)
     opener.pressed.connect(_toggle)
     panel=Panel.new()
-    panel.position=Vector2(410,145)
-    panel.size=Vector2(460,430)
+    panel.position=Vector2(410,90)
+    panel.size=Vector2(460,540)
     panel.visible=false
     layer.add_child(panel)
     var title=Label.new()
@@ -141,7 +141,7 @@ func _create_menu()->void:
     title.position=Vector2(12,8)
     title.size=Vector2(430,32)
     panel.add_child(title)
-    var choices=[["UYU","sleep"],["YEMEK PİŞİR","cook"],["EL YIKA","wash"],["TV İZLE","tv"],["FATURA/ÖDE","bill"],["VERESİYE","credit"],["TAKSİ TAG","taxi"],["OTOBÜS","bus"],["AMBULANS","ambulance"],["İTFAİYE","fire"],["ODAK 5sn","focus"],["TUTUN/TIRMAN","climb"],["SELAM/EMOTE","emote"],["EVİ ÖZELLEŞTİR","decorate"],["KURMACA ŞEHİR OLAYI","event"],["KAPAT / DIŞARI","close"]]
+    var choices=[["UYU","sleep"],["YEMEK PİŞİR","cook"],["EL YIKA","wash"],["TV İZLE","tv"],["FATURA/ÖDE","bill"],["VERESİYE","credit"],["TAKSİ TAG","taxi"],["OTOBÜS","bus"],["AMBULANS","ambulance"],["İTFAİYE","fire"],["ODAK 5sn","focus"],["TUTUN/TIRMAN","climb"],["SELAM/EMOTE","emote"],["EVİ ÖZELLEŞTİR","decorate"],["KURMACA ŞEHİR OLAYI","event"],["ÇANTA / ENVANTER","inventory"],["İŞLER / GÖREVLER","jobs"],["KAPAT / DIŞARI","close"]]
     for i in range(choices.size()):
         var b=Button.new()
         b.text=choices[i][0]
