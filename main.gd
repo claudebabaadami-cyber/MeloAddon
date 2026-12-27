@@ -34,6 +34,8 @@ var npc_agents: Array[Dictionary] = []
 var weather_rain := false
 var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
+var graphics_profile := 0
+var lod_clock := 0.0
 
 func _ready() -> void:
     _make_environment()
@@ -44,6 +46,7 @@ func _ready() -> void:
     _make_mission_board()
     _make_mobile_ui()
     _load_game()
+    _apply_graphics_profile()
     _update_hud()
 
 func _make_environment() -> void:
@@ -62,6 +65,8 @@ func _make_environment() -> void:
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -28, 0)
     sun.light_energy = 1.15
+    sun.shadow_enabled = false
+    sun_light = sun
     add_child(sun)
 
 func _make_city() -> void:
@@ -83,9 +88,13 @@ func _make_city() -> void:
     _named_building(Vector3(-10, 2.4, -2), Vector3(7, 4.8, 7), Color(0.18, 0.52, 0.28), "YENİ MARKET", "shop")
     _named_building(Vector3(10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.82, 0.62, 0.2), "DÜRÜM & KEBAP", "food")
     _named_building(Vector3(-10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.3, 0.42, 0.72), "BERBER", "barber")
-    _named_building(Vector3(10, 3.2, -22), Vector3(8, 6.4, 8), Color(0.72, 0.72, 0.76), "OYUNCU EVİ", "home")\n    _named_building(Vector3(-10, 2.8, -22), Vector3(7, 5.6, 7), Color(0.42, 0.25, 0.58), "KIYAFETÇİ", "clothing")\n    _named_building(Vector3(34, 2.6, 10), Vector3(7, 5.2, 7), Color(0.22, 0.58, 0.62), "KAFE", "food")\n    _named_building(Vector3(-34, 2.6, 10), Vector3(7, 5.2, 7), Color(0.65, 0.3, 0.22), "OTO GARJ", "garage")
+    _named_building(Vector3(10, 3.2, -22), Vector3(8, 6.4, 8), Color(0.72, 0.72, 0.76), "OYUNCU EVİ", "home")
+    _named_building(Vector3(-10, 2.8, -22), Vector3(7, 5.6, 7), Color(0.42, 0.25, 0.58), "KIYAFETÇİ", "clothing")
+    _named_building(Vector3(34, 2.6, 10), Vector3(7, 5.2, 7), Color(0.22, 0.58, 0.62), "KAFE", "food")
+    _named_building(Vector3(-34, 2.6, 10), Vector3(7, 5.2, 7), Color(0.65, 0.3, 0.22), "OTO GARJ", "garage")
     _box(Vector3(0, -0.1, -105), Vector3(240, 0.3, 25), Color(0.12, 0.35, 0.58))
-    _box(Vector3(0, 0.04, -92), Vector3(240, 0.08, 3), Color(0.7, 0.68, 0.55))\n    _make_street_props()
+    _box(Vector3(0, 0.04, -92), Vector3(240, 0.08, 3), Color(0.7, 0.68, 0.55))
+    _make_street_props()
 
 func _building(pos: Vector3, size: Vector3, color: Color) -> void:
     _solid_box(pos, size, color)
@@ -113,6 +122,8 @@ func _box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
     material.roughness = 0.88
     mesh_instance.material_override = material
     mesh_instance.position = pos
+    mesh_instance.visibility_range_end = 115.0
+    mesh_instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
     add_child(mesh_instance)
     return mesh_instance
 
@@ -127,6 +138,8 @@ func _solid_box(pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
     material.albedo_color = color
     material.roughness = 0.9
     mesh_instance.material_override = material
+    mesh_instance.visibility_range_end = 115.0
+    mesh_instance.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
     body.add_child(mesh_instance)
     var collider := CollisionShape3D.new()
     var shape := BoxShape3D.new()
@@ -228,6 +241,11 @@ func _physics_process(delta: float) -> void:
     else:
         _move_player(delta)
     _update_camera()
+    _tick_npc_agents(delta)
+    lod_clock += delta
+    if lod_clock >= 0.4:
+        lod_clock = 0.0
+        _apply_distance_lod()
     _tick_mission()
     _update_prompt()
     _update_hud()
@@ -294,9 +312,11 @@ func _make_mobile_ui() -> void:
     _make_move_button(layer, "▼", Vector2(118, 600), Vector2(0, -1))
     _make_action_button(layer, "ZIPLA", Vector2(1020, 470), _jump)
     _make_action_button(layer, "KOŞ", Vector2(850, 660), _toggle_run)
-    _make_action_button(layer, "KAYDET", Vector2(850, 565), _save_game)\n    _make_action_button(layer, "HAVA", Vector2(850, 470), _toggle_weather)
+    _make_action_button(layer, "KAYDET", Vector2(850, 565), _save_game)
+    _make_action_button(layer, "HAVA", Vector2(850, 470), _toggle_weather)
     _make_action_button(layer, "ETKİLEŞ", Vector2(1020, 565), _interact)
     _make_action_button(layer, "ARACA BİN", Vector2(1020, 660), _toggle_vehicle)
+    _make_action_button(layer, "GRAFİK", Vector2(680, 660), _cycle_graphics)
     var hint := Label.new()
     hint.text = "YENİKENT • sağ tarafı sürükle: kamera"
     hint.position = Vector2(20, 690)
@@ -471,7 +491,8 @@ func _save_game() -> void:
     save_data.set_value("player", "hunger", hunger)
     save_data.set_value("player", "thirst", thirst)
     save_data.set_value("player", "energy", energy)
-    save_data.set_value("player", "world_time", world_time)\n    save_data.set_value("player", "outfit_index", outfit_index)\n    save_data.set_value("world", "weather_rain", weather_rain)
+    save_data.set_value("player", "world_time", world_time)
+    save_data.set_value("player", "outfit_index", outfit_index)\n    save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
     save_data.set_value("vehicle", "position", vehicle.global_position)
     var result := save_data.save("user://yenikent_save.cfg")
@@ -485,7 +506,11 @@ func _load_game() -> void:
     hunger = float(save_data.get_value("player", "hunger", hunger))
     thirst = float(save_data.get_value("player", "thirst", thirst))
     energy = float(save_data.get_value("player", "energy", energy))
-    world_time = float(save_data.get_value("player", "world_time", world_time))\n    outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))\n    weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))\n    var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]\n    if is_instance_valid(player_body_material):\n        player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
+    world_time = float(save_data.get_value("player", "world_time", world_time))
+    outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))
+    weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))
+    var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
+    if is_instance_valid(player_body_material):\n        player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
 
@@ -546,6 +571,37 @@ func _update_day_night() -> void:
     sun_light.light_energy = 0.12 + daylight * (0.95 if not weather_rain else 0.45)
     sun_light.rotation_degrees.x = -90.0 + world_time * 15.0
     world_environment.environment.ambient_light_energy = 0.18 + daylight * 0.55
+
+func _cycle_graphics() -> void:
+    graphics_profile = (graphics_profile + 1) % 3
+    _apply_graphics_profile()
+    var names := ["DÜŞÜK", "ORTA", "YÜKSEK"]
+    status_label.text = "Grafik profili: %s" % names[graphics_profile]
+
+func _apply_graphics_profile() -> void:
+    Engine.max_fps = [30, 45, 60][graphics_profile]
+    if is_instance_valid(world_environment):
+        var env := world_environment.environment
+        env.glow_enabled = false
+        env.ssao_enabled = false
+        env.ssil_enabled = false
+        env.ambient_light_energy = [0.48, 0.58, 0.68][graphics_profile]
+    if is_instance_valid(sun_light):
+        sun_light.shadow_enabled = graphics_profile == 2
+    var ranges := [70.0, 115.0, 175.0]
+    for node in find_children("*", "MeshInstance3D", true, false):
+        var mesh_node := node as MeshInstance3D
+        mesh_node.visibility_range_end = ranges[graphics_profile]
+        mesh_node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+func _apply_distance_lod() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(vehicle):
+        return
+    var origin := vehicle.global_position if driving else player.global_position
+    var npc_range := [28.0, 48.0, 70.0][graphics_profile]
+    for agent in npc_agents:
+        var npc_node: MeshInstance3D = agent.node
+        npc_node.visible = origin.distance_to(npc_node.global_position) <= npc_range
 
 func _toggle_weather() -> void:
     weather_rain = not weather_rain
