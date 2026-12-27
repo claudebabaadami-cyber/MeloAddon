@@ -486,17 +486,17 @@ func _dialogue(n:String)->void:
     _commerce_button("Vedalaş",268,_commerce_close)
 
 func _social_greet(n:String)->void:
-    var trait=String(traits.get(n,"meraklı"))
+    var personality=String(traits.get(n,"meraklı"))
     var score=int(friends.get(n,0))
     var lines=[]
-    match trait:
+    match personality:
         "yardımsever":lines=["Merhaba! Hoş geldin, nasıl yardımcı olayım?","Mahallede bir şeye ihtiyacın olursa söyle."]
         "kaba":lines=["Şu an konuşmak istemiyorum.","Ne alaka? Başka zaman."]
         "korkak":lines=["Selam. Biraz mesafeli duralım.","Umarım günün iyi geçer."]
         "şüpheci":lines=["Merhaba, ne arıyorsun?","Seni henüz tanımıyorum."]
         "aceleci":lines=["Selam, kısa konuşabiliriz.","Şimdi biraz acelem var."]
         _:lines=["Selam! Yenikent'e hoş geldin.","Bugün mahalle oldukça hareketli."]
-    _say("%s (%s • arkadaşlık %d/100): %s"%[n,trait,score,String(lines[randi()%lines.size()])])
+    _say("%s (%s • arkadaşlık %d/100): %s"%[n,personality,score,String(lines[randi()%lines.size()])])
     friends[n]=mini(100,score+3)
 
 func _social_directions(n:String)->void:
@@ -517,22 +517,22 @@ func _social_directions(n:String)->void:
         first="kuzeye" if dz<0 else "güneye"
         second="doğuya" if dx>0 else "batıya"
     var route="Meydana gitmek için önce %s ana cadde boyunca ilerle, sonra %s dön. Tabelaları izlersen meydana ulaşırsın."%[first,second]
-    var trait=String(traits.get(n,"meraklı"))
-    if trait=="aceleci":_say("%s: Kısaca: %s; hızlıca ana caddeye çık!"%[n,route])
-    elif trait=="şüpheci":_say("%s: Tarif verebilirim. %s"%[n,route])
-    elif trait=="korkak":_say("%s: Güvenli ana yolu kullan. %s"%[n,route])
-    elif trait=="kaba":_say("%s: Ne alaka? Neyse, %s"%[n,route])
+    var personality=String(traits.get(n,"meraklı"))
+    if personality=="aceleci":_say("%s: Kısaca: %s; hızlıca ana caddeye çık!"%[n,route])
+    elif personality=="şüpheci":_say("%s: Tarif verebilirim. %s"%[n,route])
+    elif personality=="korkak":_say("%s: Güvenli ana yolu kullan. %s"%[n,route])
+    elif personality=="kaba":_say("%s: Ne alaka? Neyse, %s"%[n,route])
     else:_say("%s: %s"%[n,route])
 
 func _social_phone(n:String)->void:
-    var trait=String(traits.get(n,"meraklı"))
-    if trait=="yardımsever" or int(friends.get(n,0))>=45:
+    var personality=String(traits.get(n,"meraklı"))
+    if personality=="yardımsever" or int(friends.get(n,0))>=45:
         inventory["telefon_gorusmesi"]=int(inventory.get("telefon_gorusmesi",0))+1
         _say("%s: Şarjın bittiyse kısa bir arama yapabilirsin. Görüşme izni çantana eklendi."%n)
         friends[n]=mini(100,int(friends.get(n,0))+5)
-    elif trait=="şüpheci":
+    elif personality=="şüpheci":
         _say("%s: Telefonumun şarjı bitmiş değil; kiminle ve neden arayacaksın? Şimdilik emin değilim."%n)
-    elif trait=="korkak":
+    elif personality=="korkak":
         _say("%s: Şarjın bitmiş, anlıyorum ama telefonumu paylaşamam. Yakındaki görevliye danış."%n)
     else:
         _say("%s: Kusura bakma, telefonum yanımda değil / şu an paylaşamam."%n)
