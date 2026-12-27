@@ -9,10 +9,11 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 - [x] Etkileşim noktası olarak market/bakkal, dürüm, berber, oyuncu evi, kıyafetçi, kafe ve oto garajı.
 - [~] Kuruyemişçi, telefoncu, eczane, hastane, karakol, itfaiye, banka, AVM, otopark, otobüs/taksi durağı ve farklı ev türleri dış mekân işaretleri; iç mekân/özgün görev akışları tamamlanmış değil.
 - [~] Market, telefon aksesuarı, araç galerisi, kıyafet ve dekor alışveriş ekranları; ürün modelleri, kasiyer NPC ve ayrıntılı stok yönetimi yok.
+- [x] Satın alınan yiyecek/içecekler envanterde tutulur; envanterden kullanıldığında açlık/susuzluk değerleri artar.
 - [~] Oyuncu evine geçiş ve tek genel oda; farklı ev tiplerine özel iç sahneler, oda/parsel seçimi, duvar boyası ve mobilya yerleştirme düzenleme modu eksik.
 - [~] Ev mobilyaları basit kutu mesh'leriyle yerleştirilir; yüksek kaliteli asset/animasyon değil.
 - [~] Otobüs hatları arasında ücretli hedef seçimi; gerçek otobüs modeli, spline rota, durak zaman çizelgesi, biniş/iniş animasyonu yok.
-- [~] Taksi çağrısı için bekleme/taksi varış durumu ve ücretli hedefe geçiş; taksinin fiziksel olarak oyuncuya sürerek gelmesi yok.
+- [~] TAG çağrısında basit sarı taksi mesh'i oyuncuya doğru hareket eder ve hedef seçimi/ücret akışı vardır; fiziksel sürüş/çarpışma, yolcu bindirme animasyonu ve gerçek rota navigasyonu yok.
 
 ## 2. Araçlar
 - [~] Sürülebilir tek kurgusal araç gövdesi; sedan/hatchback/minibüs/scooter seçiminde temel ölçü değişimi. Ayrı model, tekerlek, ses, süspansiyon, VehicleBody3D sürüş fiziği yok.
@@ -30,7 +31,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 
 ## 4. Oyuncu ve animasyon
 - [x] Yürüme, koşma, zıplama ve üçüncü şahıs kamera kontrolü.
-- [~] Hareket esnasında basit görsel salınım/bob; yürüyüş/koşu için rig ve animasyon klipleri yok.
+- [~] Hareket esnasında basit görsel salınım/bob ve selam/telefon/şaşırma/yorgunluk/üzüntü için kısa gövde pozu; yürüyüş/koşu için rig ve animasyon klipleri yok.
 - [~] Tırmanma düğmesi kısa yukarı hareket verir; vault, tutunma noktası ve engel aşma sistemi yok.
 - [~] Kıyafet renk presetleri ve berberde temel saç şekli görsel değişimi; gerçek saç/giysi mesh ve rig yok.
 - [~] Uyuma, yemek, TV, el yıkama, selamlaşma gibi eylemler durum/mesaj tabanlı; gerçek animasyonların çoğu eksik.
@@ -48,7 +49,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 - [x] Oyun parası, temel ürün satın alımı ve envanter sayımı.
 - [x] Kurye, mahalle temizliği ve market raf düzeni için hedefe ulaşma görev/ödül akışı.
 - [~] Veresiye, borç, arkadaşlık, su/elektrik tüketimi ve fatura sayaçları; vade hatırlatmaları, NPC'nin ziyaret etmesi ve kademeli hizmet kesintisi tam değil.
-- [~] Envanter, görev ilerlemesi, araç sahipliği, mobilya, borç/fatura ve temel oyun değerleri ConfigFile kaydında; bütün dünya olayları ve görev durumları kaydedilmiyor.
+- [~] Envanter, görev ilerlemesi ve aktif hedef, araç sahipliği/model/kondisyon/garaj saklama, mobilya, borç/fatura ve ev içi/dış konum ConfigFile kaydında; dispatcher olayları, taxi yolculuğu ve tüm dünya durumları kaydedilmiyor.
 
 ## 7. Ev yaşamı / hava
 - [x] Açlık, susuzluk, enerji; marketten tüketim artışı, uyuma, yemek pişirme, el yıkama ve TV sayaçları.
@@ -58,7 +59,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 ## 8. UI / mobil / asset
 - [~] Dokunmatik hareket/kamera ve aksiyon butonları; responsive anchor layout, joystick özelleştirme ve buton opaklığı ayarı yok.
 - [x] Grafik profili ve FPS üst sınırı ayarı; cihaz bazlı performans ölçümü/ısıl test yapılmadı.
-- [~] Canlı mini harita yol ızgarası ve oyuncu noktası; görev rotası, ikonlar, zoom ve duraklar yok.
+- [~] Canlı mini harita yol ızgarası, oyuncu noktası ve aktif görev/hedef çizgisi; navigasyon graph'ı, harita ikonları, zoom ve duraklar yok.
 - [ ] Dışarıdan lisanslı 3D karakter, araç, bina, mobilya, animasyon ve ses asset'lerinin oyuna entegrasyonu.
 - [~] Dokümanda asset kaynak kategorileri ve lisans doğrulama prensibi mevcut; her asset için gerçek ledger kaydı henüz yapılmış değil.
 
