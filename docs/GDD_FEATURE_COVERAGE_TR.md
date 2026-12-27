@@ -1,6 +1,6 @@
 # Yenikent GDD — Özellik Kapsam ve Uygulama Matrisi
 
-> Bu belge istek listesinin GDD’ye nasıl karşılandığını gösterir. Tasarım gereksinimi, oyunda tamamlanmış/çalışan özellik demek değildir. Gerçekçi suç taktikleri, silah kullanımı, grafik yaralanma veya şiddet simülasyonu yerine kurmaca, soyut ve grafik olmayan görev/olay çözümleri tasarlanır.
+ > Bu belge istek listesinin GDD’ye nasıl karşılandığını gösterir. Tasarım gereksinimi, oyunda tamamlanmış/çalışan özellik demek değildir. Kodda bazı prototip sistemler eklendi; tam üretim içeriği ayrı QA gerektirir. Gerçekçi suç taktikleri, silah kullanımı, grafik yaralanma veya şiddet simülasyonu yerine kurmaca, soyut ve grafik olmayan görev/olay çözümleri tasarlanır.
 
 ## 1. Harita ve mekânlar
 - [x] Türkiye’den esinlenen kurgusal şehir ve mahalleler.
