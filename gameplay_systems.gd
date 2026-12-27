@@ -764,6 +764,9 @@ func _action(a:String)->void:
         "climb":
             if not game.driving:game.player.velocity.y=5.8;_say("Tutunma/tırmanma kısa hareketi başladı.")
             else:_say("Araçtayken tırmanma kullanılamaz.")
+        "sit":
+            game.play_emote(5)
+            _say("Karakter oturma pozu aldı.")
         "emote":
             var em=["Selamlaşma","Telefonla konuşma","Şaşırma","Yorgunluk","Üzgünlük"]
             var index=randi()%em.size()
