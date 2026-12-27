@@ -702,16 +702,25 @@ func _tick_npc_agents(delta:float)->void:
             if float(agent.panic_timer)<=0.0:
                 agent.panic=false
                 agent.timer=0.4
+                agent.goal=agent.home
             if flee.length()>0.1:npc_node.rotation.y=atan2(-flee.x,-flee.z)
             continue
         agent.timer=float(agent.timer)-delta
-        if agent.timer<=0.0:
-            agent.direction=Vector3(randf_range(-1.0,1.0),0,randf_range(-1.0,1.0)).normalized()
-            agent.timer=randf_range(2.0,5.0)
         var home:Vector3=agent.home
-        if Vector2(npc_node.position.x-home.x,npc_node.position.z-home.z).length()>9.0:
-            agent.direction=Vector3(home.x-npc_node.position.x,0,home.z-npc_node.position.z).normalized()
-        npc_node.position+=agent.direction*delta*0.65
+        var goal:Vector3=agent.get("goal",home)
+        var to_goal=Vector3(goal.x-npc_node.position.x,0,goal.z-npc_node.position.z)
+        if to_goal.length()<1.0 or agent.timer<=0.0:
+            var offset=Vector3(randf_range(-7.0,7.0),0,randf_range(-7.0,7.0))
+            goal=home+offset
+            agent.goal=goal
+            agent.timer=randf_range(3.0,7.0)
+            to_goal=Vector3(goal.x-npc_node.position.x,0,goal.z-npc_node.position.z)
+        if Vector2(npc_node.position.x-home.x,npc_node.position.z-home.z).length()>10.0:
+            goal=home
+            agent.goal=home
+            to_goal=Vector3(home.x-npc_node.position.x,0,home.z-npc_node.position.z)
+        agent.direction=to_goal.normalized()
+        npc_node.position+=agent.direction*delta*0.85
         if agent.direction.length()>0.1:npc_node.rotation.y=atan2(-agent.direction.x,-agent.direction.z)
 
 func _update_day_night() -> void:
