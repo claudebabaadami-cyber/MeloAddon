@@ -51,6 +51,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 - [~] Veresiye, borç, arkadaşlık, su/elektrik tüketimi ve fatura sayaçları; vade hatırlatmaları, NPC'nin ziyaret etmesi ve kademeli hizmet kesintisi tam değil.
 - [~] Envanter, görev ilerlemesi ve aktif hedef, araç sahipliği/model/kondisyon/garaj saklama, mobilya, borç/fatura ve ev içi/dış konum ConfigFile kaydında; kayıt şeması sürüm 2 metadata, değer sınırlandırma ve eski sürüme varsayılanlarla migration eklendi. Dispatcher olayları, taxi yolculuğu ve tüm dünya durumları kaydedilmiyor.
 - [x] Araç modelini kayıt yüklerken seçmek kondisyonu sıfırlamaz; kayıtlı araç kondisyonu 0–100 aralığında geri yüklenir.
+- [x] Oyuncu kaydı yüklenirken para 0–999.999.999, ihtiyaçlar 0–100, oyun saati 0–24 ve görünüm indeksleri geçerli aralığa sınırlandırılır; bozuk/elle değiştirilmiş değerlerin HUD/oyun akışını bozması azaltılır.
 
 ## 7. Ev yaşamı / hava
 - [x] Açlık, susuzluk, enerji; marketten tüketim artışı, uyuma, yemek pişirme, el yıkama ve TV sayaçları.
