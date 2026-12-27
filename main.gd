@@ -2,6 +2,8 @@ extends Node3D
 
 # Yenikent mobile city prototype: movement, shops, NPC dialogue, needs and a drivable demo car.
 var player: CharacterBody3D
+var player_body_material: StandardMaterial3D
+var outfit_index := 0
 var camera: Camera3D
 var vehicle: CharacterBody3D
 var driving := false
@@ -81,7 +83,7 @@ func _make_city() -> void:
     _named_building(Vector3(-10, 2.4, -2), Vector3(7, 4.8, 7), Color(0.18, 0.52, 0.28), "YENİ MARKET", "shop")
     _named_building(Vector3(10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.82, 0.62, 0.2), "DÜRÜM & KEBAP", "food")
     _named_building(Vector3(-10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.3, 0.42, 0.72), "BERBER", "barber")
-    _named_building(Vector3(10, 3.2, -22), Vector3(8, 6.4, 8), Color(0.72, 0.72, 0.76), "OYUNCU EVİ", "home")
+    _named_building(Vector3(10, 3.2, -22), Vector3(8, 6.4, 8), Color(0.72, 0.72, 0.76), "OYUNCU EVİ", "home")\n    _named_building(Vector3(-10, 2.8, -22), Vector3(7, 5.6, 7), Color(0.42, 0.25, 0.58), "KIYAFETÇİ", "clothing")\n    _named_building(Vector3(34, 2.6, 10), Vector3(7, 5.2, 7), Color(0.22, 0.58, 0.62), "KAFE", "food")\n    _named_building(Vector3(-34, 2.6, 10), Vector3(7, 5.2, 7), Color(0.65, 0.3, 0.22), "OTO GARJ", "garage")
     _box(Vector3(0, -0.1, -105), Vector3(240, 0.3, 25), Color(0.12, 0.35, 0.58))
     _box(Vector3(0, 0.04, -92), Vector3(240, 0.08, 3), Color(0.7, 0.68, 0.55))\n    _make_street_props()
 
@@ -469,7 +471,7 @@ func _save_game() -> void:
     save_data.set_value("player", "hunger", hunger)
     save_data.set_value("player", "thirst", thirst)
     save_data.set_value("player", "energy", energy)
-    save_data.set_value("player", "world_time", world_time)
+    save_data.set_value("player", "world_time", world_time)\n    save_data.set_value("player", "outfit_index", outfit_index)\n    save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
     save_data.set_value("vehicle", "position", vehicle.global_position)
     var result := save_data.save("user://yenikent_save.cfg")
@@ -483,7 +485,7 @@ func _load_game() -> void:
     hunger = float(save_data.get_value("player", "hunger", hunger))
     thirst = float(save_data.get_value("player", "thirst", thirst))
     energy = float(save_data.get_value("player", "energy", energy))
-    world_time = float(save_data.get_value("player", "world_time", world_time))
+    world_time = float(save_data.get_value("player", "world_time", world_time))\n    outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))\n    weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))\n    var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]\n    if is_instance_valid(player_body_material):\n        player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
 
@@ -550,3 +552,15 @@ func _toggle_weather() -> void:
     if is_instance_valid(world_environment):
         world_environment.environment.ambient_light_color = Color(0.48, 0.55, 0.68) if weather_rain else Color(0.72, 0.78, 0.9)
     status_label.text = "Yağmurlu hava başladı." if weather_rain else "Hava açıldı."
+
+
+func _change_outfit(kind: int) -> void:
+    if cash < 250:
+        status_label.text = "Yeni görünüm için ₺250 gerekiyor."
+        return
+    cash -= 250
+    outfit_index = (outfit_index + 1) % 5
+    var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
+    if is_instance_valid(player_body_material):
+        player_body_material.albedo_color = outfit_colors[outfit_index]
+    status_label.text = "Görünüm değişti! ₺250 ödendi."
