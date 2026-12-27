@@ -666,13 +666,21 @@ func _apply_hair_style()->void:
     hair_material.albedo_color=colors[hair_style_index%colors.size()]
     hair_visual.visible=hair_style_index!=3
 
-func _change_outfit(kind: int) -> void:
-    if cash < 250:
-        status_label.text = "Yeni görünüm için ₺250 gerekiyor."
+func change_outfit_to(index:int)->void:
+    var selected=clampi(index,0,4)
+    if selected==outfit_index:
+        status_label.text="Bu kıyafet zaten üzerinde."
         return
-    cash -= 250
-    outfit_index = (outfit_index + 1) % 5
+    if cash<250:
+        status_label.text="Yeni kıyafet için ₺250 gerekiyor."
+        return
+    cash-=250
+    outfit_index=selected
     var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
     if is_instance_valid(player_body_material):
-        player_body_material.albedo_color = outfit_colors[outfit_index]
-    status_label.text = "Görünüm değişti! ₺250 ödendi."
+        player_body_material.albedo_color=outfit_colors[outfit_index]
+    status_label.text="Kıyafet seçildi; ₺250 ödendi."
+    _update_hud()
+
+func _change_outfit(kind:int)->void:
+    change_outfit_to((outfit_index+1)%5)
