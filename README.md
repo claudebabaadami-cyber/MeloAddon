@@ -14,6 +14,8 @@ Türkiye'den esinlenen kurgusal Yenikent'te geçen açık dünya şehir simülas
 ## Tasarım dokümanları
 - [Mevcut prototip GDD](docs/GDD_TR.md)
 - [Geniş kapsamlı Türkiye temalı açık dünya GDD + teknik tasarım](docs/GDD_YENIKENT_OPEN_WORLD_TR.md)
+- [GDD özellik kapsamı ve QA kontrol listesi](docs/GDD_FEATURE_COVERAGE_TR.md)
+- [Hazır asset kaynakları ve lisans kayıt rehberi](docs/ASSET_LEDGER.md)
 
 Dokümanlarda listelenen sistemler tasarım kapsamı/roadmap'tir; tüm özellikler APK'ya henüz uygulanmış değildir.
 
