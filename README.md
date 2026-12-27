@@ -32,3 +32,40 @@ Türkiye'den esinlenen kurgusal Yenikent'te geçen açık dünya şehir simülas
 
 ## Yol haritası
 MVP: tek mahallede oynanabilir mobil prototip → günlük yaşam ve etkileşim → araç/acil servis sistemleri → yeni bölgeler ve polish.
+
+
+## Profesyonel geliştirme planı (uygulama sırası)
+
+Geliştirme, tek seferde özellik yığmak yerine oynanabilirlik ve kalite kapılarıyla ilerler. Aşağıdaki sıralama gerçekçi uygulama planıdır; tamamlandı işareti yalnız kod ve test kanıtı olduğunda verilir.
+
+### Milestone 1 — Temel oynanış ve teknik sağlamlık
+- [ ] Godot proje açılışı, Android ARM64 dışa aktarımı ve temel sahne akışını doğrula.
+- [ ] Mobil HUD ölçekleme, dokunmatik hareket/kamera ve etkileşim alanlarını farklı ekran oranlarında test et.
+- [ ] Save/load: yeni kayıt, eski kayıt uyumluluğu, hatalı değerlerin sınırlandırılması ve uygulama yeniden açılış testi.
+- [ ] GDScript statik hata/uyarı taraması ve build log kontrolü.
+
+### Milestone 2 — Şehir ve görsel kalite
+- [ ] Bölgesel mahalle düzeni; ticari, konut, sahil, sanayi ve kamu alanlarının ayrıştırılması.
+- [ ] Modüler fakat görsel çeşitlilik sağlayan bina cepheleri, sokak prop'ları, tabelalar ve iç mekân kitleri.
+- [ ] Mobil kalite profilleri: gölge/post-process seçenekleri, FPS sınırı, görünürlük/LOD ve düşük bellek bütçesi.
+- [ ] Kullanılan her dış asset için kaynak URL, lisans, atıf ve mobil optimizasyon kaydı.
+
+### Milestone 3 — NPC, servis ve ulaşım davranışları
+- [ ] NPC gezinmesi ve günlük rutinler için navmesh/NavigationAgent tabanlı davranış; mahalle sınırları ve performans bütçesi.
+- [ ] Polis, doktor, ambulans ve itfaiye için durum makineleri, çağrı kuyruğu, sahneye ulaşma, müdahale ve görev kapanışı.
+- [ ] TAG taksi ve otobüs için rota/durak akışı, araç içine binme/ inme etkileşimi ve hata durumları.
+- [ ] Ayrı araç sınıfları, sürüş parametreleri, ses/ışık/siren ve çarpışma geri bildirimi.
+
+### Milestone 4 — Sosyal yaşam, görev ve ekonomi
+- [ ] Diyalogları kişilik/ilişki düzeyine göre veri tabanlı dallara ayır.
+- [ ] Görev başlangıç/başarı/başarısızlık/ödül akışları ve UI geri bildirimi.
+- [ ] Borç, arkadaşlık, faturalar, ev içi ihtiyaçlar ve envanter için sınır/edge-case testleri.
+- [ ] GDD'deki her özellik için coverage matrisini kod durumuna göre güncelle.
+
+### Milestone 5 — Release QA
+- [ ] Temiz Android build, APK boyutu ve cihazda kurulum/başlatma doğrulaması.
+- [ ] FPS, bellek, ısınma ve uzun süreli oynanış testi.
+- [ ] Kritik akışların regresyon kontrolü: hareket, etkileşim, araç, görev, servis çağrısı, save/load.
+- [ ] Release notları ve bilinen eksikler listesi.
+
+**Kalite kuralı:** GDD'de yer alması, özelliğin oyunda bitmiş olduğu anlamına gelmez. Her özellik “prototip”, “uygulandı”, “cihazda doğrulandı” durumlarından biriyle raporlanır. GTA 5 seviyesinde görsel/oynanış kalitesi mevcut prototip için garanti veya tamamlanmış durum değildir.
