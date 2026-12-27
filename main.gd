@@ -36,7 +36,7 @@ var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
 var graphics_profile := 0
 var lod_clock := 0.0
-var feature_system: Node
+var feature_system
 
 func _ready() -> void:
     _make_environment()
