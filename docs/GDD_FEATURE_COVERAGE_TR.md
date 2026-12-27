@@ -41,7 +41,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 ## 5. NPC ve diyalog
 - [x] NPC'lerle sohbet, yol tarifi, telefon rica etme, yardım ve vedalaşma seçenekleri.
 - [~] Kişilik türlerine göre diyalog varyantları ve arkadaşlık puanının artması; veri tabanlı dallı diyalog editörü yok.
-- [~] NPC'ler kendi çevrelerinde basit rastgele yürüme, şehir olayı sırasında kısa süreli uzaklaşma; NavigationAgent3D, trafik, rutinler ve kalabalık AI yok.
+- [~] NPC'ler hedefli yerel gezinme, ev/çevre sınırı ve şehir olayı sırasında uzaklaşma davranışı; NavigationAgent3D, trafik, günlük rutinler ve kalabalık AI yok.
 - [~] Yol tarifi metinleri sabit/örnek; nav graph üzerinden gerçek rota ve mini haritada rota çizimi yok.
 - [ ] NPC görevleri, esnaf/işçi görev profilleri ve telefon şarjı bitmesi olayının tam durum akışı.
 
@@ -57,7 +57,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 - [~] Eczane/hastane etkileşimleri göstergeleri azaltır; gerçek NPC sağlık hizmeti döngüsü yok.
 
 ## 8. UI / mobil / asset
-- [~] Dokunmatik hareket/kamera ve aksiyon butonları; responsive anchor layout, joystick özelleştirme ve buton opaklığı ayarı yok.
+- [~] Dokunmatik hareket/kamera ve aksiyon butonları; ekran boyutuna göre HUD/mini harita/buton ölçekleme eklendi. Anchor tabanlı responsive tasarım, joystick özelleştirme ve buton opaklığı ayarı yok.
 - [x] Grafik profili ve FPS üst sınırı ayarı; cihaz bazlı performans ölçümü/ısıl test yapılmadı.
 - [~] Canlı mini harita yol ızgarası, oyuncu noktası ve aktif görev/hedef çizgisi; navigasyon graph'ı, harita ikonları, zoom ve duraklar yok.
 - [ ] Dışarıdan lisanslı 3D karakter, araç, bina, mobilya, animasyon ve ses asset'lerinin oyuna entegrasyonu.
