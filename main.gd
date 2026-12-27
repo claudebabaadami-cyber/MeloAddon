@@ -36,6 +36,7 @@ var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
 var graphics_profile := 0
 var lod_clock := 0.0
+var feature_system: Node
 
 func _ready() -> void:
     _make_environment()
@@ -45,6 +46,9 @@ func _ready() -> void:
     _make_npcs()
     _make_mission_board()
     _make_mobile_ui()
+    feature_system = load("res://gameplay_systems.gd").new()
+    add_child(feature_system)
+    feature_system.setup(self)
     _load_game()
     _apply_graphics_profile()
     _update_hud()
@@ -166,6 +170,7 @@ func _make_player() -> void:
     var material := StandardMaterial3D.new()
     material.albedo_color = Color(0.16, 0.34, 0.82)
     body_mesh.material_override = material
+    player_body_material = material
     player.add_child(body_mesh)
     add_child(player)
     camera = Camera3D.new()
@@ -242,6 +247,8 @@ func _physics_process(delta: float) -> void:
         _move_player(delta)
     _update_camera()
     _tick_npc_agents(delta)
+    if is_instance_valid(feature_system):
+        feature_system.tick(delta)
     lod_clock += delta
     if lod_clock >= 0.4:
         lod_clock = 0.0
@@ -382,6 +389,8 @@ func _interact() -> void:
     if item.is_empty():
         status_label.text = "Bir dükkan, kişi veya araca yaklaş."
         return
+    if is_instance_valid(feature_system) and feature_system.handle_interaction(item):
+        return
     match item.kind:
         "mission_board":
             if mission_active:
@@ -443,7 +452,8 @@ func _update_hud() -> void:
     var mode := "ARABA" if driving else ("KOŞU" if running else "YAYA")
     var actor_position := vehicle.global_position if driving else player.global_position
     var mission_text := "Kurye teslimatı: %.0f m" % actor_position.distance_to(mission_target) if mission_active else "İş panosundan kurye görevi al"
-    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%\n%s" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy), mission_text]
+    var extra := feature_system.hud_suffix() if is_instance_valid(feature_system) else ""
+    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%\\n%s\\n%s" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy), mission_text, extra]
 
 
 func _make_mission_board() -> void:
@@ -495,6 +505,8 @@ func _save_game() -> void:
     save_data.set_value("player", "outfit_index", outfit_index)\n    save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
     save_data.set_value("vehicle", "position", vehicle.global_position)
+    if is_instance_valid(feature_system):
+        feature_system.save_to_config(save_data)
     var result := save_data.save("user://yenikent_save.cfg")
     status_label.text = "Oyun kaydedildi." if result == OK else "Kayıt sırasında hata oluştu."
 
@@ -513,6 +525,8 @@ func _load_game() -> void:
     if is_instance_valid(player_body_material):\n        player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
+    if is_instance_valid(feature_system):
+        feature_system.load_from_config(save_data)
 
 
 func _make_street_props() -> void:
