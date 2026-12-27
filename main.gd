@@ -757,7 +757,7 @@ func _set_rain_effect(enabled:bool)->void:
 
 
 func play_emote(index:int)->void:
-    emote_kind=clampi(index,0,4)
+    emote_kind=clampi(index,0,7)
     emote_timer=1.7
 
 func _animate_player(delta:float)->void:
@@ -767,6 +767,7 @@ func _animate_player(delta:float)->void:
     player_visual.position.y=move_toward(player_visual.position.y,target_bob,delta*0.35)
     player_visual.rotation.z=move_toward(player_visual.rotation.z,-move_vec.x*0.07 if moving else 0.0,delta*0.8)
     player_visual.rotation.x=move_toward(player_visual.rotation.x,0.0,delta*0.8)
+    player_visual.scale=Vector3.ONE
     if emote_timer>0.0:
         emote_timer=maxf(0.0,emote_timer-delta)
         match emote_kind:
@@ -775,6 +776,9 @@ func _animate_player(delta:float)->void:
             2:player_visual.position.y=0.10+sin(emote_timer*10.0)*0.035
             3:player_visual.rotation.z=0.18;player_visual.position.y=-0.04
             4:player_visual.rotation.z=-0.14;player_visual.position.y=-0.03
+            5:player_visual.scale.y=0.62;player_visual.position.y=-0.2
+            6:player_visual.rotation.x=0.18;player_visual.position.y=0.04
+            7:player_visual.rotation.x=0.08;player_visual.position.y=0.06
 
 func apply_hair_style(index:int)->void:
     hair_style_index=clampi(index,0,3)
