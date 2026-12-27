@@ -460,11 +460,17 @@ func set_vehicle_model(model_id:String)->void:
     var body_sizes={"sedan":Vector3(2.0,0.75,3.8),"hatch":Vector3(1.85,0.72,3.2),"minibus":Vector3(2.25,1.15,5.1),"scooter":Vector3(0.7,0.65,1.8)}
     var collider_sizes={"sedan":Vector3(2.0,1.25,3.8),"hatch":Vector3(1.85,1.15,3.2),"minibus":Vector3(2.25,1.8,5.1),"scooter":Vector3(0.8,1.2,1.8)}
     var cabin_sizes={"sedan":Vector3(1.55,0.65,1.8),"hatch":Vector3(1.45,0.6,1.45),"minibus":Vector3(1.9,0.95,2.8),"scooter":Vector3(0.0,0.0,0.0)}
-    if is_instance_valid(vehicle_body_mesh):vehicle_body_mesh.mesh.size=body_sizes.get(model_id,body_sizes.sedan)
-    if is_instance_valid(vehicle_collision_shape):vehicle_collision_shape.shape.size=collider_sizes.get(model_id,collider_sizes.sedan)
+    if is_instance_valid(vehicle_body_mesh):
+        var body_box=vehicle_body_mesh.mesh as BoxMesh
+        if is_instance_valid(body_box):body_box.size=body_sizes.get(model_id,body_sizes.sedan)
+    if is_instance_valid(vehicle_collision_shape):
+        var collision_box=vehicle_collision_shape.shape as BoxShape3D
+        if is_instance_valid(collision_box):collision_box.size=collider_sizes.get(model_id,collider_sizes.sedan)
     if is_instance_valid(vehicle_cabin_mesh):
         vehicle_cabin_mesh.visible=model_id!="scooter"
-        if model_id!="scooter":vehicle_cabin_mesh.mesh.size=cabin_sizes.get(model_id,cabin_sizes.sedan)
+        if model_id!="scooter":
+            var cabin_box=vehicle_cabin_mesh.mesh as BoxMesh
+            if is_instance_valid(cabin_box):cabin_box.size=cabin_sizes.get(model_id,cabin_sizes.sedan)
     vehicle_condition=100.0
     if is_instance_valid(status_label):status_label.text="Araç modeli: %s"%model_id.capitalize()
 
