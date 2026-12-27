@@ -656,8 +656,10 @@ func _action(a:String)->void:
             if not game.driving:game.player.velocity.y=5.8;_say("Tutunma/tırmanma kısa hareketi başladı.")
             else:_say("Araçtayken tırmanma kullanılamaz.")
         "emote":
-            var em=["Selamlaşma emotesi.","Telefon konuşma emotesi.","Şaşırma emotesi.","Yorgunluk/esneme emotesi.","Üzgün/ağlama emotesi."]
-            _say(em[randi()%em.size()])
+            var em=["Selamlaşma","Telefonla konuşma","Şaşırma","Yorgunluk","Üzgünlük"]
+            var index=randi()%em.size()
+            game.play_emote(index)
+            _say("%s hareketi oynatılıyor."%em[index])
         "decorate":_open_home_decor()
         "market":_open_market()
         "dealer":_open_car_dealer()
