@@ -1,6 +1,6 @@
 # Yenikent GDD — Özellik Kapsam ve Gerçek Uygulama Durumu
 
-Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesinde yazılması, özelliğin oyunda tamamlanmış olduğu anlamına gelmez.
+Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesinde yazılması, özelliğin oyunda tamamlanmış olduğu anlamına gelmez. `docs/GDD_YENIKENT_OPEN_WORLD_TR.md` tasarım/teknik şartname dokümanı bölümleri, sistem şartnameleri, görev kataloğu, veri modeli, QA kriterleri ve tamlık kontrol listesiyle tamamlandı. Bu yalnız GDD dokümanının tamamlandığını bildirir; oyun uygulama durumu aşağıdaki maddelerle ayrı izlenir.
 
 **Durum etiketleri:** [x] temel işlev kodda mevcut • [~] prototip/eksik davranış • [ ] uygulanmadı veya doğrulanmadı • [—] kapsam dışı/güvenli soyut alternatif.
 
