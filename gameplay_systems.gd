@@ -924,7 +924,7 @@ func tick(delta:float)->void:
             if event.timer<=0.0:
                 event.stage="on_scene"
                 event.timer=14.0
-                var responder:Node3D=_spawn_service_npc(s,target)
+                var responder:Node3D=_spawn_service_npc(svc,target)
                 event["responder"]=responder
                 _say("%s aracı olay alanına ulaştı; görevli NPC sahaya indi."%svc.capitalize())
         elif event.timer<=0.0:
