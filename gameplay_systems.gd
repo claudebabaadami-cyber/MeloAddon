@@ -33,6 +33,7 @@ var job_layer:CanvasLayer
 var commerce_panel:Panel
 var commerce_layer:CanvasLayer
 var owned_cars:Array[String]=["sedan"]
+var vehicle_stored:bool=false
 var home_furniture:Array[String]=["yatak","koltuk"]
 
 func _commerce_ui()->void:
@@ -102,7 +103,8 @@ func _open_car_dealer()->void:
 func _purchase_car(car:Dictionary)->void:
     var id=String(car.id)
     if owned_cars.has(id):
-        _say("Bu araca zaten sahipsin.")
+        game.set_vehicle_model(id)
+        _say("%s seçildi. Garajda saklama veya sürüş yapabilirsin."%id.capitalize())
         return
     var price=int(car.price)
     if game.cash<price:
@@ -110,7 +112,60 @@ func _purchase_car(car:Dictionary)->void:
         return
     game.cash-=price
     owned_cars.append(id)
-    _say("%s satın alındı; garaj araç listene eklendi."%id.capitalize())
+    game.set_vehicle_model(id)
+    _say("%s satın alındı ve aktif araç olarak seçildi."%id.capitalize())
+    _refresh_hud()
+
+func _open_garage()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="GARAJ • SERVİS"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    _commerce_button("Aracı sakla",52,_store_vehicle)
+    _commerce_button("Aracı geri çıkar",106,_retrieve_vehicle)
+    _commerce_button("Onarım • ₺250",160,_repair_vehicle)
+    for i in range(owned_cars.size()):
+        var model=String(owned_cars[i])
+        _commerce_button("Aktif aracı seç: "+model.capitalize(),214.0+float(i)*52.0,func():game.set_vehicle_model(model))
+    _commerce_button("KAPAT",430,_commerce_close)
+
+func _store_vehicle()->void:
+    if game.driving:
+        _say("Önce araçtan in.")
+        return
+    if vehicle_stored:
+        _say("Araç zaten garajda saklı.")
+        return
+    game.vehicle.visible=false
+    game.vehicle_collision_shape.disabled=true
+    vehicle_stored=true
+    _say("Araç garajda saklandı.")
+    _refresh_hud()
+
+func _retrieve_vehicle()->void:
+    if not vehicle_stored:
+        _say("Araç zaten dışarıda.")
+        return
+    game.vehicle.global_position=game.player.global_position+Vector3(3,0.5,0)
+    game.vehicle.velocity=Vector3.ZERO
+    game.vehicle.visible=true
+    game.vehicle_collision_shape.disabled=false
+    vehicle_stored=false
+    _say("Araç garajdan çıkarıldı.")
+    _refresh_hud()
+
+func _repair_vehicle()->void:
+    if game.vehicle_condition>=100.0:
+        _say("Araçta onarım gerektiren durum yok.")
+        return
+    if game.cash<250:
+        _say("Onarım ücreti ₺250; bakiye yetersiz.")
+        return
+    game.cash-=250
+    game.vehicle_condition=100.0
+    _say("Araç onarıldı. Durum %100; ₺250 ödendi.")
     _refresh_hud()
 
 func _open_home_decor()->void:
@@ -307,7 +362,8 @@ func _place(k:String,n:String)->void:
         "parking":_say("Otopark: araç park noktası kaydedildi.")
         "bus":_ride_bus()
         "taxi":_call_taxi()
-        "garage":_say("Garaj: araç onarım/özelleştirme noktası.")
+        "garage":_open_garage()
+        "parking":_open_garage()
         "service_vehicle":_say("Acil servis aracı: kendine özgü siren/ışık profili, dispatch görevi.")
     _refresh_hud()
 
@@ -565,8 +621,8 @@ func tick(delta:float)->void:
 func hud_suffix()->String:
     return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,int(cold),int(friends.get("Murat",0))]
 func save_to_config(cfg:ConfigFile)->void:
-    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture)
+    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture);cfg.set_value("systems","vehicle_stored",vehicle_stored)
 func load_from_config(cfg:ConfigFile)->void:
-    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture)
+    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture);vehicle_stored=bool(cfg.get_value("systems","vehicle_stored",vehicle_stored))
 func _refresh_hud()->void:
     game._update_hud()
