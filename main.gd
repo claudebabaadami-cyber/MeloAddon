@@ -586,19 +586,30 @@ func _make_lamp(pos: Vector3) -> void:
     bulb.position = pos + Vector3(1.05, 4.55, 0)
     add_child(bulb)
 
-func _tick_npc_agents(delta: float) -> void:
+func _tick_npc_agents(delta:float)->void:
     for agent in npc_agents:
-        var npc_node: MeshInstance3D = agent.node
-        agent.timer = float(agent.timer) - delta
-        if agent.timer <= 0.0:
-            agent.direction = Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)).normalized()
-            agent.timer = randf_range(2.0, 5.0)
-        var home: Vector3 = agent.home
-        if Vector2(npc_node.position.x - home.x, npc_node.position.z - home.z).length() > 9.0:
-            agent.direction = Vector3(home.x - npc_node.position.x, 0, home.z - npc_node.position.z).normalized()
-        npc_node.position += agent.direction * delta * 0.65
-        if agent.direction.length() > 0.1:
-            npc_node.rotation.y = atan2(-agent.direction.x, -agent.direction.z)
+        var npc_node:MeshInstance3D=agent.node
+        if bool(agent.get("panic",false)):
+            var player_pos=player.global_position
+            var flee=Vector3(npc_node.global_position.x-player_pos.x,0,npc_node.global_position.z-player_pos.z).normalized()
+            if flee.length()<0.1:flee=Vector3.RIGHT
+            agent.direction=flee
+            npc_node.position+=flee*delta*1.45
+            agent.panic_timer=maxf(0.0,float(agent.get("panic_timer",0.0))-delta)
+            if float(agent.panic_timer)<=0.0:
+                agent.panic=false
+                agent.timer=0.4
+            if flee.length()>0.1:npc_node.rotation.y=atan2(-flee.x,-flee.z)
+            continue
+        agent.timer=float(agent.timer)-delta
+        if agent.timer<=0.0:
+            agent.direction=Vector3(randf_range(-1.0,1.0),0,randf_range(-1.0,1.0)).normalized()
+            agent.timer=randf_range(2.0,5.0)
+        var home:Vector3=agent.home
+        if Vector2(npc_node.position.x-home.x,npc_node.position.z-home.z).length()>9.0:
+            agent.direction=Vector3(home.x-npc_node.position.x,0,home.z-npc_node.position.z).normalized()
+        npc_node.position+=agent.direction*delta*0.65
+        if agent.direction.length()>0.1:npc_node.rotation.y=atan2(-agent.direction.x,-agent.direction.z)
 
 func _update_day_night() -> void:
     if not is_instance_valid(sun_light) or not is_instance_valid(world_environment):
