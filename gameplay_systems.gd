@@ -108,9 +108,7 @@ func _purchase_item(it:Dictionary)->void:
     game.cash-=price
     var item_name=String(it.item)
     inventory[item_name]=int(inventory.get(item_name,0))+1
-    if it.has("hunger"):game.hunger=minf(100.0,game.hunger+float(it.hunger))
-    if it.has("thirst"):game.thirst=minf(100.0,game.thirst+float(it.thirst))
-    _say("%s satın alındı. Çanta adedi: %d."%[item_name,int(inventory[item_name])])
+    _say("%s satın alındı ve çantaya eklendi. Adet: %d."%[item_name,int(inventory[item_name])])
     _refresh_hud()
 
 func _open_car_dealer()->void:
@@ -236,9 +234,53 @@ func _spawn_decor(item_name:String,index:int)->void:
     game._box(room_origin+Vector3(x,size.y/2.0,z),size,color)
 
 func _open_inventory()->void:
-    var items:Array[String]=[]
-    for key in inventory.keys():items.append("%s × %d"%[String(key),int(inventory[key])])
-    _say("ÇANTA: "+", ".join(items))
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="ÇANTA • EŞYA KULLAN"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var scroll=ScrollContainer.new()
+    scroll.position=Vector2(12,48)
+    scroll.size=Vector2(360,360)
+    commerce_panel.add_child(scroll)
+    var list=VBoxContainer.new()
+    list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    scroll.add_child(list)
+    for key in inventory.keys():
+        var item_name=String(key)
+        var count=int(inventory[key])
+        var b=Button.new()
+        b.text=item_name+" × "+str(count)+" • KULLAN"
+        b.custom_minimum_size=Vector2(330,46)
+        list.add_child(b)
+        b.pressed.connect(func():_use_inventory_item(item_name))
+    _commerce_button("KAPAT",430,_commerce_close)
+
+func _use_inventory_item(item_name:String)->void:
+    var count=int(inventory.get(item_name,0))
+    if count<=0:
+        _say("Bu eşyadan çantada yok.")
+        return
+    var hunger_gain:float=0.0
+    var thirst_gain:float=0.0
+    match item_name:
+        "su":thirst_gain=28.0
+        "ayran":thirst_gain=22.0;hunger_gain=6.0
+        "ekmek":hunger_gain=24.0
+        "simit":hunger_gain=18.0
+        "sandviç":hunger_gain=32.0
+        "fındık":hunger_gain=12.0
+        "yemek":hunger_gain=42.0;thirst_gain=8.0
+        _:
+            _say("%s dekor/aksesuar eşyası; tüketilemiyor."%item_name)
+            return
+    inventory[item_name]=count-1
+    game.hunger=minf(100.0,game.hunger+hunger_gain)
+    game.thirst=minf(100.0,game.thirst+thirst_gain)
+    _say("%s kullanıldı. Açlık +%d, susuzluk +%d."%[item_name,int(hunger_gain),int(thirst_gain)])
+    _refresh_hud()
+    _open_inventory()
 
 func _open_jobs()->void:
     if not is_instance_valid(job_layer):
