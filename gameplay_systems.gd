@@ -736,6 +736,40 @@ func _dispatch(s:String,t:float)->void:
     events.append({"service":s,"timer":t,"stage":"responding","target":target,"marker":marker,"vehicle":response_vehicle})
     _say("%s çağrısı açıldı. Servis aracı hedef konuma doğru ilerliyor."%s.capitalize())
 
+func _spawn_service_npc(service:String,location:Vector3)->Node3D:
+    var responder:=Node3D.new()
+    responder.name=service+"_gorevlisi"
+    responder.position=location+Vector3(2.2,0,1.4)
+    var uniform_color:Color=Color(0.88,0.9,0.94) if service=="ambulans" else (Color(0.12,0.22,0.52) if service=="polis" else Color(0.78,0.16,0.1))
+    var torso:=MeshInstance3D.new()
+    var torso_mesh:=CapsuleMesh.new()
+    torso_mesh.radius=0.34
+    torso_mesh.height=1.35
+    torso.mesh=torso_mesh
+    torso.position.y=0.82
+    var uniform:=StandardMaterial3D.new()
+    uniform.albedo_color=uniform_color
+    torso.material_override=uniform
+    responder.add_child(torso)
+    var head:=MeshInstance3D.new()
+    var head_mesh:=SphereMesh.new()
+    head_mesh.radius=0.23
+    head_mesh.height=0.46
+    head.mesh=head_mesh
+    head.position.y=1.65
+    var skin:=StandardMaterial3D.new()
+    skin.albedo_color=Color(0.72,0.53,0.39)
+    head.material_override=skin
+    responder.add_child(head)
+    var label:=Label3D.new()
+    label.text="Doktor" if service=="ambulans" else ("Polis memuru" if service=="polis" else "İtfaiyeci")
+    label.position=Vector3(0,2.05,0)
+    label.font_size=28
+    label.pixel_size=0.008
+    responder.add_child(label)
+    game.add_child(responder)
+    return responder
+
 func _spawn_service_vehicle(service:String,start:Vector3)->Node3D:
     var node=Node3D.new()
     node.position=start
@@ -890,13 +924,17 @@ func tick(delta:float)->void:
             if event.timer<=0.0:
                 event.stage="on_scene"
                 event.timer=14.0
-                _say("%s aracı olay alanına ulaştı; soyut müdahale aşaması başladı."%svc.capitalize())
+                var responder:Node3D=_spawn_service_npc(s,target)
+                event["responder"]=responder
+                _say("%s aracı olay alanına ulaştı; görevli NPC sahaya indi."%svc.capitalize())
         elif event.timer<=0.0:
             if is_instance_valid(event.marker):event.marker.queue_free()
             var finished_vehicle=event.get("vehicle") as Node3D
             if is_instance_valid(finished_vehicle):finished_vehicle.queue_free()
+            var finished_responder=event.get("responder") as Node3D
+            if is_instance_valid(finished_responder):finished_responder.queue_free()
             events.remove_at(i)
-            _say("%s görevi kapandı; hedef alanı güvenli kabul edildi."%svc.capitalize())
+            _say("%s görevi kapandı; görevli birim istasyona döndü."%svc.capitalize())
     if game.weather_rain:cold=minf(100,cold+delta*0.02)
     else:cold=maxf(0,cold-delta*0.01)
     if cold>60:illness=minf(100,illness+delta*0.01);game.player_speed=4.2 if not game.running else 6.5
