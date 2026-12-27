@@ -119,8 +119,24 @@ func _make_city() -> void:
 
 func _building(pos: Vector3, size: Vector3, color: Color) -> void:
     _solid_box(pos, size, color)
-    # Small roof parapet adds silhouette variation without expensive custom assets.
+    # Roof parapet and simple facade glazing give procedural blocks more readable detail.
     _box(pos + Vector3(0, size.y / 2.0 + 0.12, 0), Vector3(size.x * 0.92, 0.24, size.z * 0.92), color.darkened(0.12))
+    var window_material := StandardMaterial3D.new()
+    window_material.albedo_color = Color(0.24, 0.38, 0.48, 0.92)
+    window_material.roughness = 0.32
+    window_material.metallic = 0.12
+    var columns := clampi(int(size.x / 2.8), 1, 3)
+    var rows := clampi(int(size.y / 2.1), 1, 5)
+    var window_w := minf(0.78, size.x / float(columns + 1))
+    var window_h := minf(0.72, size.y / float(rows + 1))
+    for row in range(rows):
+        var wy := pos.y - size.y * 0.5 + (float(row + 1) * size.y / float(rows + 1))
+        for column in range(columns):
+            var wx := pos.x - size.x * 0.5 + (float(column + 1) * size.x / float(columns + 1))
+            var front_window := _box(Vector3(wx, wy, pos.z + size.z * 0.5 + 0.035), Vector3(window_w, window_h, 0.06), window_material.albedo_color)
+            front_window.material_override = window_material
+            var side_window := _box(Vector3(pos.x + size.x * 0.5 + 0.035, wy, pos.z - size.z * 0.5 + (float(column + 1) * size.z / float(columns + 1))), Vector3(0.06, window_h, window_w), window_material.albedo_color)
+            side_window.material_override = window_material
 
 func _named_building(pos: Vector3, size: Vector3, color: Color, title: String, kind: String) -> void:
     _building(pos, size, color)
