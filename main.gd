@@ -22,6 +22,12 @@ var hud_label: Label
 var interactables: Array[Dictionary] = []
 var touch_look_id := -1
 var stats_clock := 0.0
+var running := false
+var mission_active := false
+var mission_target := Vector3(32, 0, 32)
+var mission_marker: MeshInstance3D
+var mission_board_position := Vector3(-2, 0, 5)
+var mission_reward := 450
 
 func _ready() -> void:
     _make_environment()
@@ -29,6 +35,7 @@ func _ready() -> void:
     _make_player()
     _make_vehicle()
     _make_npcs()
+    _make_mission_board()
     _make_mobile_ui()
     _update_hud()
 
@@ -213,6 +220,7 @@ func _physics_process(delta: float) -> void:
     else:
         _move_player(delta)
     _update_camera()
+    _tick_mission()
     _update_prompt()
     _update_hud()
 
@@ -277,6 +285,7 @@ func _make_mobile_ui() -> void:
     _make_move_button(layer, "▲", Vector2(118, 420), Vector2(0, 1))
     _make_move_button(layer, "▼", Vector2(118, 600), Vector2(0, -1))
     _make_action_button(layer, "ZIPLA", Vector2(1020, 470), _jump)
+    _make_action_button(layer, "KOŞ", Vector2(850, 660), _toggle_run)
     _make_action_button(layer, "ETKİLEŞ", Vector2(1020, 565), _interact)
     _make_action_button(layer, "ARACA BİN", Vector2(1020, 660), _toggle_vehicle)
     var hint := Label.new()
@@ -396,3 +405,42 @@ func _update_hud() -> void:
     var minute := int((world_time - float(hour)) * 60.0)
     var mode := "ARABA" if driving else "YAYA"
     hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy)]
+
+
+func _make_mission_board() -> void:
+    _named_building(Vector3(-2, 1.4, 5), Vector3(1.5, 2.8, 1.5), Color(0.25, 0.28, 0.32), "İŞ PANOSU", "mission_board")
+    interactables.append({"name": "Kurye işi panosu", "kind": "mission_board", "position": mission_board_position})
+    mission_marker = MeshInstance3D.new()
+    var marker_mesh := CylinderMesh.new()
+    marker_mesh.top_radius = 0.65
+    marker_mesh.bottom_radius = 0.65
+    marker_mesh.height = 0.18
+    mission_marker.mesh = marker_mesh
+    var marker_mat := StandardMaterial3D.new()
+    marker_mat.albedo_color = Color(1.0, 0.78, 0.12)
+    marker_mat.emission_enabled = true
+    marker_mat.emission = Color(0.8, 0.5, 0.05)
+    mission_marker.material_override = marker_mat
+    mission_marker.position = mission_target + Vector3(0, 0.12, 0)
+    mission_marker.visible = false
+    add_child(mission_marker)
+
+func _tick_mission() -> void:
+    if not mission_active:
+        return
+    var actor_position := vehicle.global_position if driving else player.global_position
+    if actor_position.distance_to(mission_target) < 3.5:
+        mission_active = false
+        cash += mission_reward
+        hunger = maxf(0.0, hunger - 5.0)
+        if is_instance_valid(mission_marker):
+            mission_marker.visible = false
+        status_label.text = "Teslimat tamamlandı! +₺%d kazandın." % mission_reward
+
+func _toggle_run() -> void:
+    if driving:
+        status_label.text = "Araçtayken koşu modu kullanılamaz."
+        return
+    running = not running
+    player_speed = 9.0 if running else 5.5
+    status_label.text = "Koşu modu açıldı." if running else "Normal yürüyüş."
