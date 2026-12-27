@@ -28,6 +28,10 @@ var mission_target := Vector3(32, 0, 32)
 var mission_marker: MeshInstance3D
 var mission_board_position := Vector3(-2, 0, 5)
 var mission_reward := 450
+var npc_agents: Array[Dictionary] = []
+var weather_rain := false
+var sun_light: DirectionalLight3D
+var world_environment: WorldEnvironment
 
 func _ready() -> void:
     _make_environment()
@@ -42,6 +46,7 @@ func _ready() -> void:
 
 func _make_environment() -> void:
     var env := WorldEnvironment.new()
+    world_environment = env
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
     environment.sky = Sky.new()
@@ -78,7 +83,7 @@ func _make_city() -> void:
     _named_building(Vector3(-10, 2.8, 18), Vector3(7, 5.6, 7), Color(0.3, 0.42, 0.72), "BERBER", "barber")
     _named_building(Vector3(10, 3.2, -22), Vector3(8, 6.4, 8), Color(0.72, 0.72, 0.76), "OYUNCU EVİ", "home")
     _box(Vector3(0, -0.1, -105), Vector3(240, 0.3, 25), Color(0.12, 0.35, 0.58))
-    _box(Vector3(0, 0.04, -92), Vector3(240, 0.08, 3), Color(0.7, 0.68, 0.55))
+    _box(Vector3(0, 0.04, -92), Vector3(240, 0.08, 3), Color(0.7, 0.68, 0.55))\n    _make_street_props()
 
 func _building(pos: Vector3, size: Vector3, color: Color) -> void:
     _solid_box(pos, size, color)
@@ -287,7 +292,7 @@ func _make_mobile_ui() -> void:
     _make_move_button(layer, "▼", Vector2(118, 600), Vector2(0, -1))
     _make_action_button(layer, "ZIPLA", Vector2(1020, 470), _jump)
     _make_action_button(layer, "KOŞ", Vector2(850, 660), _toggle_run)
-    _make_action_button(layer, "KAYDET", Vector2(850, 565), _save_game)
+    _make_action_button(layer, "KAYDET", Vector2(850, 565), _save_game)\n    _make_action_button(layer, "HAVA", Vector2(850, 470), _toggle_weather)
     _make_action_button(layer, "ETKİLEŞ", Vector2(1020, 565), _interact)
     _make_action_button(layer, "ARACA BİN", Vector2(1020, 660), _toggle_vehicle)
     var hint := Label.new()
@@ -481,3 +486,67 @@ func _load_game() -> void:
     world_time = float(save_data.get_value("player", "world_time", world_time))
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
+
+
+func _make_street_props() -> void:
+    for x in range(-4, 5):
+        for z in range(-4, 5):
+            var road_x := float(x) * 24.0
+            var road_z := float(z) * 24.0
+            if abs(x) < 4 and abs(z) < 4:
+                _box(Vector3(road_x + 4.0, 0.06, road_z), Vector3(0.18, 0.08, 20), Color(0.82, 0.78, 0.62))
+            if (x + z) % 2 == 0 and abs(x) < 4 and abs(z) < 4:
+                _make_tree(Vector3(road_x + 12.0, 0, road_z + 11.0))
+            if x % 2 == 0 and z % 2 == 0:
+                _make_lamp(Vector3(road_x - 4.2, 0, road_z - 4.2))
+
+func _make_tree(pos: Vector3) -> void:
+    _box(pos + Vector3(0, 1.0, 0), Vector3(0.35, 2.0, 0.35), Color(0.32, 0.2, 0.1))
+    var crown := MeshInstance3D.new()
+    var mesh := SphereMesh.new()
+    mesh.radius = 1.25
+    mesh.height = 2.5
+    crown.mesh = mesh
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = [Color(0.15, 0.42, 0.18), Color(0.2, 0.5, 0.22), Color(0.24, 0.44, 0.16)][randi() % 3]
+    crown.material_override = mat
+    crown.position = pos + Vector3(0, 2.6, 0)
+    add_child(crown)
+
+func _make_lamp(pos: Vector3) -> void:
+    _box(pos + Vector3(0, 2.4, 0), Vector3(0.16, 4.8, 0.16), Color(0.2, 0.22, 0.24))
+    _box(pos + Vector3(0.55, 4.65, 0), Vector3(1.1, 0.14, 0.14), Color(0.2, 0.22, 0.24))
+    var bulb := OmniLight3D.new()
+    bulb.light_color = Color(1.0, 0.78, 0.52)
+    bulb.light_energy = 0.0
+    bulb.omni_range = 7.0
+    bulb.position = pos + Vector3(1.05, 4.55, 0)
+    add_child(bulb)
+
+func _tick_npc_agents(delta: float) -> void:
+    for agent in npc_agents:
+        var npc_node: MeshInstance3D = agent.node
+        agent.timer = float(agent.timer) - delta
+        if agent.timer <= 0.0:
+            agent.direction = Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)).normalized()
+            agent.timer = randf_range(2.0, 5.0)
+        var home: Vector3 = agent.home
+        if Vector2(npc_node.position.x - home.x, npc_node.position.z - home.z).length() > 9.0:
+            agent.direction = Vector3(home.x - npc_node.position.x, 0, home.z - npc_node.position.z).normalized()
+        npc_node.position += agent.direction * delta * 0.65
+        if agent.direction.length() > 0.1:
+            npc_node.rotation.y = atan2(-agent.direction.x, -agent.direction.z)
+
+func _update_day_night() -> void:
+    if not is_instance_valid(sun_light) or not is_instance_valid(world_environment):
+        return
+    var daylight := clampf(sin((world_time - 6.0) * PI / 12.0), 0.08, 1.0)
+    sun_light.light_energy = 0.12 + daylight * (0.95 if not weather_rain else 0.45)
+    sun_light.rotation_degrees.x = -90.0 + world_time * 15.0
+    world_environment.environment.ambient_light_energy = 0.18 + daylight * 0.55
+
+func _toggle_weather() -> void:
+    weather_rain = not weather_rain
+    if is_instance_valid(world_environment):
+        world_environment.environment.ambient_light_color = Color(0.48, 0.55, 0.68) if weather_rain else Color(0.72, 0.78, 0.9)
+    status_label.text = "Yağmurlu hava başladı." if weather_rain else "Hava açıldı."
