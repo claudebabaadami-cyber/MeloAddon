@@ -1,0 +1,282 @@
+extends Node
+# Yenikent mobile gameplay prototype: daily life, social/economy, transport and services.
+var game
+var panel:Panel
+var inside=false
+var outside_pos=Vector3.ZERO
+var room_origin=Vector3(500,0,500)
+var debt=0
+var friends={"Murat":15,"Ayşe":20,"Efe":10}
+var traits={"Murat":"yardımsever","Ayşe":"şüpheci","Efe":"aceleci","Selin":"korkak"}
+var wanted=0
+var wanted_left=0.0
+var taxi_left=0.0
+var taxi_arrived=false
+var bill=0
+var water=0.0
+var electricity=0.0
+var bill_clock=0.0
+var cold=0.0
+var illness=0.0
+var focus_left=0.0
+var focus_cooldown=0.0
+var events:Array[Dictionary]=[]
+var room_built=false
+var colors=[Color(0.16,0.34,0.82),Color(0.78,0.22,0.18),Color(0.2,0.55,0.28),Color(0.82,0.62,0.18),Color(0.24,0.24,0.28)]
+
+func setup(root)->void:
+    game=root
+    _create_points()
+    _create_citizens()
+    _create_menu()
+
+func _create_points()->void:
+    var entries=[
+        ["KURUYEMİŞÇİ","nuts",Vector3(42,2.4,18),Color(0.65,0.42,0.18)],["TELEFONCU","phone",Vector3(-42,2.4,18),Color(0.25,0.48,0.72)],
+        ["ECZANE","pharmacy",Vector3(42,2.4,-18),Color(0.82,0.82,0.78)],["HASTANE","hospital",Vector3(-42,3.2,-18),Color(0.82,0.82,0.84)],
+        ["KARAKOL","police",Vector3(66,3,18),Color(0.24,0.34,0.58)],["İTFAİYE","firestation",Vector3(-66,3,18),Color(0.72,0.18,0.12)],
+        ["BANKA","bank",Vector3(66,3,-18),Color(0.32,0.48,0.38)],["AVM","mall",Vector3(-66,3.2,-18),Color(0.58,0.52,0.72)],
+        ["ZURNA DÜRÜM","food",Vector3(42,2.5,42),Color(0.78,0.32,0.18)],["HAMBURGER","food",Vector3(-42,2.5,42),Color(0.72,0.48,0.22)],
+        ["OTOPARK","parking",Vector3(66,2,-42),Color(0.35,0.38,0.42)],["GARAJ","garage",Vector3(-66,2.4,42),Color(0.3,0.34,0.38)],
+        ["OTOBÜS DURAĞI","bus",Vector3(42,1.8,-42),Color(0.22,0.52,0.68)],["TAKSİ DURAĞI","taxi",Vector3(-42,1.8,-42),Color(0.82,0.68,0.12)],
+        ["KIYAFETÇİ","clothes",Vector3(66,2.4,-42),Color(0.48,0.3,0.62)],["BERBER","barber",Vector3(-66,2.4,-42),Color(0.28,0.52,0.32)],
+        ["MÜSTAKİL EV","home",Vector3(90,2.5,42),Color(0.72,0.58,0.42)],["APARTMAN EVİ","home",Vector3(-90,2.5,42),Color(0.62,0.68,0.72)],
+        ["VİLLA","home",Vector3(90,2.5,-42),Color(0.78,0.74,0.62)],["KONUT","home",Vector3(-90,2.5,-42),Color(0.72,0.62,0.58)]]
+    for e in entries:
+        game._named_building(e[2],Vector3(7,5.0 if e[1]=="home" else 4.8,7),e[3],e[0],e[1])
+    _service_car("POLİS ARACI",Vector3(18,0.55,-48),Color(0.18,0.28,0.68))
+    _service_car("AMBULANS",Vector3(30,0.55,-48),Color(0.86,0.86,0.88))
+    _service_car("İTFAİYE",Vector3(42,0.55,-48),Color(0.72,0.12,0.1))
+
+func _service_car(label:String,pos:Vector3,col:Color)->void:
+    game._box(pos,Vector3(2,0.85,4),col)
+    game._box(pos+Vector3(0,0.62,-0.1),Vector3(1.5,0.65,1.8),Color(0.22,0.28,0.34))
+    game._box(pos+Vector3(0,1.12,0),Vector3(0.9,0.18,0.45),Color(0.12,0.38,0.95))
+    game.interactables.append({"name":label,"kind":"service_vehicle","position":Vector3(pos.x,0,pos.z)})
+
+func _create_citizens()->void:
+    var people=[["Murat",Vector3(22,0.9,26),Color(0.78,0.5,0.28),"yardımsever"],["Ayşe",Vector3(-24,0.9,26),Color(0.3,0.68,0.5),"şüpheci"],["Efe",Vector3(22,0.9,-26),Color(0.68,0.4,0.72),"aceleci"],["Selin",Vector3(-24,0.9,-26),Color(0.55,0.45,0.78),"korkak"]]
+    for p in people:
+        var npc=MeshInstance3D.new()
+        var mesh=CapsuleMesh.new()
+        mesh.radius=0.34
+        mesh.height=1.7
+        npc.mesh=mesh
+        var mat=StandardMaterial3D.new()
+        mat.albedo_color=p[2]
+        npc.material_override=mat
+        npc.position=p[1]
+        game.add_child(npc)
+        game.npc_agents.append({"node":npc,"timer":randf_range(2,5),"direction":Vector3.RIGHT,"home":p[1]})
+        game.interactables.append({"name":p[0],"kind":"npc","position":Vector3(p[1].x,0,p[1].z)})
+        traits[p[0]]=p[3]
+        friends[p[0]]=10
+
+func _create_menu()->void:
+    var layer=CanvasLayer.new()
+    add_child(layer)
+    var opener=Button.new()
+    opener.text="SİSTEMLER"
+    opener.position=Vector2(500,660)
+    opener.size=Vector2(150,76)
+    layer.add_child(opener)
+    opener.pressed.connect(_toggle)
+    panel=Panel.new()
+    panel.position=Vector2(410,145)
+    panel.size=Vector2(460,430)
+    panel.visible=false
+    layer.add_child(panel)
+    var title=Label.new()
+    title.text="YENİKENT • YAŞAM / ŞEHİR"
+    title.position=Vector2(12,8)
+    title.size=Vector2(430,32)
+    panel.add_child(title)
+    var choices=[["UYU","sleep"],["YEMEK PİŞİR","cook"],["EL YIKA","wash"],["TV İZLE","tv"],["FATURA/ÖDE","bill"],["VERESİYE","credit"],["TAKSİ TAG","taxi"],["OTOBÜS","bus"],["AMBULANS","ambulance"],["İTFAİYE","fire"],["ODAK 5sn","focus"],["TUTUN/TIRMAN","climb"],["SELAM/EMOTE","emote"],["EVİ ÖZELLEŞTİR","decorate"],["KURMACA ŞEHİR OLAYI","event"],["KAPAT / DIŞARI","close"]]
+    for i in range(choices.size()):
+        var b=Button.new()
+        b.text=choices[i][0]
+        b.position=Vector2(12+(i%2)*218,48+int(i/2)*45)
+        b.size=Vector2(208,40)
+        panel.add_child(b)
+        var action=choices[i][1]
+        b.pressed.connect(func():_action(action))
+
+func _toggle()->void:
+    panel.visible=not panel.visible
+func _say(msg:String)->void:
+    if is_instance_valid(game.status_label):game.status_label.text=msg
+
+func handle_interaction(item:Dictionary)->bool:
+    var k=String(item.get("kind",""))
+    var n=String(item.get("name",""))
+    if k=="npc":_dialogue(n);return true
+    if k=="home":_enter_home();return true
+    if k=="clothes":_change_clothes();return true
+    if k=="barber":_say("Berber: görünüm presetleri. Saç ve aksesuar seçenekleri ileride genişletilir.");return true
+    if k=="food":_buy_food();return true
+    if k in ["nuts","phone","pharmacy","hospital","police","firestation","bank","mall","parking","bus","taxi","garage","service_vehicle"]:
+        _place(k,n);return true
+    return false
+
+func _place(k:String,n:String)->void:
+    match k:
+        "nuts":_purchase("Kuruyemiş",90,12)
+        "phone":_say("Telefoncu: aksesuar alışverişi veya NPC'den telefon kullanma izni iste.")
+        "pharmacy":
+            illness=maxf(0,illness-35);cold=maxf(0,cold-20)
+            _say("Kurgusal bakım ürünü: hastalık/üşüme göstergesi azaltıldı.")
+        "hospital":
+            illness=0;cold=0;game.energy=minf(100,game.energy+35)
+            _say("Hastanede dinlendin; sağlık durumu toparlandı.")
+        "police":wanted=0;wanted_left=0;_say("Karakol: kurmaca olay kapandı; aranma seviyesi temizlendi.")
+        "firestation":_dispatch("itfaiye",16)
+        "bank":_say("Banka simülasyonu: bakiye ₺%d, veresiye borcu ₺%d."%[game.cash,debt])
+        "mall":_say("AVM: mağaza ve oturma alanları. Alışveriş akışı prototip.")
+        "parking":_say("Otopark: araç park noktası kaydedildi.")
+        "bus":_ride_bus()
+        "taxi":_call_taxi()
+        "garage":_say("Garaj: araç onarım/özelleştirme noktası.")
+        "service_vehicle":_say("Acil servis aracı: kendine özgü siren/ışık profili, dispatch görevi.")
+    _refresh_hud()
+
+func _dialogue(n:String)->void:
+    var trait=String(traits.get(n,"meraklı"))
+    var score=int(friends.get(n,0))
+    var lines=[]
+    match trait:
+        "yardımsever":lines=["Tabii, meydana düz devam et.","Telefonumu kısa süre kullanabilirsin.","Bir şeye ihtiyacın olursa haber ver."]
+        "kaba":lines=["Ne alaka?","Şimdi uğraşamam, başkasına sor."]
+        "korkak":lines=["Biraz çekiniyorum; görevliye danış.","Lütfen sakin ol, uzaktan tarif edeyim."]
+        "şüpheci":lines=["Ne için arama yapacaksın?","Seni tanımıyorum, kusura bakma.","Kısa arama yapabilirsin."]
+        "aceleci":lines=["Sağa dön, düz git, sonra sola geç!","Tabelaları takip et; acelem var."]
+        _:lines=["Selam! Yenikent'e hoş geldin.","Ne alaka? Şaka yaptım.","Şuradaki esnafa danış."]
+    var answer=String(lines[randi()%lines.size()])
+    if score>=50:answer+=" Artık arkadaşız; küçük yardım/borç isteyebilirsin."
+    _say("%s (%s • arkadaşlık %d/100): %s"%(n,trait,score,answer))
+    friends[n]=mini(100,score+3)
+
+func _buy_food()->void:
+    if game.cash>=140:
+        game.cash-=140;game.hunger=minf(100,game.hunger+45);game.thirst=minf(100,game.thirst+12)
+        _say("Yemek masasına oturup yedin (-₺140).")
+    else:_say("Bakiye yetersiz; veresiye menüsünü kullan.")
+func _purchase(label:String,cost:int,gain:float)->void:
+    if game.cash>=cost:
+        game.cash-=cost;game.hunger=minf(100,game.hunger+gain);_say("%s aldın (-₺%d)."%[label,cost])
+    else:_say("Bakiye yetersiz; sistemler menüsünde veresiye seç.")
+func _change_clothes()->void:
+    if game.cash<250:_say("Kıyafet için ₺250 gerekir.");return
+    game.cash-=250;game.outfit_index=(game.outfit_index+1)%colors.size()
+    if is_instance_valid(game.player_body_material):game.player_body_material.albedo_color=colors[game.outfit_index]
+    _say("Kıyafet presetini değiştirdin. Mont/kazak hava uyumu simüle edilir.")
+
+func _enter_home()->void:
+    if inside:_exit_home();return
+    outside_pos=game.player.global_position
+    _build_room()
+    game.player.global_position=room_origin+Vector3(0,1,0)
+    game.player.velocity=Vector3.ZERO
+    inside=true
+    _say("Ev içindesin: uyuma, TV, yemek, el yıkama ve faturalar SİSTEMLER menüsünde.")
+func _build_room()->void:
+    if room_built:return
+    room_built=true
+    game._solid_box(room_origin+Vector3(0,-0.15,0),Vector3(14,0.3,14),Color(0.52,0.42,0.32))
+    var wc=Color(0.78,0.72,0.62)
+    game._solid_box(room_origin+Vector3(0,2.2,-7),Vector3(14,4.4,0.25),wc)
+    game._solid_box(room_origin+Vector3(0,2.2,7),Vector3(14,4.4,0.25),wc)
+    game._solid_box(room_origin+Vector3(-7,2.2,0),Vector3(0.25,4.4,14),wc)
+    game._solid_box(room_origin+Vector3(7,2.2,0),Vector3(0.25,4.4,14),wc)
+    game._box(room_origin+Vector3(-3,0.55,-3),Vector3(2.8,1.1,1.4),Color(0.32,0.24,0.18))
+    game._box(room_origin+Vector3(3,0.6,-3),Vector3(2,1.2,1.2),Color(0.2,0.28,0.48))
+    game._box(room_origin+Vector3(0,0.8,3),Vector3(3,1.6,1.4),Color(0.72,0.68,0.58))
+func _exit_home()->void:
+    if inside:
+        game.player.global_position=outside_pos;game.player.velocity=Vector3.ZERO;inside=false
+        _say("Evden dışarı çıktın.")
+
+func _call_taxi()->void:
+    if taxi_arrived:
+        taxi_arrived=false
+        if game.cash>=100:
+            game.cash-=100;game.player.global_position+=Vector3(45,0,25);game.player.velocity=Vector3.ZERO
+            _say("Taksiyle hedef durağa gittin (-₺100).")
+        else:_say("Taksi ücreti ₺100; bakiye yetersiz.")
+    elif taxi_left<=0:taxi_left=7;_say("Taksi tag ile çağrıldı; birkaç saniye içinde durağa varacak.")
+    else:_say("Taksi yolda; %.1f sn kaldı."%taxi_left)
+func _ride_bus()->void:
+    if game.cash<35:_say("Otobüs bileti ₺35; bakiye yetersiz.");return
+    game.cash-=35
+    game.player.global_position=Vector3(96,1,96) if randi()%2==0 else Vector3(-96,1,-96)
+    game.player.velocity=Vector3.ZERO
+    _say("Otobüs güzergâhıyla başka mahalleye gittin (-₺35).")
+func _dispatch(s:String,t:float)->void:
+    events.append({"service":s,"timer":t});_say("%s çağrısı alındı; ekip yola çıktı."%s.capitalize())
+
+func _action(a:String)->void:
+    match a:
+        "sleep":game.energy=100;game.hunger=maxf(0,game.hunger-4);game.world_time=fmod(game.world_time+8,24);_say("Uyudun: enerji yenilendi, oyun saati ilerledi.")
+        "cook":
+            if game.cash>=65:game.cash-=65;game.hunger=minf(100,game.hunger+38);game.thirst=minf(100,game.thirst+8);electricity+=1;_say("Mutfakta yemek pişirdin (-₺65).")
+            else:_say("Malzeme için ₺65 gerekir.")
+        "wash":water+=1;_say("Ellerini yıkadın; su sayacı arttı.")
+        "tv":electricity+=2;game.energy=minf(100,game.energy+4);_say("TV izledin; elektrik tüketimi arttı.")
+        "bill":
+            if bill<=0:bill=int(120+water*18+electricity*14)
+            if game.cash>=bill:game.cash-=bill;_say("Su/elektrik faturası ₺%d ödendi."%bill);bill=0;water=0;electricity=0
+            else:_say("Fatura ₺%d. Gecikmede ev hizmetleri oyun içinde kısıtlanır."%bill)
+        "credit":
+            if debt<600:
+                var amount=mini(200,600-debt);debt+=amount;game.cash+=amount
+                _say("₺%d veresiye aldın. Toplam borç ₺%d."%[amount,debt])
+            elif game.cash>=debt:game.cash-=debt;debt=0;_say("Veresiye borcunu ödedin; güven yükseldi.")
+            else:_say("Veresiye limiti dolu; borç ₺%d."%debt)
+        "taxi":_call_taxi()
+        "bus":_ride_bus()
+        "ambulance":_dispatch("ambulans",12)
+        "fire":_dispatch("itfaiye",16)
+        "focus":
+            if focus_cooldown<=0:focus_left=5;focus_cooldown=15;_say("5 sn odak: etkileşim UI hedef vurgusu (otomatik saldırı yok).")
+            else:_say("Odak bekleme: %.1f sn"%focus_cooldown)
+        "climb":
+            if not game.driving:game.player.velocity.y=5.8;_say("Tutunma/tırmanma kısa hareketi başladı.")
+            else:_say("Araçtayken tırmanma kullanılamaz.")
+        "emote":
+            var em=["Selamlaşma emotesi.","Telefon konuşma emotesi.","Şaşırma emotesi.","Yorgunluk/esneme emotesi.","Üzgün/ağlama emotesi."]
+            _say(em[randi()%em.size()])
+        "decorate":_say("Ev dekor presetleri prototipte; mobilyalar iç mekânda görünür.")
+        "event":wanted=mini(5,wanted+1);wanted_left=35;_say("Kurmaca şehir olayı: aranma %d/5. Polis tepkisi görev seviyesinde soyut."%wanted)
+        "close":
+            if inside:_exit_home()
+            panel.visible=false
+    _refresh_hud()
+
+func tick(delta:float)->void:
+    if wanted_left>0:
+        wanted_left-=delta
+        if wanted_left<=0:wanted=maxi(0,wanted-1);wanted_left=0;_say("Kurmaca olay kapandı; aranma %d/5."%wanted)
+    if taxi_left>0:
+        taxi_left-=delta
+        if taxi_left<=0:taxi_arrived=true;_say("Taksi durağa geldi; TAG çağrısını tekrar seçerek yolculuk yap.")
+    focus_left=maxf(0,focus_left-delta);focus_cooldown=maxf(0,focus_cooldown-delta)
+    bill_clock+=delta
+    if bill_clock>=180:
+        bill_clock=0;bill+=int(100+water*12+electricity*10);water=0;electricity=0
+        _say("Dönem faturası ₺%d oluştu. SİSTEMLER > FATURA/ÖDE."%bill)
+    for i in range(events.size()-1,-1,-1):
+        events[i].timer=float(events[i].timer)-delta
+        if events[i].timer<=0:
+            var svc=String(events[i].service);events.remove_at(i);_say("%s olay yerine ulaştı; güvenli görev tamamlandı."%svc.capitalize())
+    if game.weather_rain:cold=minf(100,cold+delta*0.02)
+    else:cold=maxf(0,cold-delta*0.01)
+    if cold>60:illness=minf(100,illness+delta*0.01);game.player_speed=4.2 if not game.running else 6.5
+    if illness>0:game.energy=maxf(0,game.energy-delta*0.002)
+
+func hud_suffix()->String:
+    return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,int(cold),int(friends.get("Murat",0))]
+func save_to_config(cfg:ConfigFile)->void:
+    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness)
+func load_from_config(cfg:ConfigFile)->void:
+    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness))
+func _refresh_hud()->void:
+    game._update_hud()
