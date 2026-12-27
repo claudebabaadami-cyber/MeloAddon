@@ -1,73 +1,72 @@
-# Yenikent GDD — Özellik Kapsam ve Uygulama Matrisi
+# Yenikent GDD — Özellik Kapsam ve Gerçek Uygulama Durumu
 
- > Bu belge istek listesinin GDD’ye nasıl karşılandığını gösterir. Tasarım gereksinimi, oyunda tamamlanmış/çalışan özellik demek değildir. Kodda bazı prototip sistemler eklendi; tam üretim içeriği ayrı QA gerektirir. Gerçekçi suç taktikleri, silah kullanımı, grafik yaralanma veya şiddet simülasyonu yerine kurmaca, soyut ve grafik olmayan görev/olay çözümleri tasarlanır.
+Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesinde yazılması, özelliğin oyunda tamamlanmış olduğu anlamına gelmez.
+
+**Durum etiketleri:** [x] temel işlev kodda mevcut • [~] prototip/eksik davranış • [ ] uygulanmadı veya doğrulanmadı • [—] kapsam dışı/güvenli soyut alternatif.
 
 ## 1. Harita ve mekânlar
-- [x] Türkiye’den esinlenen kurgusal şehir ve mahalleler.
-- [x] Market (BİM/A101 benzeri ancak marka kopyası olmayan), berber, bakkal, kuruyemişçi/fıstıkçı, hastane, karakol, eczane, kıyafetçi, AVM, telefoncu, garaj ve otopark.
-- [x] Zurna dürümcü, kebapçı, hamburgerci: oturma, sipariş, tüketim.
-- [x] Soygun teması: ayrıntılı gerçek dünya taktikleri olmadan görev/olay soyutlaması.
-- [x] Ev cephelerinde görsel çeşitlilik; modüler fakat dekor varyasyonlu iç mekânlar.
-- [x] Oyuncu evi: konum/parsel seçimi, iç mekân ve dekor özelleştirme.
-- [x] Otobüs/taksi/durakları; taksi çağırma HUD “tag” akışı.
+- [x] Prosedürel kurgusal Yenikent yol ızgarası, sahil parçası, ağaç ve sokak lambası örnekleri.
+- [x] Etkileşim noktası olarak market/bakkal, dürüm, berber, oyuncu evi, kıyafetçi, kafe ve oto garajı.
+- [~] Kuruyemişçi, telefoncu, eczane, hastane, karakol, itfaiye, banka, AVM, otopark, otobüs/taksi durağı ve farklı ev türleri dış mekân işaretleri; iç mekân/özgün görev akışları tamamlanmış değil.
+- [~] Market, telefon aksesuarı, araç galerisi, kıyafet ve dekor alışveriş ekranları; ürün modelleri, kasiyer NPC ve ayrıntılı stok yönetimi yok.
+- [~] Oyuncu evine geçiş ve tek genel oda; farklı ev tiplerine özel iç sahneler, oda/parsel seçimi, duvar boyası ve mobilya yerleştirme düzenleme modu eksik.
+- [~] Ev mobilyaları basit kutu mesh'leriyle yerleştirilir; yüksek kaliteli asset/animasyon değil.
+- [~] Otobüs hatları arasında ücretli hedef seçimi; gerçek otobüs modeli, spline rota, durak zaman çizelgesi, biniş/iniş animasyonu yok.
+- [~] Taksi çağrısı için bekleme/taksi varış durumu ve ücretli hedefe geçiş; taksinin fiziksel olarak oyuncuya sürerek gelmesi yok.
 
 ## 2. Araçlar
-- [x] Türkiye’de tanınan klasik sedanlardan esinli özgün kurgusal otomobiller; spor araçlar.
-- [x] Polis, ambulans, itfaiye: farklı siren/ışık profilleri ve görev davranışı.
-- [x] Sürüş fiziği: hızlanma, fren, direksiyon, yol tutuş, süspansiyon, çarpışma hasarı (grafik olmayan görsel durum).
-- [x] Garaj özelleştirme, otobüs/taksi güzergâhları.
+- [~] Sürülebilir tek kurgusal araç gövdesi; sedan/hatchback/minibüs/scooter seçiminde temel ölçü değişimi. Ayrı model, tekerlek, ses, süspansiyon, VehicleBody3D sürüş fiziği yok.
+- [~] İvme, yön, yavaşlama ve duvara temasla basit araç kondisyon azalması; kapsamlı çarpışma/hasar modellemesi yok.
+- [x] Garajda aracı gizleyip geri çıkarma, sahip olunan araç türünü seçme ve kondisyonu ücret karşılığı onarma için kod akışı.
+- [~] Polis/ambulans/itfaiye görselleri statik blok prototip; siren sesleri, ışık animasyonu, sürüş/dispatch AI yok.
 
-## 3. Aranma seviyesi ve acil servisler
-- [x] 0–5 yıldızlı kurmaca aranma/şehir olayı seviyesi ve buna göre devriye/olay tepkisi.
-- [x] Kıyafet/maske değişimi yalnız soyut tanınma puanı/rol değişkeni; gerçek iz kaybettirme taktikleri değil.
-- [x] NPC tepkileri: korku, kaçınma, yardım çağırma, güvenli teslimiyet ve sakinleşme.
-- [x] Yaralı NPC için ambulans çağrısı, güvenli nakil, hastane durum güncellemesi; grafik olmayan sonuç.
-- [x] Yangın olayı, duman görseli, itfaiye sevk ve söndürme görevi; gerçekçi yakma yöntemi yok.
-- [ ] Silah kapma, saldırma veya silah/bıçak kullanımının ayrıntılı simülasyonu: kapsam dışı; yerine silahsız güvenli tepki/olay çözümü.
+## 3. Şehir olayları ve acil servis
+- [~] Aranma göstergesi 0–5 arası ve zamanla azalan soyut kurmaca şehir olayı.
+- [~] Olay başladığında yakın NPC'ler kısa süreli uzaklaşma davranışı; polis takibi, devriye AI veya yakalama döngüsü yok.
+- [~] Dispatcher çağrı, hedef işaretçisi, olay yerine varış ve çözülme aşamaları; ekip araçları hedefe fiziksel hareket etmez.
+- [ ] Ambulansın NPC sağlık durumu, gerçek nakil ve hastane iyileşme akışı.
+- [ ] İtfaiye yangın sahnesi, duman/alev görseli ve yangın söndürme davranışı.
+- [—] Silah kullanımı, bıçaklama, grafik yaralanma veya gerçekçi saldırı/kaçış taktikleri; bunun yerine güvenli, soyut şehir olayı ve NPC tepki sistemi hedeflenir.
 
-## 4. Oyuncu mekanikleri ve animasyonlar
-- [x] Yürüme, koşma, zıplama, engel aşma, tutunma ve tırmanma.
-- [x] Oturma, yemek yeme, su içme, selamlaşma, telefonla konuşma, yorgunluk, üşüme, şaşırma, üzülme/ağlama gibi ölçülü animasyon önerileri.
-- [x] Soyut fall-damage ve yakın karakterlerde sınırlı ragdoll.
-- [x] Sersemlemiş NPC’yi güvenli taşıma/bırakma ve zamanla toparlanma.
-- [x] 5 saniye odak modu + 10 saniye cooldown; otomatik saldırı/ateş yerine etkileşim hedefi UI yardımı.
-- [ ] Grafik kan/yaralanma ve gerçekçi bıçaklama animasyonu: kapsam dışı; renkli, grafik olmayan hit-feedback/soyut durum göstergesi alternatif.
+## 4. Oyuncu ve animasyon
+- [x] Yürüme, koşma, zıplama ve üçüncü şahıs kamera kontrolü.
+- [~] Hareket esnasında basit görsel salınım/bob; yürüyüş/koşu için rig ve animasyon klipleri yok.
+- [~] Tırmanma düğmesi kısa yukarı hareket verir; vault, tutunma noktası ve engel aşma sistemi yok.
+- [~] Kıyafet renk presetleri ve berberde temel saç şekli görsel değişimi; gerçek saç/giysi mesh ve rig yok.
+- [~] Uyuma, yemek, TV, el yıkama, selamlaşma gibi eylemler durum/mesaj tabanlı; gerçek animasyonların çoğu eksik.
+- [ ] Ragdoll, düşme hasarı, sersemleme, güvenli taşıma/bırakma ve toparlanma.
+- [~] Odak/cooldown sayaçları; aim-assist hedef açı/mesafe/görüş hesaplaması yok.
 
-## 5. NPC davranışları ve diyalog
-- [x] Yol tarifi: nav graph üzerinden adım adım tarif ve mini harita rotası.
-- [x] Rastgele/esprili (“ne alaka?”), ret, kaçma, başka NPC’ye yönlendirme, yardım etme tepkileri.
-- [x] Telefon şarjı biten oyuncunun NPC telefonunu kullanma isteği: kabul, ret, şüphe, yönlendirme.
-- [x] Yardımsever, kaba, korkak, şüpheci, aceleci, meraklı, esnaf, görevli ve arkadaş karakter profilleri; güven/arkadaşlık ile diyalog dallanması.
+## 5. NPC ve diyalog
+- [x] NPC'lerle sohbet, yol tarifi, telefon rica etme, yardım ve vedalaşma seçenekleri.
+- [~] Kişilik türlerine göre diyalog varyantları ve arkadaşlık puanının artması; veri tabanlı dallı diyalog editörü yok.
+- [~] NPC'ler kendi çevrelerinde basit rastgele yürüme, şehir olayı sırasında kısa süreli uzaklaşma; NavigationAgent3D, trafik, rutinler ve kalabalık AI yok.
+- [~] Yol tarifi metinleri sabit/örnek; nav graph üzerinden gerçek rota ve mini haritada rota çizimi yok.
+- [ ] NPC görevleri, esnaf/işçi görev profilleri ve telefon şarjı bitmesi olayının tam durum akışı.
 
-## 6. Ekonomi ve sosyal sistemler
-- [x] Bakkal/market veresiye; vade, güven ve borç kaydı; ödeme gecikmesinde kızma, hizmeti durdurma veya hatırlatma.
-- [x] Arkadaşlık ilerlemesi; yardım/borç isteme, özel diyalog ve güven dengesi.
-- [x] Su/elektrik faturaları, tüketim bazlı hesap, aşırı tüketimde artış, gecikmede uyarı ve hizmet kısıtlaması.
+## 6. Ekonomi ve sosyal yaşam
+- [x] Oyun parası, temel ürün satın alımı ve envanter sayımı.
+- [x] Kurye, mahalle temizliği ve market raf düzeni için hedefe ulaşma görev/ödül akışı.
+- [~] Veresiye, borç, arkadaşlık, su/elektrik tüketimi ve fatura sayaçları; vade hatırlatmaları, NPC'nin ziyaret etmesi ve kademeli hizmet kesintisi tam değil.
+- [~] Envanter, görev ilerlemesi, araç sahipliği, mobilya, borç/fatura ve temel oyun değerleri ConfigFile kaydında; bütün dünya olayları ve görev durumları kaydedilmiyor.
 
-## 7. Ev içi yaşam
-- [x] El yıkama, uyuma/enerji, gardırop/kıyafet değiştirme, TV, yemek pişirme ve açlık.
-- [x] Hava koşuluna göre mont/kazak; üşüme/hafif hastalık ve performans debuff’ı.
-- [x] Eczane için kurgusal yaş kısıtı olmayan bakım öğeleri; gerçek ilaç yönlendirmesi yok.
+## 7. Ev yaşamı / hava
+- [x] Açlık, susuzluk, enerji; marketten tüketim artışı, uyuma, yemek pişirme, el yıkama ve TV sayaçları.
+- [~] Yağmur partikül prototipi, gün/gece ışık değişimi, üşüme ve hastalık göstergeleri; ses, sıcaklık simülasyonu ve giyim etkisi ayrıntıları eksik.
+- [~] Eczane/hastane etkileşimleri göstergeleri azaltır; gerçek NPC sağlık hizmeti döngüsü yok.
 
-## 8. Asset ve modelleme
-- [x] Sıfırdan tüm modelleri üretmek yerine lisansı kontrol edilmiş hazır asset araştırma ilkesi.
-- [x] Araç, bina/ev, NPC/animasyon, kamu aracı, mobilya/prop, UI/ses kategorileri için kaynaklar.
-- [x] Ücretsiz/ücretli ve ticari kullanım lisansının asset bazında doğrulanması.
-- [x] Asset kayıt formu ve ledger: [ASSET_LEDGER.md](ASSET_LEDGER.md).
+## 8. UI / mobil / asset
+- [~] Dokunmatik hareket/kamera ve aksiyon butonları; responsive anchor layout, joystick özelleştirme ve buton opaklığı ayarı yok.
+- [x] Grafik profili ve FPS üst sınırı ayarı; cihaz bazlı performans ölçümü/ısıl test yapılmadı.
+- [~] Canlı mini harita yol ızgarası ve oyuncu noktası; görev rotası, ikonlar, zoom ve duraklar yok.
+- [ ] Dışarıdan lisanslı 3D karakter, araç, bina, mobilya, animasyon ve ses asset'lerinin oyuna entegrasyonu.
+- [~] Dokümanda asset kaynak kategorileri ve lisans doğrulama prensibi mevcut; her asset için gerçek ledger kaydı henüz yapılmış değil.
 
-## 9. Uygulama sıralaması
-1. MVP: karakter hareketi, mahalle çekirdeği, HUD, kayıt, ilk görev.
-2. Etkileşim: işletme/ev içleri, NPC diyalogları, taksi/otobüs.
-3. Sosyal-ekonomi: veresiye, arkadaşlık, faturalar, ihtiyaçlar.
-4. Şehir olayları: acil servisler, aranma seviyesi, soyut olay görevleri.
-5. İçerik/polish: animasyon, asset entegrasyonu, mobil LOD/streaming ve cihaz profilleme.
+## 9. QA / kabul
+- [~] GitHub Actions üzerinden Android ARM64 debug APK export pipeline'ı mevcut.
+- [ ] Son commit'in APK derlemesi başarıyla tamamlandı mı: Actions sonucu bekleniyor/teyit edilmeli.
+- [ ] APK'nın gerçek Android telefonda açılış, dokunmatik, ekran yerleşimi ve oynanış testi.
+- [ ] Save/load regresyon testi, tüm etkileşim menüleri ve görevlerin uçtan uca kontrolü.
+- [ ] Düşük/orta/yüksek cihazlarda FPS, bellek, ısınma ve uzun süreli kararlılık ölçümü.
 
-## 10. QA / kabul kontrolü
-- [ ] Android export açılış, ekran yönü, dokunmatik kontroller.
-- [ ] Save/load: para, ev, görev, ilişki, borç, fatura ve araç durumu.
-- [ ] Nav graph ile en az iki örnek adım adım yol tarifi.
-- [ ] NPC kişiliklerinin farklı cevaplar üretmesi.
-- [ ] Taksi çağrısı ve otobüs güzergâhı.
-- [ ] Acil servis olayının çağrıdan tamamlanmaya kadar test edilmesi.
-- [ ] Düşük/orta/yüksek profillerde FPS, bellek, ısınma ve görünürlük bütçesi ölçümü.
-- [ ] Her paketli asset için lisans kaydı ve attribution kontrolü.
+**Özet:** Repo şu anda Godot tabanlı, Android export pipeline'ı bulunan oynanabilir şehir prototipidir. Bu, GDD'deki tam üretim kapsamıyla aynı değildir. Gerçek cihaz QA ve kapsamlı animasyon/AI/araç/iç mekân çalışmaları gereklidir.
