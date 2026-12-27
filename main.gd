@@ -580,6 +580,8 @@ func _save_game() -> void:
     save_data.set_value("player", "hair_style_index", hair_style_index)
     save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
+    save_data.set_value("mission", "active", mission_active)
+    save_data.set_value("mission", "target", mission_target)
     save_data.set_value("vehicle", "position", vehicle.global_position)
     save_data.set_value("vehicle", "model_id", vehicle_model_id)
     save_data.set_value("vehicle", "condition", vehicle_condition)
@@ -606,6 +608,9 @@ func _load_game() -> void:
         player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
     _apply_hair_style()
     player.global_position = save_data.get_value("player", "position", player.global_position)
+    mission_active=bool(save_data.get_value("mission","active",mission_active))
+    mission_target=save_data.get_value("mission","target",mission_target)
+    if is_instance_valid(mission_marker):mission_marker.visible=mission_active
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
     vehicle_condition=float(save_data.get_value("vehicle","condition",vehicle_condition))
     set_vehicle_model(String(save_data.get_value("vehicle","model_id",vehicle_model_id)))
