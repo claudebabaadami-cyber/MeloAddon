@@ -605,6 +605,7 @@ func _toggle_run() -> void:
 
 func _save_game() -> void:
     var save_data := ConfigFile.new()
+    save_data.set_value("meta", "save_version", 2)
     save_data.set_value("player", "cash", cash)
     save_data.set_value("player", "hunger", hunger)
     save_data.set_value("player", "thirst", thirst)
