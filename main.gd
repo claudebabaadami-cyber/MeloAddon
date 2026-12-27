@@ -256,6 +256,48 @@ func _make_npcs() -> void:
         add_child(npc)
         interactables.append({"name": npc_names[i], "kind": "npc", "position": Vector3(npc_positions[i].x, 0, npc_positions[i].z)})
 
+    # Dedicated city-service NPCs: recognizable uniforms and role-based interaction.
+    _make_service_npc("Polis Memuru", "polis", Vector3(-18, 0.95, 6), Color(0.12, 0.22, 0.58), Color(0.08, 0.12, 0.3))
+    _make_service_npc("Doktor", "doktor", Vector3(18, 0.95, 36), Color(0.88, 0.9, 0.94), Color(0.2, 0.55, 0.78))
+    _make_service_npc("İtfaiyeci", "itfaiye", Vector3(-42, 0.95, -18), Color(0.82, 0.18, 0.08), Color(0.95, 0.62, 0.12))
+
+func _make_service_npc(display_name:String, role:String, spawn:Vector3, uniform_color:Color, accessory_color:Color) -> void:
+    var person := Node3D.new()
+    person.position = spawn
+    person.name = role + "_npc"
+    var torso := MeshInstance3D.new()
+    var torso_mesh := CapsuleMesh.new()
+    torso_mesh.radius = 0.34
+    torso_mesh.height = 1.7
+    torso.mesh = torso_mesh
+    var torso_material := StandardMaterial3D.new()
+    torso_material.albedo_color = uniform_color
+    torso.material_override = torso_material
+    person.add_child(torso)
+    var headgear := MeshInstance3D.new()
+    var head_mesh := CylinderMesh.new()
+    head_mesh.top_radius = 0.28
+    head_mesh.bottom_radius = 0.32
+    head_mesh.height = 0.18
+    headgear.mesh = head_mesh
+    var head_material := StandardMaterial3D.new()
+    head_material.albedo_color = accessory_color
+    headgear.material_override = head_material
+    headgear.position = Vector3(0, 0.88, 0)
+    person.add_child(headgear)
+    if role == "doktor":
+        var badge := MeshInstance3D.new()
+        var badge_mesh := BoxMesh.new()
+        badge_mesh.size = Vector3(0.22, 0.28, 0.06)
+        badge.mesh = badge_mesh
+        var badge_material := StandardMaterial3D.new()
+        badge_material.albedo_color = accessory_color
+        badge.material_override = badge_material
+        badge.position = Vector3(0.2, 0.18, -0.31)
+        person.add_child(badge)
+    add_child(person)
+    interactables.append({"name": display_name, "kind": "npc_service", "role": role, "position": Vector3(spawn.x, 0, spawn.z)})
+
 func _update_camera() -> void:
     if not is_instance_valid(camera):
         return
