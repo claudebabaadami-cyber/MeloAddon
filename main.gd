@@ -48,7 +48,7 @@ var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
 var rain_particles: GPUParticles3D
 var day_clock := 0.0
-var graphics_profile := 0
+var graphics_profile := 2
 var lod_clock := 0.0
 var feature_system
 var ui_base_layout:Dictionary={}
