@@ -5,6 +5,9 @@ var panel:Panel
 var inside=false
 var outside_pos=Vector3.ZERO
 var room_origin=Vector3(500,0,500)
+var current_home_id:String="OYUNCU EVİ"
+var home_origins:Dictionary={"OYUNCU EVİ":Vector3(500,0,500),"MÜSTAKİL EV":Vector3(600,0,500),"APARTMAN EVİ":Vector3(700,0,500),"VİLLA":Vector3(800,0,500),"KONUT":Vector3(900,0,500)}
+var built_room_ids:Dictionary={}
 var debt=0
 var friends={"Murat":15,"Ayşe":20,"Efe":10}
 var traits={"Murat":"yardımsever","Ayşe":"şüpheci","Efe":"aceleci","Selin":"korkak"}
@@ -217,10 +220,16 @@ func _buy_decor(it:Dictionary)->void:
         _say("Dekor için ₺%d gerekiyor."%price)
         return
     game.cash-=price
-    var room_was_built=room_built
+    var old_home_id=current_home_id
+    var old_room_origin=room_origin
+    current_home_id="OYUNCU EVİ"
+    room_origin=home_origins[current_home_id]
+    var room_was_built=bool(built_room_ids.get(current_home_id,false))
     home_furniture.append(String(it.name))
     _build_room()
     if room_was_built:_spawn_decor(String(it.name),home_furniture.size()-1)
+    current_home_id=old_home_id
+    room_origin=old_room_origin
     _say("%s evine eklendi. Mobilya sayısı: %d."%[String(it.name),home_furniture.size()])
     _refresh_hud()
 
@@ -417,7 +426,7 @@ func handle_interaction(item:Dictionary)->bool:
     var k=String(item.get("kind",""))
     var n=String(item.get("name",""))
     if k=="npc":_dialogue(n);return true
-    if k=="home":_enter_home();return true
+    if k=="home":_enter_home(n);return true
     if k=="clothes":_open_clothing_shop();return true
     if k=="barber":_open_barber();return true
     if k=="food":_buy_food();return true
@@ -555,19 +564,29 @@ func _set_hair_style(index:int)->void:
     _say("Saç stili değiştirildi; ₺150 ödendi.")
     _refresh_hud()
 
-func _enter_home()->void:
-    if inside:_exit_home();return
+func _enter_home(home_id:String="OYUNCU EVİ")->void:
+    if inside:
+        _exit_home()
+        return
+    current_home_id=home_id
+    room_origin=home_origins.get(home_id,home_origins["OYUNCU EVİ"])
     outside_pos=game.player.global_position
     _build_room()
     game.player.global_position=room_origin+Vector3(0,1,0)
     game.player.velocity=Vector3.ZERO
     inside=true
-    _say("Ev içindesin: uyuma, TV, yemek, el yıkama ve faturalar SİSTEMLER menüsünde.")
+    _say("%s içindesin. Bu evin genel iç mekân prototipi yüklendi."%home_id)
+
 func _build_room()->void:
-    if room_built:return
-    room_built=true
+    if bool(built_room_ids.get(current_home_id,false)):return
+    built_room_ids[current_home_id]=true
+    if current_home_id=="OYUNCU EVİ":room_built=true
     game._solid_box(room_origin+Vector3(0,-0.15,0),Vector3(14,0.3,14),Color(0.52,0.42,0.32))
     var wc=Color(0.78,0.72,0.62)
+    if current_home_id=="APARTMAN EVİ":wc=Color(0.62,0.68,0.72)
+    elif current_home_id=="VİLLA":wc=Color(0.78,0.74,0.62)
+    elif current_home_id=="MÜSTAKİL EV":wc=Color(0.72,0.58,0.42)
+    elif current_home_id=="KONUT":wc=Color(0.72,0.62,0.58)
     game._solid_box(room_origin+Vector3(0,2.2,-7),Vector3(14,4.4,0.25),wc)
     game._solid_box(room_origin+Vector3(0,2.2,7),Vector3(14,4.4,0.25),wc)
     game._solid_box(room_origin+Vector3(-7,2.2,0),Vector3(0.25,4.4,14),wc)
@@ -575,11 +594,15 @@ func _build_room()->void:
     game._box(room_origin+Vector3(-3,0.55,-3),Vector3(2.8,1.1,1.4),Color(0.32,0.24,0.18))
     game._box(room_origin+Vector3(3,0.6,-3),Vector3(2,1.2,1.2),Color(0.2,0.28,0.48))
     game._box(room_origin+Vector3(0,0.8,3),Vector3(3,1.6,1.4),Color(0.72,0.68,0.58))
-    for i in range(2,home_furniture.size()):
-        _spawn_decor(String(home_furniture[i]),i)
+    if current_home_id=="OYUNCU EVİ":
+        for i in range(2,home_furniture.size()):
+            _spawn_decor(String(home_furniture[i]),i)
+
 func _exit_home()->void:
     if inside:
-        game.player.global_position=outside_pos;game.player.velocity=Vector3.ZERO;inside=false
+        game.player.global_position=outside_pos
+        game.player.velocity=Vector3.ZERO
+        inside=false
         _say("Evden dışarı çıktın.")
 
 func _call_taxi()->void:
@@ -822,9 +845,9 @@ func tick(delta:float)->void:
 func hud_suffix()->String:
     return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,int(cold),int(friends.get("Murat",0))]
 func save_to_config(cfg:ConfigFile)->void:
-    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","active_job",active_job);cfg.set_value("systems","job_target",job_target);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture);cfg.set_value("systems","vehicle_stored",vehicle_stored);cfg.set_value("systems","inside_home",inside);cfg.set_value("systems","outside_pos",outside_pos)
+    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","active_job",active_job);cfg.set_value("systems","job_target",job_target);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture);cfg.set_value("systems","vehicle_stored",vehicle_stored);cfg.set_value("systems","inside_home",inside);cfg.set_value("systems","outside_pos",outside_pos);cfg.set_value("systems","current_home_id",current_home_id);cfg.set_value("systems","built_room_ids",built_room_ids)
 func load_from_config(cfg:ConfigFile)->void:
-    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);active_job=String(cfg.get_value("systems","active_job",active_job));job_target=cfg.get_value("systems","job_target",job_target);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture);vehicle_stored=bool(cfg.get_value("systems","vehicle_stored",vehicle_stored));inside=bool(cfg.get_value("systems","inside_home",inside));outside_pos=cfg.get_value("systems","outside_pos",outside_pos)
+    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);active_job=String(cfg.get_value("systems","active_job",active_job));job_target=cfg.get_value("systems","job_target",job_target);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture);vehicle_stored=bool(cfg.get_value("systems","vehicle_stored",vehicle_stored));inside=bool(cfg.get_value("systems","inside_home",inside));outside_pos=cfg.get_value("systems","outside_pos",outside_pos);current_home_id=String(cfg.get_value("systems","current_home_id",current_home_id));built_room_ids=cfg.get_value("systems","built_room_ids",built_room_ids);room_origin=home_origins.get(current_home_id,home_origins["OYUNCU EVİ"]);room_built=bool(built_room_ids.get("OYUNCU EVİ",false))
     if inside:_build_room()
 func _refresh_hud()->void:
     game._update_hud()
