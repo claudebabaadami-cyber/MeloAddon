@@ -629,13 +629,14 @@ func _load_game() -> void:
     var save_data := ConfigFile.new()
     if save_data.load("user://yenikent_save.cfg") != OK:
         return
-    cash = int(save_data.get_value("player", "cash", cash))
-    hunger = float(save_data.get_value("player", "hunger", hunger))
-    thirst = float(save_data.get_value("player", "thirst", thirst))
-    energy = float(save_data.get_value("player", "energy", energy))
-    world_time = float(save_data.get_value("player", "world_time", world_time))
-    outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))
-    hair_style_index = int(save_data.get_value("player", "hair_style_index", hair_style_index))
+    # Defensive loading: clamp persisted values so damaged/edited saves cannot break HUD or gameplay.
+    cash = clampi(int(save_data.get_value("player", "cash", cash)), 0, 999999999)
+    hunger = clampf(float(save_data.get_value("player", "hunger", hunger)), 0.0, 100.0)
+    thirst = clampf(float(save_data.get_value("player", "thirst", thirst)), 0.0, 100.0)
+    energy = clampf(float(save_data.get_value("player", "energy", energy)), 0.0, 100.0)
+    world_time = fposmod(float(save_data.get_value("player", "world_time", world_time)), 24.0)
+    outfit_index = posmod(int(save_data.get_value("player", "outfit_index", outfit_index)), 5)
+    hair_style_index = posmod(int(save_data.get_value("player", "hair_style_index", hair_style_index)), 4)
     weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))
     _set_rain_effect(weather_rain)
     var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
