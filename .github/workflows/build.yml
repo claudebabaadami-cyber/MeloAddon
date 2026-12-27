@@ -28,6 +28,19 @@ jobs:
           cp templates/templates/android_debug.apk ~/.local/share/godot/export_templates/4.3.stable/
           cp templates/templates/android_release.apk ~/.local/share/godot/export_templates/4.3.stable/
           cp templates/templates/android_source.zip ~/.local/share/godot/export_templates/4.3.stable/
+      - name: Validate project scripts and scene startup
+        run: |
+          set -o pipefail
+          ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit --verbose 2>&1 | tee build-editor-validation.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" build-editor-validation.log; then
+            echo "Godot project validation reported errors."
+            exit 1
+          fi
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 5 2>&1 | tee build-startup-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" build-startup-smoke.log; then
+            echo "Godot startup smoke test reported errors."
+            exit 1
+          fi
       - name: Export APK
         run: |
           mkdir -p build
