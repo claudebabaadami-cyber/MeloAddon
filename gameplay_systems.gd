@@ -477,7 +477,11 @@ func _bus_destination(destination:Vector3,line:String)->void:
     _say("%s hattına vardın. Bilet -₺35."%line)
     _refresh_hud()
 func _dispatch(s:String,t:float)->void:
-    events.append({"service":s,"timer":t});_say("%s çağrısı alındı; ekip yola çıktı."%s.capitalize())
+    var target=Vector3(randf_range(-84.0,84.0),0.0,randf_range(-84.0,84.0))
+    var marker_color=Color(0.22,0.38,0.92) if s=="ambulans" else Color(0.92,0.24,0.12)
+    var marker=game._box(target+Vector3(0,0.8,0),Vector3(1.0,1.6,1.0),marker_color)
+    events.append({"service":s,"timer":t,"stage":"responding","target":target,"marker":marker})
+    _say("%s çağrısı açıldı. Ekip hedef konuma yönlendirildi."%s.capitalize())
 
 func _action(a:String)->void:
     match a:
@@ -535,9 +539,18 @@ func tick(delta:float)->void:
         bill_clock=0;bill+=int(100+water*12+electricity*10);water=0;electricity=0
         _say("Dönem faturası ₺%d oluştu. SİSTEMLER > FATURA/ÖDE."%bill)
     for i in range(events.size()-1,-1,-1):
-        events[i].timer=float(events[i].timer)-delta
-        if events[i].timer<=0:
-            var svc=String(events[i].service);events.remove_at(i);_say("%s olay yerine ulaştı; güvenli görev tamamlandı."%svc.capitalize())
+        var event:Dictionary=events[i]
+        event.timer=float(event.timer)-delta
+        if event.timer<=0.0:
+            var svc=String(event.service)
+            if String(event.stage)=="responding":
+                event.stage="on_scene"
+                event.timer=14.0
+                _say("%s ekibi hedefe ulaştı; soyut olay müdahale süreci başladı."%svc.capitalize())
+            else:
+                if is_instance_valid(event.marker):event.marker.queue_free()
+                events.remove_at(i)
+                _say("%s görevi kapandı; hedef alanı güvenli kabul edildi."%svc.capitalize())
     if game.weather_rain:cold=minf(100,cold+delta*0.02)
     else:cold=maxf(0,cold-delta*0.01)
     if cold>60:illness=minf(100,illness+delta*0.01);game.player_speed=4.2 if not game.running else 6.5
