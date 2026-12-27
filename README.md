@@ -69,3 +69,8 @@ Geliştirme, tek seferde özellik yığmak yerine oynanabilirlik ve kalite kapı
 - [ ] Release notları ve bilinen eksikler listesi.
 
 **Kalite kuralı:** GDD'de yer alması, özelliğin oyunda bitmiş olduğu anlamına gelmez. Her özellik “prototip”, “uygulandı”, “cihazda doğrulandı” durumlarından biriyle raporlanır. GTA 5 seviyesinde görsel/oynanış kalitesi mevcut prototip için garanti veya tamamlanmış durum değildir.
+
+
+## CI doğrulama kapıları
+
+Android APK dışa aktarımından önce GitHub Actions, Godot 4.3 ile proje betiklerini editör modunda tarar ve ana sahneyi başsız modda kısa süre başlatarak açılış duman testini çalıştırır. Ardından ARM64 Android debug APK üretir. Bu otomatik kontroller gerçek Android cihaz testi, FPS/ısı ölçümü veya tüm oynanış akışlarının uçtan uca doğrulanması yerine geçmez.
