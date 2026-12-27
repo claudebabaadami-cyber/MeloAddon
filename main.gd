@@ -36,7 +36,7 @@ var touch_look_id := -1
 var stats_clock := 0.0
 var running := false
 var mission_active := false
-var mission_target := Vector3(32, 0, 32)
+var mission_target := Vector3(48, 0, 24)
 var mission_marker: MeshInstance3D
 var mission_board_position := Vector3(-2, 0, 5)
 var mission_reward := 450
