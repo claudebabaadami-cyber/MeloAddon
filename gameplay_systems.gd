@@ -262,7 +262,9 @@ func _open_jobs()->void:
 
 func _start_job(job:String)->void:
     active_job=job
-    job_target=Vector3(randf_range(-90,90),0,randf_range(-90,90))
+    var road_x=float(randi_range(-4,4))*24.0
+    var road_z=float(randi_range(-4,4))*24.0
+    job_target=Vector3(road_x,0,road_z)
     job_panel.visible=false
     _say("%s görevi başladı. Hedef: X %.0f Z %.0f."%[job.capitalize(),job_target.x,job_target.z])
 
