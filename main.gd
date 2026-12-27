@@ -37,6 +37,7 @@ func _ready() -> void:
     _make_npcs()
     _make_mission_board()
     _make_mobile_ui()
+    _load_game()
     _update_hud()
 
 func _make_environment() -> void:
@@ -286,6 +287,7 @@ func _make_mobile_ui() -> void:
     _make_move_button(layer, "▼", Vector2(118, 600), Vector2(0, -1))
     _make_action_button(layer, "ZIPLA", Vector2(1020, 470), _jump)
     _make_action_button(layer, "KOŞ", Vector2(850, 660), _toggle_run)
+    _make_action_button(layer, "KAYDET", Vector2(850, 565), _save_game)
     _make_action_button(layer, "ETKİLEŞ", Vector2(1020, 565), _interact)
     _make_action_button(layer, "ARACA BİN", Vector2(1020, 660), _toggle_vehicle)
     var hint := Label.new()
@@ -454,3 +456,28 @@ func _toggle_run() -> void:
     running = not running
     player_speed = 9.0 if running else 5.5
     status_label.text = "Koşu modu açıldı." if running else "Normal yürüyüş."
+
+
+func _save_game() -> void:
+    var save_data := ConfigFile.new()
+    save_data.set_value("player", "cash", cash)
+    save_data.set_value("player", "hunger", hunger)
+    save_data.set_value("player", "thirst", thirst)
+    save_data.set_value("player", "energy", energy)
+    save_data.set_value("player", "world_time", world_time)
+    save_data.set_value("player", "position", player.global_position)
+    save_data.set_value("vehicle", "position", vehicle.global_position)
+    var result := save_data.save("user://yenikent_save.cfg")
+    status_label.text = "Oyun kaydedildi." if result == OK else "Kayıt sırasında hata oluştu."
+
+func _load_game() -> void:
+    var save_data := ConfigFile.new()
+    if save_data.load("user://yenikent_save.cfg") != OK:
+        return
+    cash = int(save_data.get_value("player", "cash", cash))
+    hunger = float(save_data.get_value("player", "hunger", hunger))
+    thirst = float(save_data.get_value("player", "thirst", thirst))
+    energy = float(save_data.get_value("player", "energy", energy))
+    world_time = float(save_data.get_value("player", "world_time", world_time))
+    player.global_position = save_data.get_value("player", "position", player.global_position)
+    vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
