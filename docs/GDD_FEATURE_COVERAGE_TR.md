@@ -25,8 +25,8 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 - [~] Aranma göstergesi 0–5 arası ve zamanla azalan soyut kurmaca şehir olayı.
 - [~] Olay başladığında yakın NPC'ler kısa süreli uzaklaşma davranışı; polis takibi, devriye AI veya yakalama döngüsü yok.
 - [~] Dispatcher çağrı, hedef işaretçisi, olay yerine varış ve çözülme aşamaları; ekip araçları hedefe fiziksel hareket etmez.
-- [ ] Ambulansın NPC sağlık durumu, gerçek nakil ve hastane iyileşme akışı.
-- [ ] İtfaiye yangın sahnesi, duman/alev görseli ve yangın söndürme davranışı.
+- [~] Polis memuru, doktor ve itfaiyeci NPC'leri sahnede ayırt edilebilir basit üniforma/aksesuarlarla bulunur ve rol bazlı etkileşim sunar. Polis bilgilendirme diyalogu; doktor ₺80 karşılığında enerji/üşüme/hastalık göstergelerini iyileştirir; itfaiyeci NPC etkileşimi soyut itfaiye dispatch/tatbikatını başlatır. Tam rig/animasyon, polis devriyesi, doktor NPC'lerin hasta taşıması ve yangının gerçek simülasyonu hâlâ eksiktir.
+- [~] Ambulans/itfaiye servis araçları hedefe yönelip soyut olay çözüm döngüsü çalıştırır; NPC sağlık durumu, gerçek nakil ve görsel yangın/duman/söndürme döngüsü eksiktir.
 - [—] Silah kullanımı, bıçaklama, grafik yaralanma veya gerçekçi saldırı/kaçış taktikleri; bunun yerine güvenli, soyut şehir olayı ve NPC tepki sistemi hedeflenir.
 
 ## 4. Oyuncu ve animasyon
@@ -40,6 +40,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 
 ## 5. NPC ve diyalog
 - [x] NPC'lerle sohbet, yol tarifi, telefon rica etme, yardım ve vedalaşma seçenekleri.
+- [~] Polis memuru, doktor ve itfaiyeci hizmet NPC'leri; temel rol etkileşimi var, tam servis rutinleri/animasyonları yok.
 - [~] Kişilik türlerine göre diyalog varyantları ve arkadaşlık puanının artması; veri tabanlı dallı diyalog editörü yok.
 - [~] NPC'ler hedefli yerel gezinme, ev/çevre sınırı ve şehir olayı sırasında uzaklaşma davranışı; NavigationAgent3D, trafik, günlük rutinler ve kalabalık AI yok.
 - [~] Yol tarifi metinleri sabit/örnek; nav graph üzerinden gerçek rota ve mini haritada rota çizimi yok.
