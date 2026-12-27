@@ -133,8 +133,24 @@ func _buy_decor(it:Dictionary)->void:
         return
     game.cash-=price
     home_furniture.append(String(it.name))
-    _say("%s dekoru koleksiyona eklendi. Toplam: %d."%[String(it.name),home_furniture.size()])
+    _build_room()
+    _spawn_decor(String(it.name),home_furniture.size()-1)
+    _say("%s evine yerleştirildi. Mobilya sayısı: %d."%[String(it.name),home_furniture.size()])
     _refresh_hud()
+
+func _spawn_decor(item_name:String,index:int)->void:
+    var slot=index-2
+    var x=-4.5+float(slot%4)*3.0
+    var z=1.0+float(int(slot/4))*2.5
+    var size=Vector3(1.2,0.8,0.8)
+    var color=Color(0.48,0.32,0.2)
+    match item_name:
+        "Masa":size=Vector3(1.6,0.9,1.0);color=Color(0.42,0.26,0.14)
+        "Bitki":size=Vector3(0.55,1.1,0.55);color=Color(0.18,0.48,0.22)
+        "Lamba":size=Vector3(0.35,1.4,0.35);color=Color(0.82,0.72,0.42)
+        "Kitaplık":size=Vector3(1.2,1.8,0.45);color=Color(0.36,0.22,0.14)
+        "Koltuk":size=Vector3(1.8,0.9,0.9);color=Color(0.24,0.32,0.58)
+    game._box(room_origin+Vector3(x,size.y/2.0,z),size,color)
 
 func _open_inventory()->void:
     var items:Array[String]=[]
@@ -296,20 +312,63 @@ func _place(k:String,n:String)->void:
     _refresh_hud()
 
 func _dialogue(n:String)->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text=n+" • KONUŞMA"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    _commerce_button("Selamlaş / sohbet et",52,_social_greet.bind(n))
+    _commerce_button("Yol tarifi sor",106,_social_directions.bind(n))
+    _commerce_button("Telefonundan arama rica et",160,_social_phone.bind(n))
+    _commerce_button("Küçük yardım iste",214,_social_help.bind(n))
+    _commerce_button("Vedalaş",268,_commerce_close)
+
+func _social_greet(n:String)->void:
     var trait=String(traits.get(n,"meraklı"))
     var score=int(friends.get(n,0))
     var lines=[]
     match trait:
-        "yardımsever":lines=["Tabii, meydana düz devam et.","Telefonumu kısa süre kullanabilirsin.","Bir şeye ihtiyacın olursa haber ver."]
-        "kaba":lines=["Ne alaka?","Şimdi uğraşamam, başkasına sor."]
-        "korkak":lines=["Biraz çekiniyorum; görevliye danış.","Lütfen sakin ol, uzaktan tarif edeyim."]
-        "şüpheci":lines=["Ne için arama yapacaksın?","Seni tanımıyorum, kusura bakma.","Kısa arama yapabilirsin."]
-        "aceleci":lines=["Sağa dön, düz git, sonra sola geç!","Tabelaları takip et; acelem var."]
-        _:lines=["Selam! Yenikent'e hoş geldin.","Ne alaka? Şaka yaptım.","Şuradaki esnafa danış."]
-    var answer=String(lines[randi()%lines.size()])
-    if score>=50:answer+=" Artık arkadaşız; küçük yardım/borç isteyebilirsin."
-    _say("%s (%s • arkadaşlık %d/100): %s"%(n,trait,score,answer))
+        "yardımsever":lines=["Merhaba! Hoş geldin, nasıl yardımcı olayım?","Mahallede bir şeye ihtiyacın olursa söyle."]
+        "kaba":lines=["Şu an konuşmak istemiyorum.","Ne alaka? Başka zaman."]
+        "korkak":lines=["Selam. Biraz mesafeli duralım.","Umarım günün iyi geçer."]
+        "şüpheci":lines=["Merhaba, ne arıyorsun?","Seni henüz tanımıyorum."]
+        "aceleci":lines=["Selam, kısa konuşabiliriz.","Şimdi biraz acelem var."]
+        _:lines=["Selam! Yenikent'e hoş geldin.","Bugün mahalle oldukça hareketli."]
+    _say("%s (%s • arkadaşlık %d/100): %s"%[n,trait,score,String(lines[randi()%lines.size()])])
     friends[n]=mini(100,score+3)
+
+func _social_directions(n:String)->void:
+    var routes=["Meydana ulaşmak için ana cadde boyunca ilerle; tabelaları izle.","Çarşı yönü için iki sokak ileride sağa dön.","Sahil yoluna gitmek için kuzeye çıkan ana yolu takip et."]
+    var trait=String(traits.get(n,"meraklı"))
+    if trait=="aceleci":_say("%s: Hızlıca ana caddeye çık, çarşı tabelasını takip et!"%n)
+    elif trait=="şüpheci":_say("%s: Tarif edebilirim: %s"%[n,String(routes[randi()%routes.size()])])
+    elif trait=="korkak":_say("%s: Görevli tabelalarını takip et; güvenli ana yoldan git."%n)
+    else:_say("%s: %s"%[n,String(routes[randi()%routes.size()])])
+
+func _social_phone(n:String)->void:
+    var trait=String(traits.get(n,"meraklı"))
+    if trait=="yardımsever" or int(friends.get(n,0))>=45:
+        inventory["telefon_gorusmesi"]=int(inventory.get("telefon_gorusmesi",0))+1
+        _say("%s telefonunu kısa süreli kullanmana izin verdi. Çantana görüşme izni eklendi."%n)
+        friends[n]=mini(100,int(friends.get(n,0))+5)
+    elif trait=="şüpheci":
+        _say("%s: Kiminle ve neden arayacağını açıklar mısın? Rica şimdilik reddedildi."%n)
+    elif trait=="korkak":
+        _say("%s: Üzgünüm, telefonumu veremem. Yakındaki görevliye danış."%n)
+    else:
+        _say("%s: Şu an telefonumu paylaşamam."%n)
+
+func _social_help(n:String)->void:
+    var score=int(friends.get(n,0))
+    if score>=35 and game.cash<250:
+        var gift=100
+        game.cash+=gift
+        friends[n]=maxi(0,score-8)
+        _say("%s küçük bir mahalle desteği verdi: +₺%d. Arkadaşlık -8."%[n,gift])
+    else:
+        _say("%s: Yardım isteği için arkadaşlık seviyesi 35+ ve düşük bakiye koşulu gerekiyor. Şimdiki değer: %d."%[n,score])
+    _refresh_hud()
 
 func _buy_food()->void:
     if game.cash>=140:
@@ -361,11 +420,27 @@ func _call_taxi()->void:
     elif taxi_left<=0:taxi_left=7;_say("Taksi tag ile çağrıldı; birkaç saniye içinde durağa varacak.")
     else:_say("Taksi yolda; %.1f sn kaldı."%taxi_left)
 func _ride_bus()->void:
-    if game.cash<35:_say("Otobüs bileti ₺35; bakiye yetersiz.");return
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="OTOBÜS • HAT SEÇ"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    _commerce_button("Çarşı hattı • ₺35",52,func():_bus_destination(Vector3(72,1,24),"Çarşı"))
+    _commerce_button("Sahil hattı • ₺35",106,func():_bus_destination(Vector3(0,1,-96),"Sahil"))
+    _commerce_button("Konut hattı • ₺35",160,func():_bus_destination(Vector3(-72,1,-24),"Konut mahallesi"))
+    _commerce_button("Kapat",214,_commerce_close)
+
+func _bus_destination(destination:Vector3,line:String)->void:
+    if game.cash<35:
+        _say("Otobüs bileti ₺35; bakiye yetersiz.")
+        return
     game.cash-=35
-    game.player.global_position=Vector3(96,1,96) if randi()%2==0 else Vector3(-96,1,-96)
+    game.player.global_position=destination
     game.player.velocity=Vector3.ZERO
-    _say("Otobüs güzergâhıyla başka mahalleye gittin (-₺35).")
+    commerce_panel.visible=false
+    _say("%s hattına vardın. Bilet -₺35."%line)
+    _refresh_hud()
 func _dispatch(s:String,t:float)->void:
     events.append({"service":s,"timer":t});_say("%s çağrısı alındı; ekip yola çıktı."%s.capitalize())
 
