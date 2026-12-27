@@ -30,7 +30,7 @@ var world_time := 9.0
 var status_label: Label
 var prompt_label: Label
 var hud_label: Label
-var minimap:Control
+var minimap
 var interactables: Array[Dictionary] = []
 var touch_look_id := -1
 var stats_clock := 0.0
