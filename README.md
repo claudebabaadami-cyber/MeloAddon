@@ -17,7 +17,7 @@ Türkiye'den esinlenen kurgusal Yenikent'te geçen açık dünya şehir simülas
 - [GDD özellik kapsamı ve QA kontrol listesi](docs/GDD_FEATURE_COVERAGE_TR.md)
 - [Hazır asset kaynakları ve lisans kayıt rehberi](docs/ASSET_LEDGER.md)
 
-Dokümanlarda listelenen sistemler tasarım kapsamı/roadmap'tir; tüm özellikler APK'ya henüz uygulanmış değildir.
+`gameplay_systems.gd` ile günlük yaşam, ev içi temel etkileşimler, NPC kişilikli diyaloglar, arkadaşlık puanı, veresiye, faturalar, taksi/otobüs prototipi, hastane/eczane bakım durumu ve soyut acil servis/şehir olayı akışları oyuna eklendi. Bunlar prototip düzeyindedir; listedeki tüm animasyonlar, içerik, araç fizikleri, tam iç mekânlar ve her NPC için kapsamlı davranışlar henüz tamamlanmış değildir.
 
 ## Android APK build
 - `main` dalına push edilince veya GitHub Actions içindeki **Build Android APK** workflow'u manuel çalıştırılınca build başlar.
