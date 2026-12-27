@@ -274,7 +274,14 @@ func _physics_process(delta: float) -> void:
         _move_player(delta)
     _update_camera()
     _animate_player(delta)
-    if is_instance_valid(minimap):minimap.set_player_world_position(vehicle.global_position if driving else player.global_position)
+    if is_instance_valid(minimap):
+        minimap.set_player_world_position(vehicle.global_position if driving else player.global_position)
+        var nav_target:Vector3=mission_target
+        var nav_active:bool=mission_active
+        if is_instance_valid(feature_system) and not String(feature_system.active_job).is_empty():
+            nav_target=feature_system.job_target
+            nav_active=true
+        minimap.set_navigation_target(nav_target,nav_active)
     if is_instance_valid(rain_particles):rain_particles.global_position=player.global_position+Vector3(0,7,0)
     day_clock+=delta
     if day_clock>=1.0:
