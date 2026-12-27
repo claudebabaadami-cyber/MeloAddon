@@ -55,7 +55,7 @@
 
 ## 5. Oyuncu mekanikleri ve animasyonlar
 - Yürüme, koşma, zıplama, engel aşma/vault, belirlenmiş tutunma noktalarında zıplama-tutunma-tırmanma.
-- Silah/eşya alma-bırakma, nişan/aksiyon state'leri; bıçak/ateş etme animasyonları grafik olmayan kurmaca sunumda.
+- Eşya/alet alma-bırakma ve bağlamsal etkileşim animasyonları. Silah kullanımı, bıçaklama ve grafik şiddet kapsam dışıdır; bunların yerine güvenli görev araçları ve soyut durum efektleri kullanılır.
 - Ragdoll oyuncu/NPC için süre ve kemik bütçesi sınırlı; mobilde fizik uykuya alınır.
 - Sersemleme/bayılma, taşıma ve bırakma, NPC'nin süre sonra toparlanması.
 - Oturma, yemek, su içme, el yıkama, uyuma, telefon kullanma.
