@@ -671,11 +671,47 @@ func _bus_destination(destination:Vector3,line:String)->void:
     _say("%s hattına vardın. Bilet -₺35."%line)
     _refresh_hud()
 func _dispatch(s:String,t:float)->void:
-    var target=Vector3(randf_range(-84.0,84.0),0.0,randf_range(-84.0,84.0))
+    var target=Vector3(float(randi_range(-4,4))*24.0,0.0,float(randi_range(-4,4))*24.0)
     var marker_color=Color(0.22,0.38,0.92) if s=="ambulans" else Color(0.92,0.24,0.12)
     var marker=game._box(target+Vector3(0,0.8,0),Vector3(1.0,1.6,1.0),marker_color)
-    events.append({"service":s,"timer":t,"stage":"responding","target":target,"marker":marker})
-    _say("%s çağrısı açıldı. Ekip hedef konuma yönlendirildi."%s.capitalize())
+    var station=Vector3(30,0.55,-48) if s=="ambulans" else Vector3(-66,0.55,18)
+    var response_vehicle=_spawn_service_vehicle(s,station)
+    events.append({"service":s,"timer":t,"stage":"responding","target":target,"marker":marker,"vehicle":response_vehicle})
+    _say("%s çağrısı açıldı. Servis aracı hedef konuma doğru ilerliyor."%s.capitalize())
+
+func _spawn_service_vehicle(service:String,start:Vector3)->Node3D:
+    var node=Node3D.new()
+    node.position=start
+    var body=MeshInstance3D.new()
+    var body_mesh=BoxMesh.new()
+    body_mesh.size=Vector3(2.1,0.9,4.2)
+    body.mesh=body_mesh
+    var body_material=StandardMaterial3D.new()
+    body_material.albedo_color=Color(0.88,0.88,0.9) if service=="ambulans" else Color(0.78,0.14,0.12)
+    body.material_override=body_material
+    node.add_child(body)
+    var cabin=MeshInstance3D.new()
+    var cabin_mesh=BoxMesh.new()
+    cabin_mesh.size=Vector3(1.55,0.72,2.0)
+    cabin.mesh=cabin_mesh
+    cabin.position=Vector3(0,0.78,-0.1)
+    var glass=StandardMaterial3D.new()
+    glass.albedo_color=Color(0.18,0.28,0.36)
+    cabin.material_override=glass
+    node.add_child(cabin)
+    var lightbar=MeshInstance3D.new()
+    var light_mesh=BoxMesh.new()
+    light_mesh.size=Vector3(0.9,0.18,0.45)
+    lightbar.mesh=light_mesh
+    lightbar.position=Vector3(0,1.25,0)
+    var light_material=StandardMaterial3D.new()
+    light_material.albedo_color=Color(0.12,0.3,0.95) if service=="ambulans" else Color(0.95,0.18,0.08)
+    light_material.emission_enabled=true
+    light_material.emission=light_material.albedo_color
+    lightbar.material_override=light_material
+    node.add_child(lightbar)
+    game.add_child(node)
+    return node
 
 func _action(a:String)->void:
     match a:
@@ -754,16 +790,29 @@ func tick(delta:float)->void:
     for i in range(events.size()-1,-1,-1):
         var event:Dictionary=events[i]
         event.timer=float(event.timer)-delta
-        if event.timer<=0.0:
-            var svc=String(event.service)
-            if String(event.stage)=="responding":
+        var svc=String(event.service)
+        if String(event.stage)=="responding":
+            var response_vehicle=event.get("vehicle") as Node3D
+            var target:Vector3=event.target
+            if is_instance_valid(response_vehicle):
+                var travel=target-response_vehicle.global_position
+                travel.y=0.0
+                if travel.length()>4.0:
+                    var direction=travel.normalized()
+                    response_vehicle.global_position+=direction*delta*18.0
+                    response_vehicle.rotation.y=atan2(-direction.x,-direction.z)
+                else:
+                    event.timer=0.0
+            if event.timer<=0.0:
                 event.stage="on_scene"
                 event.timer=14.0
-                _say("%s ekibi hedefe ulaştı; soyut olay müdahale süreci başladı."%svc.capitalize())
-            else:
-                if is_instance_valid(event.marker):event.marker.queue_free()
-                events.remove_at(i)
-                _say("%s görevi kapandı; hedef alanı güvenli kabul edildi."%svc.capitalize())
+                _say("%s aracı olay alanına ulaştı; soyut müdahale aşaması başladı."%svc.capitalize())
+        elif event.timer<=0.0:
+            if is_instance_valid(event.marker):event.marker.queue_free()
+            var finished_vehicle=event.get("vehicle") as Node3D
+            if is_instance_valid(finished_vehicle):finished_vehicle.queue_free()
+            events.remove_at(i)
+            _say("%s görevi kapandı; hedef alanı güvenli kabul edildi."%svc.capitalize())
     if game.weather_rain:cold=minf(100,cold+delta*0.02)
     else:cold=maxf(0,cold-delta*0.01)
     if cold>60:illness=minf(100,illness+delta*0.01);game.player_speed=4.2 if not game.running else 6.5
