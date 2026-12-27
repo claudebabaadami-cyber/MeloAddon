@@ -453,7 +453,7 @@ func _update_hud() -> void:
     var actor_position := vehicle.global_position if driving else player.global_position
     var mission_text := "Kurye teslimatı: %.0f m" % actor_position.distance_to(mission_target) if mission_active else "İş panosundan kurye görevi al"
     var extra := feature_system.hud_suffix() if is_instance_valid(feature_system) else ""
-    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%\\n%s\\n%s" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy), mission_text, extra]
+    hud_label.text = "YENİKENT  •  %02d:%02d  •  ₺%d  •  %s\nAçlık %d%%  Susuzluk %d%%  Enerji %d%%\n%s\n%s" % [hour, minute, cash, mode, int(hunger), int(thirst), int(energy), mission_text, extra]
 
 
 func _make_mission_board() -> void:
@@ -502,7 +502,8 @@ func _save_game() -> void:
     save_data.set_value("player", "thirst", thirst)
     save_data.set_value("player", "energy", energy)
     save_data.set_value("player", "world_time", world_time)
-    save_data.set_value("player", "outfit_index", outfit_index)\n    save_data.set_value("world", "weather_rain", weather_rain)
+    save_data.set_value("player", "outfit_index", outfit_index)
+    save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
     save_data.set_value("vehicle", "position", vehicle.global_position)
     if is_instance_valid(feature_system):
@@ -522,7 +523,8 @@ func _load_game() -> void:
     outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))
     weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))
     var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
-    if is_instance_valid(player_body_material):\n        player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
+    if is_instance_valid(player_body_material):
+        player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
     if is_instance_valid(feature_system):
