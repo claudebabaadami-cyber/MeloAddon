@@ -3,6 +3,10 @@ extends Node3D
 # Yenikent mobile city prototype: movement, shops, NPC dialogue, needs and a drivable demo car.
 var player: CharacterBody3D
 var player_body_material: StandardMaterial3D
+var player_visual: MeshInstance3D
+var hair_visual: MeshInstance3D
+var hair_material: StandardMaterial3D
+var hair_style_index := 0
 var outfit_index := 0
 var camera: Camera3D
 var vehicle: CharacterBody3D
@@ -167,11 +171,23 @@ func _make_player() -> void:
     capsule_mesh.radius = 0.38
     capsule_mesh.height = 1.75
     body_mesh.mesh = capsule_mesh
+    player_visual = body_mesh
     var material := StandardMaterial3D.new()
     material.albedo_color = Color(0.16, 0.34, 0.82)
     body_mesh.material_override = material
     player_body_material = material
     player.add_child(body_mesh)
+    hair_visual = MeshInstance3D.new()
+    var hair_mesh := SphereMesh.new()
+    hair_mesh.radius = 0.25
+    hair_mesh.height = 0.35
+    hair_visual.mesh = hair_mesh
+    hair_visual.position = Vector3(0, 0.72, 0)
+    hair_material = StandardMaterial3D.new()
+    hair_material.albedo_color = Color(0.18, 0.12, 0.08)
+    hair_visual.material_override = hair_material
+    player.add_child(hair_visual)
+    _apply_hair_style()
     add_child(player)
     camera = Camera3D.new()
     camera.current = true
@@ -246,6 +262,7 @@ func _physics_process(delta: float) -> void:
     else:
         _move_player(delta)
     _update_camera()
+    _animate_player(delta)
     _tick_npc_agents(delta)
     if is_instance_valid(feature_system):
         feature_system.tick(delta)
@@ -503,6 +520,7 @@ func _save_game() -> void:
     save_data.set_value("player", "energy", energy)
     save_data.set_value("player", "world_time", world_time)
     save_data.set_value("player", "outfit_index", outfit_index)
+    save_data.set_value("player", "hair_style_index", hair_style_index)
     save_data.set_value("world", "weather_rain", weather_rain)
     save_data.set_value("player", "position", player.global_position)
     save_data.set_value("vehicle", "position", vehicle.global_position)
@@ -521,10 +539,12 @@ func _load_game() -> void:
     energy = float(save_data.get_value("player", "energy", energy))
     world_time = float(save_data.get_value("player", "world_time", world_time))
     outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))
+    hair_style_index = int(save_data.get_value("player", "hair_style_index", hair_style_index))
     weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))
     var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
     if is_instance_valid(player_body_material):
         player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
+    _apply_hair_style()
     player.global_position = save_data.get_value("player", "position", player.global_position)
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
     if is_instance_valid(feature_system):
@@ -625,6 +645,26 @@ func _toggle_weather() -> void:
         world_environment.environment.ambient_light_color = Color(0.48, 0.55, 0.68) if weather_rain else Color(0.72, 0.78, 0.9)
     status_label.text = "Yağmurlu hava başladı." if weather_rain else "Hava açıldı."
 
+
+
+func _animate_player(delta:float)->void:
+    if not is_instance_valid(player_visual):return
+    var moving=move_vec.length()>0.08 and not driving
+    var target_bob=sin(stats_clock*10.0)*0.045 if moving else 0.0
+    player_visual.position.y=move_toward(player_visual.position.y,target_bob,delta*0.35)
+    player_visual.rotation.z=move_toward(player_visual.rotation.z,-move_vec.x*0.07 if moving else 0.0,delta*0.8)
+
+func apply_hair_style(index:int)->void:
+    hair_style_index=clampi(index,0,3)
+    _apply_hair_style()
+
+func _apply_hair_style()->void:
+    if not is_instance_valid(hair_visual) or not is_instance_valid(hair_material):return
+    var scales=[Vector3(1.0,0.52,1.0),Vector3(1.15,0.78,1.1),Vector3(1.3,1.0,1.3),Vector3(0.85,0.4,1.0)]
+    var colors=[Color(0.18,0.12,0.08),Color(0.28,0.16,0.08),Color(0.08,0.07,0.06),Color(0.42,0.28,0.14)]
+    hair_visual.scale=scales[hair_style_index%scales.size()]
+    hair_material.albedo_color=colors[hair_style_index%colors.size()]
+    hair_visual.visible=hair_style_index!=3
 
 func _change_outfit(kind: int) -> void:
     if cash < 250:
