@@ -505,9 +505,9 @@ func _social_directions(n:String)->void:
         if String(item.get("name",""))==n and String(item.get("kind",""))=="npc":
             npc_pos=item.get("position",Vector3.ZERO)
             break
-    var player_pos:Vector3=game.player.global_position
-    var dx:float=player_pos.x-npc_pos.x
-    var dz:float=player_pos.z-npc_pos.z
+    # Route is calculated from the NPC's position toward the city square (world origin).
+    var dx:float=-npc_pos.x
+    var dz:float=-npc_pos.z
     var first:String="kuzeye"
     var second:String="doğuya"
     if absf(dx)>absf(dz):
