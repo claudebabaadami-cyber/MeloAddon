@@ -47,7 +47,7 @@ Bu dosya kod incelemesine göre mevcut depo durumunu belirtir; tasarım belgesin
 
 ## 6. Ekonomi ve sosyal yaşam
 - [x] Oyun parası, temel ürün satın alımı ve envanter sayımı.
-- [x] Kurye, mahalle temizliği ve market raf düzeni için hedefe ulaşma görev/ödül akışı.
+- [x] Kurye, mahalle temizliği ve market raf düzeni görevleri; ek olarak kütüphane kitap teslimi, eczane paket taşıma ve otobüs durağı bilgilendirme işleri. Sabit hedef konumları, görev başına farklı ödül ve aktif görev varken ikinci görevi başlatmayı engelleme.
 - [~] Veresiye, borç, arkadaşlık, su/elektrik tüketimi ve fatura sayaçları; vade hatırlatmaları, NPC'nin ziyaret etmesi ve kademeli hizmet kesintisi tam değil.
 - [~] Envanter, görev ilerlemesi ve aktif hedef, araç sahipliği/model/kondisyon/garaj saklama, mobilya, borç/fatura ve ev içi/dış konum ConfigFile kaydında; kayıt şeması sürüm 2 metadata, değer sınırlandırma ve eski sürüme varsayılanlarla migration eklendi. Dispatcher olayları, taxi yolculuğu ve tüm dünya durumları kaydedilmiyor.
 - [x] Araç modelini kayıt yüklerken seçmek kondisyonu sıfırlamaz; kayıtlı araç kondisyonu 0–100 aralığında geri yüklenir.
