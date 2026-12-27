@@ -23,6 +23,56 @@ var focus_cooldown=0.0
 var events:Array[Dictionary]=[]
 var room_built=false
 var colors=[Color(0.16,0.34,0.82),Color(0.78,0.22,0.18),Color(0.2,0.55,0.28),Color(0.82,0.62,0.18),Color(0.24,0.24,0.28)]
+var inventory:Dictionary={"su":2,"ekmek":2,"telefon":1}
+var job_progress:Dictionary={"kurye":0,"temizlik":0,"market":0}
+var active_job:String=""
+var job_target:Vector3=Vector3.ZERO
+var job_panel:Panel
+var job_layer:CanvasLayer
+
+func _open_inventory()->void:
+    var items:Array[String]=[]
+    for key in inventory.keys():items.append("%s × %d"%[String(key),int(inventory[key])])
+    _say("ÇANTA: "+", ".join(items))
+
+func _open_jobs()->void:
+    if not is_instance_valid(job_layer):
+        job_layer=CanvasLayer.new()
+        add_child(job_layer)
+        job_panel=Panel.new()
+        job_panel.position=Vector2(850,100)
+        job_panel.size=Vector2(360,500)
+        job_layer.add_child(job_panel)
+    for child in job_panel.get_children():child.queue_free()
+    job_panel.visible=true
+    var opts=[["Kurye teslimatı • ₺450","kurye"],["Mahalle temizliği • ₺300","temizlik"],["Market raf düzeni • ₺250","market"]]
+    for i in range(opts.size()):
+        var b=Button.new()
+        b.text=opts[i][0];b.position=Vector2(10,12+i*65);b.size=Vector2(330,55)
+        job_panel.add_child(b)
+        var job=String(opts[i][1])
+        b.pressed.connect(func():_start_job(job))
+    var close=Button.new()
+    close.text="KAPAT";close.position=Vector2(10,440);close.size=Vector2(330,42)
+    job_panel.add_child(close);close.pressed.connect(func():job_panel.visible=false)
+
+func _start_job(job:String)->void:
+    active_job=job
+    job_target=Vector3(randf_range(-90,90),0,randf_range(-90,90))
+    job_panel.visible=false
+    _say("%s görevi başladı. Hedef: X %.0f Z %.0f."%[job.capitalize(),job_target.x,job_target.z])
+
+func _tick_jobs()->void:
+    if active_job.is_empty():return
+    var actor=game.vehicle.global_position if game.driving else game.player.global_position
+    if actor.distance_to(job_target)<4.0:
+        var payouts={"kurye":450,"temizlik":300,"market":250}
+        var reward=int(payouts.get(active_job,200))
+        game.cash+=reward
+        job_progress[active_job]=int(job_progress.get(active_job,0))+1
+        _say("Görev tamamlandı: +₺%d. Tamamlanan: %d."%[reward,int(job_progress[active_job])])
+        active_job=""
+
 
 func setup(root)->void:
     game=root
@@ -244,7 +294,9 @@ func _action(a:String)->void:
         "emote":
             var em=["Selamlaşma emotesi.","Telefon konuşma emotesi.","Şaşırma emotesi.","Yorgunluk/esneme emotesi.","Üzgün/ağlama emotesi."]
             _say(em[randi()%em.size()])
-        "decorate":_say("Ev dekor presetleri prototipte; mobilyalar iç mekânda görünür.")
+        "decorate":_say("Ev dekor koleksiyonu: yatak, koltuk, masa, lamba ve bitki. Satın alma arayüzü sonraki genişletmede.")
+        "inventory":_open_inventory()
+        "jobs":_open_jobs()
         "event":wanted=mini(5,wanted+1);wanted_left=35;_say("Kurmaca şehir olayı: aranma %d/5. Polis tepkisi görev seviyesinde soyut."%wanted)
         "close":
             if inside:_exit_home()
@@ -252,6 +304,7 @@ func _action(a:String)->void:
     _refresh_hud()
 
 func tick(delta:float)->void:
+    _tick_jobs()
     if wanted_left>0:
         wanted_left-=delta
         if wanted_left<=0:wanted=maxi(0,wanted-1);wanted_left=0;_say("Kurmaca olay kapandı; aranma %d/5."%wanted)
@@ -275,8 +328,8 @@ func tick(delta:float)->void:
 func hud_suffix()->String:
     return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,int(cold),int(friends.get("Murat",0))]
 func save_to_config(cfg:ConfigFile)->void:
-    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness)
+    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress)
 func load_from_config(cfg:ConfigFile)->void:
-    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness))
+    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress)
 func _refresh_hud()->void:
     game._update_hud()
