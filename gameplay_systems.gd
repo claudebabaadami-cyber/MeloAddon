@@ -674,7 +674,7 @@ func _dispatch(s:String,t:float)->void:
     var target=Vector3(float(randi_range(-4,4))*24.0,0.0,float(randi_range(-4,4))*24.0)
     var marker_color=Color(0.22,0.38,0.92) if s=="ambulans" else Color(0.92,0.24,0.12)
     var marker=game._box(target+Vector3(0,0.8,0),Vector3(1.0,1.6,1.0),marker_color)
-    var station=Vector3(30,0.55,-48) if s=="ambulans" else Vector3(-66,0.55,18)
+    var station=Vector3(30,0.55,-48) if s=="ambulans" else (Vector3(66,0.55,18) if s=="polis" else Vector3(-66,0.55,18))
     var response_vehicle=_spawn_service_vehicle(s,station)
     events.append({"service":s,"timer":t,"stage":"responding","target":target,"marker":marker,"vehicle":response_vehicle})
     _say("%s çağrısı açıldı. Servis aracı hedef konuma doğru ilerliyor."%s.capitalize())
@@ -687,7 +687,7 @@ func _spawn_service_vehicle(service:String,start:Vector3)->Node3D:
     body_mesh.size=Vector3(2.1,0.9,4.2)
     body.mesh=body_mesh
     var body_material=StandardMaterial3D.new()
-    body_material.albedo_color=Color(0.88,0.88,0.9) if service=="ambulans" else Color(0.78,0.14,0.12)
+    body_material.albedo_color=Color(0.88,0.88,0.9) if service=="ambulans" else (Color(0.16,0.28,0.68) if service=="polis" else Color(0.78,0.14,0.12))
     body.material_override=body_material
     node.add_child(body)
     var cabin=MeshInstance3D.new()
@@ -705,7 +705,7 @@ func _spawn_service_vehicle(service:String,start:Vector3)->Node3D:
     lightbar.mesh=light_mesh
     lightbar.position=Vector3(0,1.25,0)
     var light_material=StandardMaterial3D.new()
-    light_material.albedo_color=Color(0.12,0.3,0.95) if service=="ambulans" else Color(0.95,0.18,0.08)
+    light_material.albedo_color=Color(0.12,0.3,0.95) if service in ["ambulans","polis"] else Color(0.95,0.18,0.08)
     light_material.emission_enabled=true
     light_material.emission=light_material.albedo_color
     lightbar.material_override=light_material
@@ -757,7 +757,8 @@ func _action(a:String)->void:
             for agent in game.npc_agents:
                 agent["panic"]=true
                 agent["panic_timer"]=18.0
-            _say("Kurmaca güvenlik olayı başladı: aranma %d/5. Yayalar kısa süreli güvenli alana yöneliyor."%wanted)
+            _dispatch("polis",12.0)
+            _say("Kurmaca güvenlik olayı başladı: aranma %d/5. Polis birimi soyut olay noktasına sevk edildi; yayalar güvenli alana yöneliyor."%wanted)
         "close":
             if inside:_exit_home()
             panel.visible=false
