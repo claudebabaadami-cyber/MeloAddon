@@ -30,6 +30,112 @@ var job_target:Vector3=Vector3.ZERO
 var job_panel:Panel
 var job_layer:CanvasLayer
 
+var commerce_panel:Panel
+var commerce_layer:CanvasLayer
+var owned_cars:Array[String]=["sedan"]
+var home_furniture:Array[String]=["yatak","koltuk"]
+
+func _commerce_ui()->void:
+    if is_instance_valid(commerce_layer):return
+    commerce_layer=CanvasLayer.new()
+    add_child(commerce_layer)
+    commerce_panel=Panel.new()
+    commerce_panel.position=Vector2(840,95)
+    commerce_panel.size=Vector2(390,520)
+    commerce_layer.add_child(commerce_panel)
+
+func _commerce_clear()->void:
+    _commerce_ui()
+    for child in commerce_panel.get_children():child.queue_free()
+
+func _commerce_button(label:String,y:float,callback:Callable)->void:
+    var b=Button.new()
+    b.text=label
+    b.position=Vector2(12,y)
+    b.size=Vector2(360,46)
+    commerce_panel.add_child(b)
+    b.pressed.connect(callback)
+
+func _commerce_close()->void:
+    commerce_panel.visible=false
+
+func _open_market()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="MAHALLE DÜKKÂNI"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var stock:Array[Dictionary]=[{"label":"Su • ₺25","item":"su","price":25,"thirst":20},{"label":"Simit • ₺35","item":"simit","price":35,"hunger":18},{"label":"Sandviç • ₺80","item":"sandviç","price":80,"hunger":30},{"label":"Ayran • ₺35","item":"ayran","price":35,"thirst":24},{"label":"Fındık • ₺90","item":"fındık","price":90,"hunger":12}]
+    for i in range(stock.size()):
+        var it:Dictionary=stock[i]
+        _commerce_button(String(it.label),48.0+i*54.0,func():_purchase_item(it))
+    _commerce_button("KAPAT",330,_commerce_close)
+
+func _purchase_item(it:Dictionary)->void:
+    var price=int(it.price)
+    if game.cash<price:
+        _say("Bakiye yetersiz: ₺%d gerekiyor."%price)
+        return
+    game.cash-=price
+    var item_name=String(it.item)
+    inventory[item_name]=int(inventory.get(item_name,0))+1
+    if it.has("hunger"):game.hunger=minf(100.0,game.hunger+float(it.hunger))
+    if it.has("thirst"):game.thirst=minf(100.0,game.thirst+float(it.thirst))
+    _say("%s satın alındı. Çanta adedi: %d."%[item_name,int(inventory[item_name])])
+    _refresh_hud()
+
+func _open_car_dealer()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="KURGUSAL ARAÇ GALERİSİ"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var cars:Array[Dictionary]=[{"id":"sedan","label":"Klasik sedan • ₺0","price":0},{"id":"hatch","label":"Hatchback • ₺4200","price":4200},{"id":"minibus","label":"Minibüs • ₺7800","price":7800},{"id":"scooter","label":"Scooter • ₺2600","price":2600}]
+    for i in range(cars.size()):
+        var car:Dictionary=cars[i]
+        var label=String(car.label)+(" • SAHİP" if owned_cars.has(String(car.id)) else "")
+        _commerce_button(label,48.0+i*58.0,func():_purchase_car(car))
+    _commerce_button("KAPAT",330,_commerce_close)
+
+func _purchase_car(car:Dictionary)->void:
+    var id=String(car.id)
+    if owned_cars.has(id):
+        _say("Bu araca zaten sahipsin.")
+        return
+    var price=int(car.price)
+    if game.cash<price:
+        _say("Araç için ₺%d gerekiyor."%price)
+        return
+    game.cash-=price
+    owned_cars.append(id)
+    _say("%s satın alındı; garaj araç listene eklendi."%id.capitalize())
+    _refresh_hud()
+
+func _open_home_decor()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="EV DEKOR MAĞAZASI"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var stock:Array[Dictionary]=[{"name":"Masa","price":120},{"name":"Bitki","price":80},{"name":"Lamba","price":100},{"name":"Kitaplık","price":240},{"name":"Koltuk","price":180}]
+    for i in range(stock.size()):
+        var it:Dictionary=stock[i]
+        _commerce_button(String(it.name)+" • ₺"+str(it.price),48.0+i*54.0,func():_buy_decor(it))
+    _commerce_button("KAPAT",330,_commerce_close)
+
+func _buy_decor(it:Dictionary)->void:
+    var price=int(it.price)
+    if game.cash<price:
+        _say("Dekor için ₺%d gerekiyor."%price)
+        return
+    game.cash-=price
+    home_furniture.append(String(it.name))
+    _say("%s dekoru koleksiyona eklendi. Toplam: %d."%[String(it.name),home_furniture.size()])
+    _refresh_hud()
+
 func _open_inventory()->void:
     var items:Array[String]=[]
     for key in inventory.keys():items.append("%s × %d"%[String(key),int(inventory[key])])
@@ -294,7 +400,9 @@ func _action(a:String)->void:
         "emote":
             var em=["Selamlaşma emotesi.","Telefon konuşma emotesi.","Şaşırma emotesi.","Yorgunluk/esneme emotesi.","Üzgün/ağlama emotesi."]
             _say(em[randi()%em.size()])
-        "decorate":_say("Ev dekor koleksiyonu: yatak, koltuk, masa, lamba ve bitki. Satın alma arayüzü sonraki genişletmede.")
+        "decorate":_open_home_decor()
+        "market":_open_market()
+        "dealer":_open_car_dealer()
         "inventory":_open_inventory()
         "jobs":_open_jobs()
         "event":wanted=mini(5,wanted+1);wanted_left=35;_say("Kurmaca şehir olayı: aranma %d/5. Polis tepkisi görev seviyesinde soyut."%wanted)
@@ -328,8 +436,8 @@ func tick(delta:float)->void:
 func hud_suffix()->String:
     return "Aranma %d/5 • Borç ₺%d • Fatura ₺%d • Üşüme %d%% • Arkadaşlık %d"%[wanted,debt,bill,int(cold),int(friends.get("Murat",0))]
 func save_to_config(cfg:ConfigFile)->void:
-    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress)
+    cfg.set_value("systems","debt",debt);cfg.set_value("systems","friends",friends);cfg.set_value("systems","wanted",wanted);cfg.set_value("systems","bill",bill);cfg.set_value("systems","water",water);cfg.set_value("systems","electricity",electricity);cfg.set_value("systems","cold",cold);cfg.set_value("systems","illness",illness);cfg.set_value("systems","inventory",inventory);cfg.set_value("systems","job_progress",job_progress);cfg.set_value("systems","owned_cars",owned_cars);cfg.set_value("systems","home_furniture",home_furniture)
 func load_from_config(cfg:ConfigFile)->void:
-    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress)
+    debt=int(cfg.get_value("systems","debt",debt));friends=cfg.get_value("systems","friends",friends);wanted=int(cfg.get_value("systems","wanted",wanted));bill=int(cfg.get_value("systems","bill",bill));water=float(cfg.get_value("systems","water",water));electricity=float(cfg.get_value("systems","electricity",electricity));cold=float(cfg.get_value("systems","cold",cold));illness=float(cfg.get_value("systems","illness",illness));inventory=cfg.get_value("systems","inventory",inventory);job_progress=cfg.get_value("systems","job_progress",job_progress);owned_cars=cfg.get_value("systems","owned_cars",owned_cars);home_furniture=cfg.get_value("systems","home_furniture",home_furniture)
 func _refresh_hud()->void:
     game._update_hud()
