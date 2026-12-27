@@ -60,6 +60,31 @@ func _commerce_button(label:String,y:float,callback:Callable)->void:
 func _commerce_close()->void:
     commerce_panel.visible=false
 
+
+func _open_accessory_shop()->void:
+    _commerce_clear()
+    commerce_panel.visible=true
+    var title=Label.new()
+    title.text="TELEFONCU • AKSESUAR"
+    title.position=Vector2(12,8)
+    commerce_panel.add_child(title)
+    var stock:Array[Dictionary]=[{"name":"Telefon kılıfı","item":"telefon_kilifi","price":180},{"name":"Kulaklık","item":"kulaklik","price":320},{"name":"Powerbank","item":"powerbank","price":260}]
+    for i in range(stock.size()):
+        var it:Dictionary=stock[i]
+        _commerce_button(String(it.name)+" • ₺"+str(it.price),52.0+float(i)*58.0,func():_buy_accessory(it))
+    _commerce_button("KAPAT",270,_commerce_close)
+
+func _buy_accessory(it:Dictionary)->void:
+    var price=int(it.price)
+    if game.cash<price:
+        _say("Aksesuar için ₺%d gerekiyor."%price)
+        return
+    game.cash-=price
+    var item=String(it.item)
+    inventory[item]=int(inventory.get(item,0))+1
+    _say("%s satın alındı; çantadaki adet %d."%[String(it.name),int(inventory[item])])
+    _refresh_hud()
+
 func _open_market()->void:
     _commerce_clear()
     commerce_panel.visible=true
@@ -348,7 +373,7 @@ func handle_interaction(item:Dictionary)->bool:
 func _place(k:String,n:String)->void:
     match k:
         "nuts":_purchase("Kuruyemiş",90,12)
-        "phone":_say("Telefoncu: aksesuar alışverişi veya NPC'den telefon kullanma izni iste.")
+        "phone":_open_accessory_shop()
         "pharmacy":
             illness=maxf(0,illness-35);cold=maxf(0,cold-20)
             _say("Kurgusal bakım ürünü: hastalık/üşüme göstergesi azaltıldı.")
@@ -359,11 +384,10 @@ func _place(k:String,n:String)->void:
         "firestation":_dispatch("itfaiye",16)
         "bank":_say("Banka simülasyonu: bakiye ₺%d, veresiye borcu ₺%d."%[game.cash,debt])
         "mall":_say("AVM: mağaza ve oturma alanları. Alışveriş akışı prototip.")
-        "parking":_say("Otopark: araç park noktası kaydedildi.")
+        "parking":_open_garage()
         "bus":_ride_bus()
         "taxi":_call_taxi()
         "garage":_open_garage()
-        "parking":_open_garage()
         "service_vehicle":_say("Acil servis aracı: kendine özgü siren/ışık profili, dispatch görevi.")
     _refresh_hud()
 
