@@ -73,7 +73,8 @@ func _open_accessory_shop()->void:
     var stock:Array[Dictionary]=[{"name":"Telefon kılıfı","item":"telefon_kilifi","price":180},{"name":"Kulaklık","item":"kulaklik","price":320},{"name":"Powerbank","item":"powerbank","price":260}]
     for i in range(stock.size()):
         var it:Dictionary=stock[i]
-        _commerce_button(String(it.name)+" • ₺"+str(it.price),52.0+float(i)*58.0,func():_buy_accessory(it))
+        var selected_item:Dictionary=it
+        _commerce_button(String(it.name)+" • ₺"+str(it.price),52.0+float(i)*58.0,func():_buy_accessory(selected_item))
     _commerce_button("KAPAT",270,_commerce_close)
 
 func _buy_accessory(it:Dictionary)->void:
@@ -97,7 +98,8 @@ func _open_market()->void:
     var stock:Array[Dictionary]=[{"label":"Su • ₺25","item":"su","price":25,"thirst":20},{"label":"Simit • ₺35","item":"simit","price":35,"hunger":18},{"label":"Sandviç • ₺80","item":"sandviç","price":80,"hunger":30},{"label":"Ayran • ₺35","item":"ayran","price":35,"thirst":24},{"label":"Fındık • ₺90","item":"fındık","price":90,"hunger":12}]
     for i in range(stock.size()):
         var it:Dictionary=stock[i]
-        _commerce_button(String(it.label),48.0+i*54.0,func():_purchase_item(it))
+        var selected_item:Dictionary=it
+        _commerce_button(String(it.label),48.0+i*54.0,func():_purchase_item(selected_item))
     _commerce_button("KAPAT",330,_commerce_close)
 
 func _purchase_item(it:Dictionary)->void:
@@ -121,8 +123,9 @@ func _open_car_dealer()->void:
     var cars:Array[Dictionary]=[{"id":"sedan","label":"Klasik sedan • ₺0","price":0},{"id":"hatch","label":"Hatchback • ₺4200","price":4200},{"id":"minibus","label":"Minibüs • ₺7800","price":7800},{"id":"scooter","label":"Scooter • ₺2600","price":2600}]
     for i in range(cars.size()):
         var car:Dictionary=cars[i]
+        var selected_car:Dictionary=car
         var label=String(car.label)+(" • SAHİP" if owned_cars.has(String(car.id)) else "")
-        _commerce_button(label,48.0+i*58.0,func():_purchase_car(car))
+        _commerce_button(label,48.0+i*58.0,func():_purchase_car(selected_car))
     _commerce_button("KAPAT",330,_commerce_close)
 
 func _purchase_car(car:Dictionary)->void:
@@ -153,7 +156,8 @@ func _open_garage()->void:
     _commerce_button("Onarım • ₺250",160,_repair_vehicle)
     for i in range(owned_cars.size()):
         var model=String(owned_cars[i])
-        _commerce_button("Aktif aracı seç: "+model.capitalize(),214.0+float(i)*52.0,func():game.set_vehicle_model(model))
+        var selected_model:String=model
+        _commerce_button("Aktif aracı seç: "+model.capitalize(),214.0+float(i)*52.0,func():game.set_vehicle_model(selected_model))
     _commerce_button("KAPAT",430,_commerce_close)
 
 func _store_vehicle()->void:
@@ -203,7 +207,8 @@ func _open_home_decor()->void:
     var stock:Array[Dictionary]=[{"name":"Masa","price":120},{"name":"Bitki","price":80},{"name":"Lamba","price":100},{"name":"Kitaplık","price":240},{"name":"Koltuk","price":180}]
     for i in range(stock.size()):
         var it:Dictionary=stock[i]
-        _commerce_button(String(it.name)+" • ₺"+str(it.price),48.0+i*54.0,func():_buy_decor(it))
+        var selected_item:Dictionary=it
+        _commerce_button(String(it.name)+" • ₺"+str(it.price),48.0+i*54.0,func():_buy_decor(selected_item))
     _commerce_button("KAPAT",330,_commerce_close)
 
 func _buy_decor(it:Dictionary)->void:
@@ -250,11 +255,13 @@ func _open_inventory()->void:
     for key in inventory.keys():
         var item_name=String(key)
         var count=int(inventory[key])
+        if count<=0:continue
+        var selected_name:String=item_name
         var b=Button.new()
         b.text=item_name+" × "+str(count)+" • KULLAN"
         b.custom_minimum_size=Vector2(330,46)
         list.add_child(b)
-        b.pressed.connect(func():_use_inventory_item(item_name))
+        b.pressed.connect(func():_use_inventory_item(selected_name))
     _commerce_button("KAPAT",430,_commerce_close)
 
 func _use_inventory_item(item_name:String)->void:
@@ -298,7 +305,8 @@ func _open_jobs()->void:
         b.text=opts[i][0];b.position=Vector2(10,12+i*65);b.size=Vector2(330,55)
         job_panel.add_child(b)
         var job=String(opts[i][1])
-        b.pressed.connect(func():_start_job(job))
+        var selected_job:String=job
+        b.pressed.connect(func():_start_job(selected_job))
     var close=Button.new()
     close.text="KAPAT";close.position=Vector2(10,440);close.size=Vector2(330,42)
     job_panel.add_child(close);close.pressed.connect(func():job_panel.visible=false)
