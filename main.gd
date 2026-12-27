@@ -43,6 +43,8 @@ var npc_agents: Array[Dictionary] = []
 var weather_rain := false
 var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
+var rain_particles: GPUParticles3D
+var day_clock := 0.0
 var graphics_profile := 0
 var lod_clock := 0.0
 var feature_system
@@ -271,6 +273,11 @@ func _physics_process(delta: float) -> void:
         _move_player(delta)
     _update_camera()
     _animate_player(delta)
+    if is_instance_valid(rain_particles):rain_particles.global_position=player.global_position+Vector3(0,7,0)
+    day_clock+=delta
+    if day_clock>=1.0:
+        day_clock=0.0
+        _update_day_night()
     _tick_npc_agents(delta)
     if is_instance_valid(feature_system):
         feature_system.tick(delta)
@@ -574,6 +581,7 @@ func _load_game() -> void:
     outfit_index = int(save_data.get_value("player", "outfit_index", outfit_index))
     hair_style_index = int(save_data.get_value("player", "hair_style_index", hair_style_index))
     weather_rain = bool(save_data.get_value("world", "weather_rain", weather_rain))
+    _set_rain_effect(weather_rain)
     var outfit_colors := [Color(0.16, 0.34, 0.82), Color(0.78, 0.22, 0.18), Color(0.2, 0.55, 0.28), Color(0.82, 0.62, 0.18), Color(0.24, 0.24, 0.28)]
     if is_instance_valid(player_body_material):
         player_body_material.albedo_color = outfit_colors[outfit_index % outfit_colors.size()]
@@ -685,11 +693,39 @@ func _apply_distance_lod() -> void:
         var npc_node: MeshInstance3D = agent.node
         npc_node.visible = origin.distance_to(npc_node.global_position) <= npc_range
 
-func _toggle_weather() -> void:
-    weather_rain = not weather_rain
+func _toggle_weather()->void:
+    weather_rain=not weather_rain
     if is_instance_valid(world_environment):
-        world_environment.environment.ambient_light_color = Color(0.48, 0.55, 0.68) if weather_rain else Color(0.72, 0.78, 0.9)
-    status_label.text = "Yağmurlu hava başladı." if weather_rain else "Hava açıldı."
+        world_environment.environment.ambient_light_color=Color(0.48,0.55,0.68) if weather_rain else Color(0.72,0.78,0.9)
+    _set_rain_effect(weather_rain)
+    status_label.text="Yağmurlu hava başladı." if weather_rain else "Hava açıldı."
+
+func _set_rain_effect(enabled:bool)->void:
+    if not is_instance_valid(rain_particles):
+        rain_particles=GPUParticles3D.new()
+        rain_particles.amount=260
+        rain_particles.lifetime=1.35
+        rain_particles.local_coords=true
+        rain_particles.visibility_aabb=AABB(Vector3(-18,-12,-18),Vector3(36,28,36))
+        var process=ParticleProcessMaterial.new()
+        process.direction=Vector3(0,-1,0)
+        process.spread=4.0
+        process.initial_velocity_min=10.0
+        process.initial_velocity_max=13.0
+        process.gravity=Vector3(0,-9.8,0)
+        process.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
+        process.emission_box_extents=Vector3(14,5,14)
+        rain_particles.process_material=process
+        var drop=QuadMesh.new()
+        drop.size=Vector2(0.025,0.45)
+        rain_particles.draw_pass_1=drop
+        var material=StandardMaterial3D.new()
+        material.albedo_color=Color(0.68,0.78,0.95,0.58)
+        material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+        drop.material=material
+        add_child(rain_particles)
+    rain_particles.emitting=enabled
+    rain_particles.visible=enabled
 
 
 
