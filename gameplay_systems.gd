@@ -311,7 +311,7 @@ func _open_jobs()->void:
         job_layer.add_child(job_panel)
     for child in job_panel.get_children():child.queue_free()
     job_panel.visible=true
-    var opts=[["Kurye teslimatı • ₺450","kurye"],["Mahalle temizliği • ₺300","temizlik"],["Market raf düzeni • ₺250","market"]]
+    var opts=[["Kurye teslimatı • ₺450","kurye"],["Mahalle temizliği • ₺300","temizlik"],["Market raf düzeni • ₺250","market"],["Kütüphane kitap teslimi • ₺280","kitap"],["Eczane paket taşıma • ₺320","eczane"],["Otobüs durağı bilgilendirme • ₺220","durak"]]
     for i in range(opts.size()):
         var b=Button.new()
         b.text=opts[i][0];b.position=Vector2(10,12+i*65);b.size=Vector2(330,55)
@@ -324,18 +324,28 @@ func _open_jobs()->void:
     job_panel.add_child(close);close.pressed.connect(func():job_panel.visible=false)
 
 func _start_job(job:String)->void:
+    if not active_job.is_empty():
+        _say("Önce aktif görevi tamamla: %s."%active_job.capitalize())
+        return
     active_job=job
-    var road_x=float(randi_range(-4,4))*24.0
-    var road_z=float(randi_range(-4,4))*24.0
-    job_target=Vector3(road_x,0,road_z)
+    # Fixed, named destinations make each job type readable and reproducible.
+    var destinations:Dictionary={
+        "kurye":Vector3(42,0,42),
+        "temizlik":Vector3(-42,0,42),
+        "market":Vector3(10,0,-2),
+        "kitap":Vector3(-66,0,-42),
+        "eczane":Vector3(42,0,-18),
+        "durak":Vector3(42,0,-42)
+    }
+    job_target=destinations.get(job,Vector3(0,0,0))
     job_panel.visible=false
-    _say("%s görevi başladı. Hedef: X %.0f Z %.0f."%[job.capitalize(),job_target.x,job_target.z])
+    _say("%s görevi başladı. Hedef konum: X %.0f, Z %.0f."%[job.capitalize(),job_target.x,job_target.z])
 
 func _tick_jobs()->void:
     if active_job.is_empty():return
     var actor=game.vehicle.global_position if game.driving else game.player.global_position
     if actor.distance_to(job_target)<4.0:
-        var payouts={"kurye":450,"temizlik":300,"market":250}
+        var payouts={"kurye":450,"temizlik":300,"market":250,"kitap":280,"eczane":320,"durak":220}
         var reward=int(payouts.get(active_job,200))
         game.cash+=reward
         job_progress[active_job]=int(job_progress.get(active_job,0))+1
