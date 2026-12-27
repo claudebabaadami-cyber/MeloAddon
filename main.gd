@@ -514,7 +514,7 @@ func _interact() -> void:
             status_label.text = "Burada etkileşim yok."
 
 
-func set_vehicle_model(model_id:String)->void:
+func set_vehicle_model(model_id:String, reset_condition:bool=true)->void:
     vehicle_model_id=model_id
     var body_sizes={"sedan":Vector3(2.0,0.75,3.8),"hatch":Vector3(1.85,0.72,3.2),"minibus":Vector3(2.25,1.15,5.1),"scooter":Vector3(0.7,0.65,1.8)}
     var collider_sizes={"sedan":Vector3(2.0,1.25,3.8),"hatch":Vector3(1.85,1.15,3.2),"minibus":Vector3(2.25,1.8,5.1),"scooter":Vector3(0.8,1.2,1.8)}
@@ -530,7 +530,8 @@ func set_vehicle_model(model_id:String)->void:
         if model_id!="scooter":
             var cabin_box=vehicle_cabin_mesh.mesh as BoxMesh
             if is_instance_valid(cabin_box):cabin_box.size=cabin_sizes.get(model_id,cabin_sizes.sedan)
-    vehicle_condition=100.0
+    if reset_condition:
+        vehicle_condition=100.0
     if is_instance_valid(status_label):status_label.text="Araç modeli: %s"%model_id.capitalize()
 
 func _toggle_vehicle() -> void:
@@ -645,8 +646,8 @@ func _load_game() -> void:
     mission_target=save_data.get_value("mission","target",mission_target)
     if is_instance_valid(mission_marker):mission_marker.visible=mission_active
     vehicle.global_position = save_data.get_value("vehicle", "position", vehicle.global_position)
-    vehicle_condition=float(save_data.get_value("vehicle","condition",vehicle_condition))
-    set_vehicle_model(String(save_data.get_value("vehicle","model_id",vehicle_model_id)))
+    set_vehicle_model(String(save_data.get_value("vehicle","model_id",vehicle_model_id)),false)
+    vehicle_condition=clampf(float(save_data.get_value("vehicle","condition",vehicle_condition)),0.0,100.0)
     if is_instance_valid(feature_system):
         feature_system.load_from_config(save_data)
         var stored=bool(feature_system.vehicle_stored)
