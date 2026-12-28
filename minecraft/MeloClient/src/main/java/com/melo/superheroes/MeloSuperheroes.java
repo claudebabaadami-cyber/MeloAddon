@@ -1,6 +1,7 @@
 package com.melo.superheroes;
 
 import com.melo.superheroes.network.SuperheroNetwork;
+import com.melo.superheroes.network.SpiderWebMechanics;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
@@ -22,6 +23,7 @@ public final class MeloSuperheroes {
         if (!ENABLED) return;
         SuperheroNetwork.init();
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new SpiderWebMechanics());
         proxy.register();
     }
 }
