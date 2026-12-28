@@ -42,23 +42,47 @@ public final class HeroVisualCatalog {
         return java.awt.Color.HSBtoRGB(hue, Math.min(1F, saturation), Math.min(1F, brightness));
     }
 
+    private static int signatureHash(int heroId) {
+        int x = HeroRoster.normalize(heroId) + 0x9E3779B9;
+        x ^= x >>> 16;
+        x *= 0x7FEB352D;
+        x ^= x >>> 15;
+        x *= 0x846CA68B;
+        x ^= x >>> 16;
+        return x;
+    }
+
+    /** Individually seeded motion rate; no shared archetype timing buckets. */
     public static float animationSpeed(int heroId) {
-        String n = HeroRoster.getName(heroId).toLowerCase(Locale.ROOT);
-        if (has(n, "wasp", "falcon", "angel", "vulture", "nova", "yondu", "black cat", "silk")) return 0.105F;
-        if (has(n, "hulk", "juggernaut", "rhino", "thing", "colossus", "drax", "korg", "luke cage", "tombstone")) return 0.025F;
-        if (has(n, "sentry", "void", "vision", "spectrum", "captain marvel", "silver surfer", "blue marvel", "hyperion", "adam warlock")) return 0.065F;
-        if (has(n, "spider", "venom", "carnage", "lizard")) return 0.085F;
-        return 0.035F + (HeroRoster.normalize(heroId) % 7) * 0.004F;
+        return 0.018F + (signatureHash(heroId) & 0xFFFF) / 65535.0F * 0.112F;
     }
 
+    /** Stable per-character phase so the roster does not animate in lockstep. */
     public static float animationPhase(int heroId) {
-        return HeroRoster.normalize(heroId) * 0.37F;
+        return ((signatureHash(heroId) >>> 8) & 0xFFFFFF) / 16777215.0F * 6.2831853F;
     }
 
+    /** Character-specific vertical idle amplitude. */
     public static float animationAmplitude(int heroId) {
-        String n = HeroRoster.getName(heroId).toLowerCase(Locale.ROOT);
-        if (has(n, "galactus", "thanos", "hulk", "juggernaut", "rhino", "drax", "korg", "luke cage", "tombstone")) return 0.012F;
-        if (has(n, "sentry", "void", "captain marvel", "thor", "storm", "silver surfer", "nova", "blue marvel", "hyperion", "adam warlock")) return 0.055F;
-        return 0.025F + (HeroRoster.normalize(heroId) % 5) * 0.005F;
+        return 0.008F + ((signatureHash(heroId) >>> 16) & 0xFF) / 255.0F * 0.052F;
     }
+
+    /** Independent oscillation rates for each signature model axis. */
+    public static float animationFrequencyX(int heroId) {
+        return 0.21F + ((signatureHash(heroId) >>> 3) & 0x3FF) / 1023.0F * 1.37F;
+    }
+
+    public static float animationFrequencyY(int heroId) {
+        return 0.17F + ((signatureHash(heroId) >>> 13) & 0x3FF) / 1023.0F * 1.61F;
+    }
+
+    public static float animationFrequencyZ(int heroId) {
+        return 0.19F + ((signatureHash(heroId) >>> 22) & 0x3FF) / 1023.0F * 1.23F;
+    }
+
+    public static float animationRollAmplitude(int heroId) {
+        return 0.012F + ((signatureHash(heroId) >>> 5) & 0xFF) / 255.0F * 0.064F;
+    }
+
+
 }
