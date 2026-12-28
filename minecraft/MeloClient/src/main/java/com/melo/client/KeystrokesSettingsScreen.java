@@ -38,7 +38,7 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
             buttonList.add(new GuiButton(26, left, 245, 140, 20, "Düzen: " + hud.getPresetName()));
             buttonList.add(new GuiButton(27, left + 145, 245, 140, 20, "HUD düzenle (F6)"));
             buttonList.add(new GuiButton(99, left, 273, 285, 20, "Tamam"));
-        } else {
+        } else if (page == 1) {
             String[] names = {"Arka plan", "Basılı", "Metin", "Kenarlık", "Parıltı"};
             colorFields = new GuiTextField[5];
             for (int i = 0; i < 5; i++) {
