@@ -23,7 +23,7 @@ public final class AbilityRequest implements IMessage {
             player.getServerWorld().addScheduledTask(new Runnable() {
                 @Override public void run() {
                     if(message.heroId<0 || message.heroId>=HeroRoster.NAMES.size() || message.abilityId!=1) return;
-                    // Character-themed non-offensive skills: movement, protection, and recovery.
+                    // Character-themed, non-offensive skills: movement, protection, and recovery.
                     int kit=kitFor(message.heroId);
                     switch(kit) {
                         case 0: // Powered suit / enhanced agility
@@ -33,10 +33,10 @@ public final class AbilityRequest implements IMessage {
                         case 1: // Heavy durability
                             player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE,240,1,false,true));
                             player.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS,80,0,false,true)); break;
-                        case 2: // Spider-like acrobatics
+                        case 2: // Acrobatics (1.12.2 has no Slow Falling potion)
                             player.addPotionEffect(new PotionEffect(MobEffects.SPEED,240,2,false,true));
                             player.addPotionEffect(new PotionEffect(MobEffects.JUMP_BOOST,220,3,false,true));
-                            player.addPotionEffect(new PotionEffect(MobEffects.SLOW_FALLING,180,0,false,true)); break;
+                            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE,100,0,false,true)); break;
                         case 3: // Mystic/energy movement
                             player.addPotionEffect(new PotionEffect(MobEffects.SPEED,160,1,false,true));
                             player.addPotionEffect(new PotionEffect(MobEffects.JUMP_BOOST,160,2,false,true));
