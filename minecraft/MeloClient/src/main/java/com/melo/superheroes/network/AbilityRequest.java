@@ -186,6 +186,132 @@ public final class AbilityRequest implements IMessage {
      * movement/projectile mechanics are added character by character.
      */
     private static void applyDistinctSlotAbility(EntityPlayer p, int id, int slot) {
+        // Signature powers for the expanded Fantastic Four and X-Men roster.
+        // Each character has a deliberate secondary/ultimate identity rather
+        // than receiving an arbitrary potion combination.
+        switch (id) {
+            case 54: // Reed Richards: elastic mobility / extended reach
+                effect(p, MobEffects.SPEED, slot == 3 ? 360 : 220, slot == 3 ? 2 : 1);
+                effect(p, MobEffects.JUMP_BOOST, 180, 1); break;
+            case 55: // Sue Storm: force-field / protective dome
+                effect(p, MobEffects.RESISTANCE, slot == 3 ? 360 : 240, slot == 3 ? 3 : 1);
+                effect(p, MobEffects.ABSORPTION, slot == 3 ? 300 : 180, 2); break;
+            case 56: // Johnny Storm: flame flight
+                effect(p, MobEffects.FIRE_RESISTANCE, 360, 0);
+                effect(p, MobEffects.JUMP_BOOST, slot == 3 ? 300 : 200, slot == 3 ? 4 : 2);
+                effect(p, MobEffects.SPEED, 220, 1); break;
+            case 57: // Ben Grimm: rocky durability
+                effect(p, MobEffects.RESISTANCE, slot == 3 ? 360 : 240, slot == 3 ? 3 : 1);
+                effect(p, MobEffects.STRENGTH, 220, 1); break;
+            case 58: // Jean Grey: telekinetic lift / Phoenix focus
+                effect(p, MobEffects.LEVITATION, slot == 3 ? 90 : 45, slot == 3 ? 1 : 0);
+                effect(p, MobEffects.ABSORPTION, 240, slot == 3 ? 3 : 1);
+                effect(p, MobEffects.REGENERATION, 180, 1); break;
+            case 59: // Beast: acrobatic movement
+                effect(p, MobEffects.SPEED, 260, 2); effect(p, MobEffects.JUMP_BOOST, 260, 3); break;
+            case 60: // Iceman: frost field
+                effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.SLOWNESS, 100, 0);
+                effect(p, MobEffects.WATER_BREATHING, 240, 0); break;
+            case 61: // Angel: aerial burst
+                effect(p, MobEffects.JUMP_BOOST, 300, 4); effect(p, MobEffects.SLOW_FALLING, 240, 0);
+                effect(p, MobEffects.SPEED, 180, 1); break;
+            case 62: // Nightcrawler: bamf-style blink and evasive movement
+                blinkForward(p, slot == 3 ? 12.0D : 6.0D);
+                effect(p, MobEffects.INVISIBILITY, 50, 0); effect(p, MobEffects.SPEED, 100, 2); break;
+            case 63: // Colossus: organic steel
+                effect(p, MobEffects.RESISTANCE, slot == 3 ? 400 : 260, slot == 3 ? 3 : 2);
+                effect(p, MobEffects.STRENGTH, 240, 1); break;
+            case 64: // Kitty Pryde: phasing
+                effect(p, MobEffects.INVISIBILITY, slot == 3 ? 180 : 100, 0);
+                effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.RESISTANCE, 100, 1); break;
+            case 65: // Rogue: temporary power surge
+                effect(p, MobEffects.ABSORPTION, 300, 3); effect(p, MobEffects.STRENGTH, 240, 2); break;
+            case 66: // Gambit: kinetic charge
+                effect(p, MobEffects.HASTE, 300, 2); effect(p, MobEffects.SPEED, 220, 2); break;
+            case 67: // Jubilee: energy flare
+                effect(p, MobEffects.HASTE, 240, 2); effect(p, MobEffects.FIRE_RESISTANCE, 220, 0);
+                effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 68: // Bishop: energy absorption
+                effect(p, MobEffects.ABSORPTION, 320, 3); effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 69: // Cable: future-tech combat focus
+                effect(p, MobEffects.STRENGTH, 240, 1); effect(p, MobEffects.NIGHT_VISION, 300, 0);
+                effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 70: // Psylocke: psychic stealth
+                effect(p, MobEffects.INVISIBILITY, 100, 0); effect(p, MobEffects.STRENGTH, 180, 1);
+                effect(p, MobEffects.SPEED, 220, 2); break;
+            case 71: // Emma Frost: diamond form
+                effect(p, MobEffects.RESISTANCE, slot == 3 ? 400 : 260, slot == 3 ? 3 : 2);
+                effect(p, MobEffects.ABSORPTION, 260, 2); break;
+            case 72: // Banshee: sonic flight
+                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.SLOW_FALLING, 220, 0);
+                effect(p, MobEffects.SPEED, 200, 1); break;
+            case 73: // Sunfire: solar flare
+                effect(p, MobEffects.FIRE_RESISTANCE, 320, 0); effect(p, MobEffects.STRENGTH, 220, 1);
+                effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 74: // Forge: tactical invention
+                effect(p, MobEffects.HASTE, 300, 2); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); break;
+            case 75: // Polaris: magnetic field
+                effect(p, MobEffects.LEVITATION, 60, 0); effect(p, MobEffects.RESISTANCE, 240, 1);
+                effect(p, MobEffects.ABSORPTION, 220, 2); break;
+            case 76: // Quicksilver: super speed
+                effect(p, MobEffects.SPEED, slot == 3 ? 400 : 260, slot == 3 ? 4 : 2);
+                effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
+            case 77: // Black Knight: enchanted defense
+                effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.STRENGTH, 220, 1); break;
+            case 78: // She-Hulk: gamma strength
+                effect(p, MobEffects.STRENGTH, slot == 3 ? 360 : 240, 2);
+                effect(p, MobEffects.REGENERATION, 220, 1); break;
+            case 79: // War Machine: armored combat mode
+                effect(p, MobEffects.RESISTANCE, 260, 2); effect(p, MobEffects.STRENGTH, 220, 1);
+                effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
+            case 80: // White Vision: phase core
+                effect(p, MobEffects.INVISIBILITY, 100, 0); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); break;
+            case 81: // Shang-Chi: martial focus
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.SPEED, 260, 2);
+                effect(p, MobEffects.HASTE, 220, 1); break;
+            case 82: // Moon Knight: lunar recovery
+                effect(p, MobEffects.REGENERATION, 240, 2); effect(p, MobEffects.NIGHT_VISION, 300, 0);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 83: // Ms. Marvel: embiggen
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
+            case 84: // Spectrum: light form
+                effect(p, MobEffects.SPEED, 260, 2); effect(p, MobEffects.INVISIBILITY, 70, 0);
+                effect(p, MobEffects.FIRE_RESISTANCE, 220, 0); break;
+            case 85: // Wonder Man: ionic energy
+                effect(p, MobEffects.STRENGTH, 260, 2); effect(p, MobEffects.RESISTANCE, 240, 2); break;
+            case 86: // Hercules: Olympian strength
+                effect(p, MobEffects.STRENGTH, 300, 2); effect(p, MobEffects.RESISTANCE, 260, 1);
+                effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
+            case 87: // Sersi: transmutation-like resilience
+                effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.REGENERATION, 220, 1);
+                effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 88: // Makkari: Eternal speed
+                effect(p, MobEffects.SPEED, 320, 3); effect(p, MobEffects.JUMP_BOOST, 220, 2); break;
+            case 89: // Druig: mental focus
+                effect(p, MobEffects.ABSORPTION, 260, 2); effect(p, MobEffects.NIGHT_VISION, 260, 0); break;
+            case 90: // Phastos: engineering mode
+                effect(p, MobEffects.HASTE, 320, 2); effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 91: // Gilgamesh: heavy strength
+                effect(p, MobEffects.STRENGTH, 280, 2); effect(p, MobEffects.RESISTANCE, 260, 2); break;
+            case 92: // Echo: heightened perception
+                effect(p, MobEffects.NIGHT_VISION, 300, 0); effect(p, MobEffects.SPEED, 220, 2);
+                effect(p, MobEffects.HASTE, 180, 1); break;
+            case 93: // America Chavez: star-step
+                blinkForward(p, slot == 3 ? 14.0D : 7.0D);
+                effect(p, MobEffects.STRENGTH, 180, 1); effect(p, MobEffects.RESISTANCE, 180, 1); break;
+            case 94: // Rescue: powered armor
+                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.RESISTANCE, 240, 1);
+                effect(p, MobEffects.SLOW_FALLING, 220, 0); break;
+            default:
+                applyStableFallback(p, id, slot);
+                break;
+        }
+    }
+
+    private static void applyStableFallback(EntityPlayer p, int id, int slot) {
         net.minecraft.potion.Potion[] pool = new net.minecraft.potion.Potion[] {
             MobEffects.SPEED, MobEffects.STRENGTH, MobEffects.RESISTANCE,
             MobEffects.REGENERATION, MobEffects.JUMP_BOOST, MobEffects.FIRE_RESISTANCE,
@@ -199,6 +325,27 @@ public final class AbilityRequest implements IMessage {
         effect(p, pool[first], duration, 1 + Math.floorMod(id + slot, 2));
         if (second != first) effect(p, pool[second], duration, Math.floorMod(id + slot, 2));
         if (third != first && third != second) effect(p, pool[third], duration, 0);
+    }
+
+    /** Short server-side blink that only lands on a clear, solid destination. */
+    private static void blinkForward(EntityPlayer player, double distance) {
+        net.minecraft.util.math.Vec3d eye = player.getPositionEyes(1.0F);
+        net.minecraft.util.math.Vec3d look = player.getLook(1.0F);
+        net.minecraft.util.math.Vec3d target = player.getPositionVector().addVector(
+                look.x * distance, look.y * distance, look.z * distance);
+        net.minecraft.util.math.BlockPos feet = new net.minecraft.util.math.BlockPos(target.x, target.y, target.z);
+        net.minecraft.util.math.BlockPos head = feet.up();
+        if (player.world.isAirBlock(feet) && player.world.isAirBlock(head)
+                && !player.world.isAirBlock(feet.down())) {
+            player.setPositionAndUpdate(target.x, target.y, target.z);
+            player.fallDistance = 0.0F;
+        } else {
+            // If the destination is obstructed, do not teleport into blocks.
+            player.motionX = look.x * 0.65D;
+            player.motionY = Math.max(0.15D, look.y * 0.35D);
+            player.motionZ = look.z * 0.65D;
+            player.velocityChanged = true;
+        }
     }
 
     /** Expanded roster primary abilities use a stable character-specific profile. */
