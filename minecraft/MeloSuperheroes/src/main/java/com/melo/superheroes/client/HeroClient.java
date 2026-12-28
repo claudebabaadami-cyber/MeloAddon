@@ -23,6 +23,10 @@ public final class HeroClient {
     private int selectedHero = 0;
     private int abilityCooldown = 0;
 
+    public static int getSelectedHero() { return INSTANCE.selectedHero; }
+    private static final HeroClient INSTANCE = new HeroClient(true);
+    private HeroClient(boolean internal) {}
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
