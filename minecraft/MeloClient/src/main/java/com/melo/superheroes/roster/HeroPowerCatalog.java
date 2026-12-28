@@ -64,7 +64,7 @@ public final class HeroPowerCatalog {
         "Super jump + durability",
         "Rapid recovery",
         "Agility + protection",
-        "Web mobility (future dedicated mechanic)",
+        "Web pull + wall cling + visible web strand",
         "Balanced hero boost",
         "Agility + regeneration",
         "Solar speed + protection",
