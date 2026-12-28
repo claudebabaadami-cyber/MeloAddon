@@ -33,7 +33,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private final ModelRenderer bootR = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
 
     public HeroModelLayer() {
-        chest.addBox(-4.5F, 0F, -2.7F, 9, 12, 5.4F);
+        chest.addBox(-4.5F, 0F, -2.7F, 9, 12, 5);
         chest.setRotationPoint(0F, 0F, 0F);
         shoulderL.addBox(-3F, -2F, -3F, 5, 5, 6);
         shoulderL.setRotationPoint(5F, 1F, 0F);
@@ -41,13 +41,13 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         shoulderR.setRotationPoint(-5F, 1F, 0F);
         back.addBox(-3.5F, 1F, 0F, 7, 9, 3);
         back.setRotationPoint(0F, 0F, 2F);
-        mask.addBox(-4.2F, -7.8F, -4.2F, 8.4F, 8.5F, 8.4F);
+        mask.addBox(-4.2F, -7.8F, -4.2F, 8, 8, 8);
         mask.setRotationPoint(0F, 0F, 0F);
         belt.addBox(-4.5F, 9F, -3F, 9, 2, 6);
         belt.setRotationPoint(0F, 0F, 0F);
-        bootL.addBox(-2.2F, 6F, -2.5F, 4.4F, 6F, 5);
+        bootL.addBox(-2.2F, 6F, -2.5F, 4, 6, 5);
         bootL.setRotationPoint(1.9F, 12F, 0F);
-        bootR.addBox(-2.2F, 6F, -2.5F, 4.4F, 6F, 5);
+        bootR.addBox(-2.2F, 6F, -2.5F, 4, 6, 5);
         bootR.setRotationPoint(-1.9F, 12F, 0F);
     }
 
