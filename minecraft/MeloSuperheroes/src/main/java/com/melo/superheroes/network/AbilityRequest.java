@@ -42,11 +42,28 @@ public final class AbilityRequest implements IMessage {
                     if (message.heroId < 0 || message.heroId >= HeroRoster.NAMES.size()) return;
                     if (message.abilityId != 1) return;
 
-                    // Safe, non-offensive starter ability: a short mobility and defensive boost.
-                    player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 160, 1, false, true));
-                    player.addPotionEffect(new PotionEffect(MobEffects.JUMP_BOOST, 160, 1, false, true));
-                    player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 100, 0, false, true));
-                    player.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 80, 0, false, true));
+                    // Non-offensive, character-kit variation: mobility, resilience, or recovery.
+                    // Effects are applied server-side so they work in multiplayer consistently.
+                    switch (message.heroId % 4) {
+                        case 0: // Agile kit
+                            player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 200, 2, false, true));
+                            player.addPotionEffect(new PotionEffect(MobEffects.JUMP_BOOST, 200, 1, false, true));
+                            break;
+                        case 1: // Resilient kit
+                            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 180, 1, false, true));
+                            player.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 100, 1, false, true));
+                            break;
+                        case 2: // Balanced movement kit
+                            player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 240, 1, false, true));
+                            player.addPotionEffect(new PotionEffect(MobEffects.JUMP_BOOST, 120, 2, false, true));
+                            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 100, 0, false, true));
+                            break;
+                        default: // Recovery kit
+                            player.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 160, 1, false, true));
+                            player.addPotionEffect(new PotionEffect(MobEffects.RESISTANCE, 160, 0, false, true));
+                            player.addPotionEffect(new PotionEffect(MobEffects.SPEED, 120, 0, false, true));
+                            break;
+                    }
                 }
             });
             return null;
