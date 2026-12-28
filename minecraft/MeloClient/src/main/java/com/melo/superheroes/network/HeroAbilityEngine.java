@@ -109,7 +109,7 @@ public final class HeroAbilityEngine {
             return true;
         }
         if (contains(name, "iron man", "war machine", "rescue", "falcon", "wasp", "angel",
-                "vulture", "star-lord", "rocket", "captain marvel", "spectrum", "makkari",
+                "vulture", "star-lord", "rocket", "yellowjacket", "phastos", "justin hammer", "whiplash", "aim scientist", "maker", "high evolutionary", "spectrum", "makkari",
                 "america chavez", "wonder man")) {
             Vec3d look = player.getLook(1.0F);
             double boost = slot == 3 ? 1.55D : (slot == 2 ? 1.15D : 0.82D);
@@ -124,12 +124,12 @@ public final class HeroAbilityEngine {
             return true;
         }
         if (contains(name, "hulk", "abomination", "maestro", "thing", "juggernaut",
-                "rhino", "blob", "colossus", "kingpin", "gilgamesh", "hercules")) {
+                "rhino", "lizard", "blob", "colossus", "kingpin", "gilgamesh", "hercules")) {
             shockwave(player, radius, damage, slot == 3 ? 1.35D : 0.85D);
             return true;
         }
         if (contains(name, "strange", "scarlet", "wanda", "mordo", "maw", "magneto",
-                "professor x", "psylocke", "shadow king", "dormammu", "mephisto",
+                "professor x", "psylocke", "shadow king", "dormammu", "mephisto", "doctor doom", "mandarin", "purple man", "leader", "modok", "druig", "sersi", "emma frost",
                 "blackheart", "molecule man", "polaris", "jean grey", "onslaught",
                 "puppet master", "druig")) {
             telekinesis(player, radius, slot == 3 ? 1.15D : 0.65D,
@@ -185,7 +185,7 @@ public final class HeroAbilityEngine {
         EntityLivingBase target = lookTarget(player, slot == 3 ? 24.0D : 16.0D);
         if (target != null) {
             hit(player, target, damage);
-            if (contains(name, "wolverine", "deadpool", "gamora", "black panther",
+            if (contains(name, "wolverine", "deadpool", "beast", "shang-chi", "echo", "kraven", "crossbones", "toad", "gamora", "black panther",
                     "bullseye", "taskmaster", "glaive", "sabretooth", "deathstrike")) {
                 lunge(player, target, slot == 3 ? 1.2D : 0.75D);
                 target.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 80, 0));
