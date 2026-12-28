@@ -30,7 +30,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private final ModelRenderer mask = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
     private final ModelRenderer belt = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
     private final ModelRenderer bootL = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer bootR = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
+    private final ModelRenderer bootR = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);\n    private final ModelRenderer chestEmblem = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);\n    private final ModelRenderer visor = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);\n    private final ModelRenderer crest = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);\n    private final ModelRenderer cape = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
 
     public HeroModelLayer() {
         chest.addBox(-4.5F, 0F, -2.7F, 9, 12, 5);
@@ -48,7 +48,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         bootL.addBox(-2.2F, 6F, -2.5F, 4, 6, 5);
         bootL.setRotationPoint(1.9F, 12F, 0F);
         bootR.addBox(-2.2F, 6F, -2.5F, 4, 6, 5);
-        bootR.setRotationPoint(-1.9F, 12F, 0F);
+        bootR.setRotationPoint(-1.9F, 12F, 0F);\n        chestEmblem.addBox(-1.5F, 4F, -3.1F, 3, 3, 1);\n        chestEmblem.setRotationPoint(0F, 0F, 0F);\n        visor.addBox(-4F, -5F, -4.5F, 8, 2, 1);\n        visor.setRotationPoint(0F, 0F, 0F);\n        crest.addBox(-1F, -9F, -1F, 2, 3, 2);\n        crest.setRotationPoint(0F, 0F, 0F);\n        cape.addBox(-4F, 0F, 2.8F, 8, 12, 1);\n        cape.setRotationPoint(0F, 0F, 0F);
     }
 
     @SubscribeEvent
@@ -81,7 +81,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         back.render(scale);
         belt.render(scale);
         bootL.render(scale);
-        bootR.render(scale);
+        bootR.render(scale);\n        chestEmblem.render(scale);\n\n        // Character-specific silhouette accents (still blocky, skin-overlay geometry).\n        if (hero == 1 || hero == 5 || hero == 7 || hero == 9 || hero == 13 || hero == 17 || hero == 32 || hero == 35 || hero == 40) {\n            visor.render(scale);\n        }\n        if (hero == 12 || hero == 16 || hero == 19 || hero == 31 || hero == 33 || hero == 38 || hero == 48 || hero == 51) {\n            crest.render(scale);\n        }\n        if (hero == 8 || hero == 12 || hero == 16 || hero == 19 || hero == 31 || hero == 33 || hero == 38 || hero == 48) {\n            cape.render(scale);\n        }
 
         // Animated model accents: a gentle bob, no combat action.
         GlStateManager.translate(0F, (float)Math.sin(ageInTicks * 0.08F) * 0.015F, 0F);
