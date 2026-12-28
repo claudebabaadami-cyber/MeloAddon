@@ -8,7 +8,7 @@ buildscript {
     }
 }
 
-apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'net.minecraftforge.gradle.forge'
 
 version = '0.1.0'
 group = 'com.melo.client'
