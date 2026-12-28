@@ -168,6 +168,7 @@ public final class AbilityRequest implements IMessage {
 
     public static void applyHeroAbility(EntityPlayer p, int id, int slot) {
         if (slot < 1 || slot > 3) return;
+        if (HeroAbilityEngine.activate(p, id, slot)) return;
         if (slot == 1) {
             applyPrimaryHeroAbility(p, id);
         } else {
