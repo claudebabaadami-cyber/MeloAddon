@@ -58,6 +58,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private final ModelRenderer energyBlade = part(24, 24);
     private final ModelRenderer jetPack = part(40, 24);
     private final ModelRenderer forceBands = part(56, 24);
+    private final ModelRenderer[] individualSignatureModels = new ModelRenderer[HeroRoster.NAMES.size()];
 
     private static ModelRenderer part(int u, int v) {
         return new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, u, v);
@@ -132,6 +133,78 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         jetPack.setRotationPoint(0F, 0F, 2F);
         forceBands.addBox(-5F, 4F, -3.2F, 10, 1, 1);
         forceBands.setRotationPoint(0F, 0F, 0F);
+        for (int heroId = 0; heroId < individualSignatureModels.length; heroId++)
+            individualSignatureModels[heroId] = createSignatureGeometry(heroId);
+    }
+
+    /**
+     * Procedural individual emblem geometry for each roster identity.
+     * Named archetypes receive signature silhouettes; the roster index varies
+     * the exact dimensions and secondary marks so models do not share one badge.
+     */
+    private ModelRenderer createSignatureGeometry(int heroId) {
+        String name = HeroRoster.getName(heroId).toLowerCase(java.util.Locale.ROOT);
+        ModelRenderer model = part((heroId * 3) % 48, (heroId * 5) % 24);
+        int width = 2 + heroId % 5;
+        int height = 2 + (heroId / 3) % 5;
+        int depth = 1;
+        float centerX = -width / 2.0F;
+        float y = 3.0F + (heroId % 3);
+        float z = -3.15F;
+        if (name.contains("spider") || name.contains("venom") || name.contains("carnage")
+                || name.contains("silk")) {
+            model.addBox(centerX, y, z, width, height, depth);
+            model.addBox(-0.5F, y - 1.0F, z - 0.2F, 1, height + 2, 1);
+            model.addBox(centerX - 1.0F, y + height / 2.0F, z - 0.2F, width + 2, 1, 1);
+        } else if (name.contains("iron man") || name.contains("war machine") || name.contains("rescue")
+                || name.contains("ultron") || name.contains("shuri") || name.contains("doctor doom")) {
+            model.addBox(centerX, y, z, width, height, depth);
+            model.addBox(centerX + 1.0F, y + 1.0F, z - 0.3F, Math.max(1, width - 2), Math.max(1, height - 2), 1);
+            model.addBox(centerX - 1.0F, y + height, z, width + 2, 1, 1);
+        } else if (name.contains("thor") || name.contains("storm") || name.contains("electro")
+                || name.contains("black bolt") || name.contains("crystal")) {
+            model.addBox(-0.5F, y - 1.0F, z, 1, height + 2, depth);
+            model.addBox(centerX, y + height / 2.0F, z, width, 1, depth);
+            model.addBox(centerX + 1.0F, y - 1.0F, z, 1, Math.max(1, height / 2), depth);
+        } else if (name.contains("hulk") || name.contains("thing") || name.contains("colossus")
+                || name.contains("drax") || name.contains("korg") || name.contains("juggernaut")) {
+            model.addBox(centerX - 1.0F, y - 1.0F, z, width + 2, height + 2, depth + 1);
+            model.addBox(centerX, y, z - 0.3F, width, height, 1);
+        } else if (name.contains("strange") || name.contains("wanda") || name.contains("scarlet")
+                || name.contains("wiccan") || name.contains("loki") || name.contains("hela")) {
+            model.addBox(centerX, y, z, width, height, depth);
+            model.addBox(-0.5F, y - 1.0F, z - 0.3F, 1, height + 2, 1);
+            model.addBox(centerX - 1.0F, y + height / 2.0F, z - 0.3F, width + 2, 1, 1);
+        } else if (name.contains("captain america") || name.contains("red guardian")
+                || name.contains("taskmaster") || name.contains("patriot")) {
+            model.addBox(centerX, y, z, width, height, depth);
+            model.addBox(centerX + width / 2.0F - 0.5F, y - 1.0F, z - 0.3F, 1, height + 2, 1);
+            model.addBox(centerX - 1.0F, y + height / 2.0F, z - 0.3F, width + 2, 1, 1);
+        } else if (name.contains("galactus") || name.contains("thanos") || name.contains("sentry")
+                || name.contains("void") || name.contains("silver surfer") || name.contains("nova")) {
+            model.addBox(centerX, y, z, width, height, depth);
+            model.addBox(centerX - 1.0F, y - 1.0F, z - 0.3F, width + 2, 1, 1);
+            model.addBox(centerX - 1.0F, y + height, z - 0.3F, width + 2, 1, 1);
+        } else {
+            int shape = heroId % 4;
+            if (shape == 0) {
+                model.addBox(centerX, y, z, width, height, depth);
+                model.addBox(-0.5F, y - 1.0F, z - 0.2F, 1, height + 2, 1);
+            } else if (shape == 1) {
+                model.addBox(centerX, y, z, width, 1, depth);
+                model.addBox(centerX, y + height - 1, z, width, 1, depth);
+                model.addBox(-0.5F, y, z, 1, height, depth);
+            } else if (shape == 2) {
+                model.addBox(centerX, y, z, 1, height, depth);
+                model.addBox(centerX + width - 1, y, z, 1, height, depth);
+                model.addBox(centerX, y + height / 2.0F, z, width, 1, depth);
+            } else {
+                model.addBox(centerX, y, z, width, height, depth);
+                model.addBox(centerX + 1, y + 1, z - 0.2F, Math.max(1, width - 2), Math.max(1, height - 2), 1);
+            }
+        }
+        model.setRotationPoint(0F, 0F, 0F);
+        return model;
     }
 
     @SubscribeEvent
@@ -173,6 +246,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         bootL.render(scale);
         bootR.render(scale);
         chestEmblem.render(scale);
+        individualSignatureModels[hero].render(scale);
 
         // Named signature geometry: web cartridges, arc reactor, shield and claws.
         if (name.contains("spider") || name.contains("venom") || name.contains("carnage")) {
