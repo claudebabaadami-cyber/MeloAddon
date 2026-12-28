@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "melosuperheroes",
+    "name": "Melo Superheroes",
+    "description": "Voxel-style superhero costumes and movement-focused abilities for Minecraft 1.12.2.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["MeloAddon"],
+    "credits": "MeloAddon",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
