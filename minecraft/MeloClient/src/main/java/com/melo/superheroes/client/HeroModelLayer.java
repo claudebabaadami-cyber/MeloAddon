@@ -45,7 +45,11 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private final ModelRenderer shoulderSpikes = part(28, 20);
     private final ModelRenderer energyShell = part(16, 20);
 
-    private static ModelRenderer part(int u, int v) {\n        return new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, u, v);\n    }\n\n    public HeroModelLayer() {
+    private static ModelRenderer part(int u, int v) {
+        return new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, u, v);
+    }
+
+    public HeroModelLayer() {
         chest.addBox(-4.5F, 0F, -2.7F, 9, 12, 5);
         chest.setRotationPoint(0F, 0F, 0F);
         shoulderL.addBox(-3F, -2F, -3F, 5, 5, 6);
