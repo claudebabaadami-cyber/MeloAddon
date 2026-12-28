@@ -291,10 +291,14 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
                 || name.contains("cyclops") || name.contains("ultron") || name.contains("vision")) visor.render(scale);
         if (name.contains("thor") || name.contains("strange") || name.contains("loki")
                 || name.contains("doom") || name.contains("hela") || name.contains("magneto")
-                || name.contains("gorr") || name.contains("kang")) crest.render(scale);
+                || name.contains("gorr") || name.contains("kang") || name.contains("namor")
+                || name.contains("black bolt") || name.contains("ares") || name.contains("magik")
+                || name.contains("ghost rider") || name.contains("blade")) crest.render(scale);
         if (name.contains("sentry") || name.contains("void") || name.contains("thor")
                 || name.contains("strange") || name.contains("scarlet") || name.contains("storm")
-                || name.contains("doom") || name.contains("hela") || name.contains("galactus")) cape.render(scale);
+                || name.contains("doom") || name.contains("hela") || name.contains("galactus")
+                || name.contains("silver surfer") || name.contains("namor") || name.contains("wiccan")
+                || name.contains("franklin richards") || name.contains("ghost rider") || name.contains("adam warlock")) cape.render(scale);
 
         // Per-character accessory combinations create different silhouettes.
         if ((visualMask & 1) != 0) {
@@ -311,7 +315,8 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         if ((visualMask & 8) != 0) backpack.render(scale);
         if ((visualMask & 16) != 0) halo.render(scale);
         if ((visualMask & 32) != 0) shoulderSpikes.render(scale);
-        if ((visualMask & 64) != 0) {
+        if ((visualMask & 64) != 0 || name.contains("iron fist") || name.contains("silver surfer")
+                || name.contains("blue marvel") || name.contains("wiccan") || name.contains("franklin richards")) {
             GlStateManager.color(red, green, blue, 0.28F);
             energyShell.render(scale);
             GlStateManager.color(red, green, blue, 0.92F);
