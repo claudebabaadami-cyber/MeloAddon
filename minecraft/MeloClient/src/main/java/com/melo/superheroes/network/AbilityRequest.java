@@ -213,7 +213,7 @@ public final class AbilityRequest implements IMessage {
                 effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.SLOWNESS, 100, 0);
                 effect(p, MobEffects.WATER_BREATHING, 240, 0); break;
             case 61: // Angel: aerial burst
-                effect(p, MobEffects.JUMP_BOOST, 300, 4); effect(p, MobEffects.SLOW_FALLING, 240, 0);
+                effect(p, MobEffects.JUMP_BOOST, 300, 4); effect(p, MobEffects.JUMP_BOOST, 240, 0);
                 effect(p, MobEffects.SPEED, 180, 1); break;
             case 62: // Nightcrawler: bamf-style blink and evasive movement
                 blinkForward(p, slot == 3 ? 12.0D : 6.0D);
@@ -243,7 +243,7 @@ public final class AbilityRequest implements IMessage {
                 effect(p, MobEffects.RESISTANCE, slot == 3 ? 400 : 260, slot == 3 ? 3 : 2);
                 effect(p, MobEffects.ABSORPTION, 260, 2); break;
             case 72: // Banshee: sonic flight
-                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.SLOW_FALLING, 220, 0);
+                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.JUMP_BOOST, 220, 0);
                 effect(p, MobEffects.SPEED, 200, 1); break;
             case 73: // Sunfire: solar flare
                 effect(p, MobEffects.FIRE_RESISTANCE, 320, 0); effect(p, MobEffects.STRENGTH, 220, 1);
@@ -304,7 +304,7 @@ public final class AbilityRequest implements IMessage {
                 effect(p, MobEffects.STRENGTH, 180, 1); effect(p, MobEffects.RESISTANCE, 180, 1); break;
             case 94: // Rescue: powered armor
                 effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.RESISTANCE, 240, 1);
-                effect(p, MobEffects.SLOW_FALLING, 220, 0); break;
+                effect(p, MobEffects.JUMP_BOOST, 220, 0); break;
             default:
                 applyStableFallback(p, id, slot);
                 break;
