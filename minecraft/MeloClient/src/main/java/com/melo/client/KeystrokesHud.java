@@ -35,7 +35,7 @@ public final class KeystrokesHud {
     private boolean prevL, prevR, prevEditKey, prevSettingsKey, prevMiddle, prevEditorLeft;
     private boolean editMode, dragging, showCps = true, showKps = true;
     private boolean showText = true, showBorder = true, showGlow = true, showBackground = true;
-    private int scale = 1, waitingForKey = -1, selected = -1, dragOffsetX, dragOffsetY;
+    private int scale = 1, preset = 2, waitingForKey = -1, selected = -1, dragOffsetX, dragOffsetY;
     private int hudX = -1, hudY = -1;
 
     public KeystrokesHud() { loadSettings(); }
@@ -209,6 +209,25 @@ public final class KeystrokesHud {
     public boolean isKpsVisible() { return showKps; }
     public boolean isCpsVisible() { return showCps; }
     public void cycleScale() { scale = scale == 1 ? 2 : 1; saveSettings(); }
+    public String getPresetName() {
+        return preset == 0 ? "Kompakt" : (preset == 1 ? "Büyük" : "Klasik PvP");
+    }
+    public void cyclePreset() {
+        preset = (preset + 1) % 3;
+        scale = 1;
+        for (int i = 0; i < KEY_COUNT; i++) { keyOffsetX[i] = 0; keyOffsetY[i] = 0; }
+        if (preset == 0) {
+            int[] w = {16, 16, 16, 16, 48};
+            for (int i = 0; i < KEY_COUNT; i++) { keyWidths[i] = w[i]; keyHeights[i] = 16; }
+        } else if (preset == 1) {
+            int[] w = {26, 26, 26, 26, 82};
+            for (int i = 0; i < KEY_COUNT; i++) { keyWidths[i] = w[i]; keyHeights[i] = 26; }
+        } else {
+            int[] w = {20, 20, 20, 20, 64};
+            for (int i = 0; i < KEY_COUNT; i++) { keyWidths[i] = w[i]; keyHeights[i] = 20; }
+        }
+        saveSettings();
+    }
     public void setColorHex(int index, String hex) {
         if (index < 0 || index >= COLOR_COUNT || hex == null) return;
         String value = hex.trim().replace("#", "");
@@ -247,6 +266,7 @@ public final class KeystrokesHud {
             showGlow = Boolean.parseBoolean(p.getProperty("showGlow", "true"));
             showBackground = Boolean.parseBoolean(p.getProperty("showBackground", "true"));
             scale = Math.max(1, Math.min(2, Integer.parseInt(p.getProperty("scale", "1"))));
+            preset = Math.max(0, Math.min(2, Integer.parseInt(p.getProperty("preset", "2"))));
             for (int i = 0; i < COLOR_COUNT; i++) {
                 colors[i] = (int) Long.parseLong(p.getProperty("color" + i, String.format("%08X", colors[i])), 16);
                 chroma[i] = Boolean.parseBoolean(p.getProperty("chroma" + i, "false"));
@@ -271,6 +291,7 @@ public final class KeystrokesHud {
             p.setProperty("showText", String.valueOf(showText)); p.setProperty("showBorder", String.valueOf(showBorder));
             p.setProperty("showGlow", String.valueOf(showGlow)); p.setProperty("showBackground", String.valueOf(showBackground));
             p.setProperty("scale", String.valueOf(scale));
+            p.setProperty("preset", String.valueOf(preset));
             for (int i = 0; i < COLOR_COUNT; i++) {
                 p.setProperty("color" + i, String.format("%08X", colors[i]));
                 p.setProperty("chroma" + i, String.valueOf(chroma[i]));
