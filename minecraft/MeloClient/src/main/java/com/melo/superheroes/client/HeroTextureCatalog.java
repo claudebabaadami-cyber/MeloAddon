@@ -84,6 +84,44 @@ public final class HeroTextureCatalog {
         else if (isCosmic(n)) { primary = 0x6846A1; secondary = 0x29213B; accent = 0xC65B55; light = 0xD9C8F1; }
         else if (isTech(n)) { primary = 0x3D687D; secondary = 0x202B38; accent = 0x67D4D1; light = 0xDCEEF0; }
 
+        // Named comic-costume palettes for high-profile identities.
+        if (n.contains("spider-man") || n.contains("spider man") || n.equals("spider-man")) {
+            primary = 0xC62828; secondary = 0x153B79; accent = 0xE7E9EF; light = 0xF2D2D2;
+        } else if (n.contains("deadpool")) {
+            primary = 0xB51F2A; secondary = 0x18191D; accent = 0xE5E5E5; light = 0xD6B7B7;
+        } else if (n.contains("black panther") || n.contains("killmonger")) {
+            primary = 0x17191F; secondary = 0x342B46; accent = 0x9A83BD; light = 0xD8D0E6;
+        } else if (n.contains("captain marvel")) {
+            primary = 0x1F4A9B; secondary = 0xB72D34; accent = 0xE8C44F; light = 0xE5E9F1;
+        } else if (n.contains("scarlet witch") || n.contains("wanda")) {
+            primary = 0x781E35; secondary = 0x2D1D2D; accent = 0xC85B75; light = 0xF0D2D9;
+        } else if (n.contains("magneto")) {
+            primary = 0x6B2A82; secondary = 0x9A263B; accent = 0xD5C8E3; light = 0xF0E6F2;
+        } else if (n.contains("wolverine") || n.contains("sabretooth")) {
+            primary = 0xD6B42D; secondary = 0x1D4D92; accent = 0x252932; light = 0xE8E6D8;
+        } else if (n.contains("hulk") || n.contains("maestro") || n.contains("red hulk")) {
+            primary = n.contains("red hulk") ? 0x9D302D : 0x4B923E; secondary = 0x332B36; accent = 0xB5D77A; light = 0xE0E9D4;
+        } else if (n.contains("thor")) {
+            primary = 0x31599B; secondary = 0x7D202A; accent = 0xD9B54A; light = 0xE5E8F0;
+        } else if (n.contains("doctor strange")) {
+            primary = 0x2D4C7E; secondary = 0x8D2D2D; accent = 0xD9B14C; light = 0xE2D7C5;
+        } else if (n.contains("loki")) {
+            primary = 0x176344; secondary = 0xD1B23B; accent = 0x252A35; light = 0xDDE7D8;
+        } else if (n.contains("thanos")) {
+            primary = 0x6845A0; secondary = 0x343B9A; accent = 0xD6B44D; light = 0xD9C8EF;
+        } else if (n.contains("green goblin")) {
+            primary = 0x4A8A42; secondary = 0x6A3B91; accent = 0xD7B949; light = 0xE0EAD8;
+        } else if (n.contains("venom")) {
+            primary = 0x171A22; secondary = 0x252B39; accent = 0xE8E9F0; light = 0xFFFFFF;
+        } else if (n.contains("carnage")) {
+            primary = 0x9D1E2B; secondary = 0x25232A; accent = 0xE9E7E8; light = 0xFFFFFF;
+        } else if (n.contains("vision")) {
+            primary = 0x4C9A73; secondary = 0xB33A36; accent = 0xE0C54D; light = 0xDDEFE2;
+        } else if (n.contains("ultron")) {
+            primary = 0xB5B9C2; secondary = 0x303743; accent = 0xD54B42; light = 0xEEF0F4;
+        } else if (n.contains("doctor doom")) {
+            primary = 0x42694B; secondary = 0x33383C; accent = 0xC5A94D; light = 0xD8DEDC;
+        }
         int variation = (id * 7) % 13 - 6;
         primary = shift(primary, variation);
         return new int[] { primary, secondary, accent, light };
