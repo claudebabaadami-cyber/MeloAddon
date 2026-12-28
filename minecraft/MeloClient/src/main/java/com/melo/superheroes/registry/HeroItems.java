@@ -18,11 +18,11 @@ public final class HeroItems {
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         for (int i = 0; i < ITEMS.length; i++) {
-            Item item = new Item()
+            Item item = new HeroSignatureItem(i)
                 .setRegistryName(MeloSuperheroes.MODID, "hero_item_" + i)
                 .setUnlocalizedName(MeloSuperheroes.MODID + ".hero_item_" + i)
                 .setCreativeTab(CreativeTabs.MISC)
-                .setMaxStackSize(1);
+                ;
             ITEMS[i] = item;
             event.getRegistry().register(item);
         }
