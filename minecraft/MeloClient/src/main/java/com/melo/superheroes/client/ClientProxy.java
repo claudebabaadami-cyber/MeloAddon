@@ -9,6 +9,8 @@ public class ClientProxy extends CommonProxy {
     public void register() {
         ClientRegistry.registerKeyBinding(HeroClient.CYCLE_HERO);
         ClientRegistry.registerKeyBinding(HeroClient.ACTIVATE_ABILITY);
+        ClientRegistry.registerKeyBinding(HeroClient.SECONDARY_ABILITY);
+        ClientRegistry.registerKeyBinding(HeroClient.ULTIMATE_ABILITY);
         MinecraftForge.EVENT_BUS.register(new HeroClient());
         MinecraftForge.EVENT_BUS.register(new HeroModelLayer());
     }
