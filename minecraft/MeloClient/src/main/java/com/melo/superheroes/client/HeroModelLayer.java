@@ -44,6 +44,12 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private final ModelRenderer halo = part(56, 0);
     private final ModelRenderer shoulderSpikes = part(28, 20);
     private final ModelRenderer energyShell = part(16, 20);
+    private final ModelRenderer webShooterL = part(0, 20);
+    private final ModelRenderer webShooterR = part(0, 20);
+    private final ModelRenderer arcCore = part(20, 20);
+    private final ModelRenderer shield = part(36, 20);
+    private final ModelRenderer clawL = part(40, 20);
+    private final ModelRenderer clawR = part(40, 20);
 
     private static ModelRenderer part(int u, int v) {
         return new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, u, v);
@@ -130,6 +136,16 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         bootL.render(scale);
         bootR.render(scale);
         chestEmblem.render(scale);
+
+        // Named signature geometry: web cartridges, arc reactor, shield and claws.
+        if (hero == 5 || hero == 7 || hero == 40) {
+            webShooterL.render(scale); webShooterR.render(scale);
+        }
+        if (hero == 1 || hero == 38 || hero == 79 || hero == 95) arcCore.render(scale);
+        if (hero == 13) shield.render(scale);
+        if (hero == 4 || hero == 131 || hero == 135) {
+            clawL.render(scale); clawR.render(scale);
+        }
 
         // Character-specific silhouette accents (still blocky, skin-overlay geometry).
         if (hero == 1 || hero == 5 || hero == 7 || hero == 9 || hero == 13 || hero == 17 || hero == 32 || hero == 35 || hero == 40) {
