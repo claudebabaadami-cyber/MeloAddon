@@ -26,7 +26,9 @@ public final class KeystrokesHud {
     private final int[] keyKps = new int[KEY_COUNT];
     private int leftClicks, rightClicks, tick, lmbCps, rmbCps;
     private boolean prevL, prevR, prevEditKey, prevMiddle;
-    private boolean editMode, dragging;
+    private boolean editMode, dragging, showCps = true, showKps = true;
+    private boolean prevSettingsKey;
+    private int scale = 1, palette = 0, waitingForKey = -1;
     private int selected = -1, dragOffsetX, dragOffsetY;
     private int hudX = -1, hudY = -1;
 
@@ -46,6 +48,9 @@ public final class KeystrokesHud {
             if (!editMode) { dragging = false; saveSettings(); }
         }
         prevEditKey = editKey;
+        boolean settingsKey = Keyboard.isKeyDown(Keyboard.KEY_F7);
+        if (settingsKey && !prevSettingsKey && mc.currentScreen == null) mc.displayGuiScreen(new KeystrokesSettingsScreen(this));
+        prevSettingsKey = settingsKey;
 
         if (editMode) handleEditorMouse();
 
@@ -114,13 +119,15 @@ public final class KeystrokesHud {
         if (hudX < 0) hudX = sr.getScaledWidth() / 2 - 46;
         if (hudY < 0) hudY = sr.getScaledHeight() - 92;
         int x = hudX, y = hudY;
-        drawKey(x + 22, y, 20, 0);
-        drawKey(x, y + 22, 20, 1);
-        drawKey(x + 22, y + 22, 20, 2);
-        drawKey(x + 44, y + 22, 20, 3);
-        drawKey(x, y + 44, 64, 4);
-        mc.fontRenderer.drawStringWithShadow("LMB " + lmbCps + " CPS", x - 34, y - 13, 0xFFFFFFFF);
-        mc.fontRenderer.drawStringWithShadow("RMB " + rmbCps + " CPS", x + 35, y - 13, 0xFFFFFFFF);
+        drawKey(x + 22 * scale, y, 20, 0);
+        drawKey(x, y + 22 * scale, 20, 1);
+        drawKey(x + 22 * scale, y + 22 * scale, 20, 2);
+        drawKey(x + 44 * scale, y + 22 * scale, 20, 3);
+        drawKey(x, y + 44 * scale, 64, 4);
+        if (showCps) {
+            mc.fontRenderer.drawStringWithShadow("LMB " + lmbCps + " CPS", x - 34 * scale, y - 13 * scale, 0xFFFFFFFF);
+            mc.fontRenderer.drawStringWithShadow("RMB " + rmbCps + " CPS", x + 35 * scale, y - 13 * scale, 0xFFFFFFFF);
+        }
         if (editMode) mc.fontRenderer.drawStringWithShadow("HUD EDIT: drag=move, middle-click=show/hide, F6=save/exit",
                 x - 35, y + 68, 0xFF55FFFF);
     }
@@ -128,15 +135,20 @@ public final class KeystrokesHud {
     private void drawKey(int x, int y, int w, int index) {
         if (!visible[index]) return;
         boolean down = Keyboard.isKeyDown(keyCodes[index]);
-        Gui.drawRect(x, y, x + w, y + 20, down ? 0xCC35B8FF : 0x99000000);
-        Gui.drawRect(x, y, x + w, y + 1, 0xFF55CCFF);
-        if (editMode && selected == index) Gui.drawRect(x, y + 19, x + w, y + 20, 0xFFFFFF55);
+        int actualW = w * scale, actualH = 20 * scale;
+        int[] normal = {0x99000000, 0x99202040, 0x99303030};
+        int[] pressed = {0xCC35B8FF, 0xCCAA55FF, 0xCC55CC88};
+        Gui.drawRect(x, y, x + actualW, y + actualH, down ? pressed[palette] : normal[palette]);
+        Gui.drawRect(x, y, x + actualW, y + scale, 0xFF55CCFF);
+        if (editMode && selected == index) Gui.drawRect(x, y + actualH - scale, x + actualW, y + actualH, 0xFFFFFF55);
         String label = labels[index];
         mc.fontRenderer.drawStringWithShadow(label,
-            x + (w - mc.fontRenderer.getStringWidth(label)) / 2, y + 6, 0xFFFFFFFF);
-        String rate = keyKps[index] + " KPS";
-        mc.fontRenderer.drawStringWithShadow(rate,
-            x + (w - mc.fontRenderer.getStringWidth(rate)) / 2, y - 9, 0xFFFFFF88);
+            x + (actualW - mc.fontRenderer.getStringWidth(label)) / 2, y + 6 * scale, 0xFFFFFFFF);
+        if (showKps) {
+            String rate = keyKps[index] + " KPS";
+            mc.fontRenderer.drawStringWithShadow(rate,
+                x + (actualW - mc.fontRenderer.getStringWidth(rate)) / 2, y - 9 * scale, 0xFFFFFF88);
+        }
     }
 
     private File settingsFile() { return new File(mc.mcDataDir, "config/meloclient-keystrokes.properties"); }
@@ -147,15 +159,52 @@ public final class KeystrokesHud {
             FileInputStream in = new FileInputStream(f); p.load(in); in.close();
             hudX = Integer.parseInt(p.getProperty("x", "-1"));
             hudY = Integer.parseInt(p.getProperty("y", "-1"));
-            for (int i = 0; i < KEY_COUNT; i++) visible[i] = Boolean.parseBoolean(p.getProperty("visible" + i, "true"));
+            for (int i = 0; i < KEY_COUNT; i++) {
+                visible[i] = Boolean.parseBoolean(p.getProperty("visible" + i, "true"));
+                keyCodes[i] = Integer.parseInt(p.getProperty("key" + i, String.valueOf(keyCodes[i])));
+                labels[i] = Keyboard.getKeyName(keyCodes[i]).toUpperCase();
+            }
+            showCps = Boolean.parseBoolean(p.getProperty("showCps", "true"));
+            showKps = Boolean.parseBoolean(p.getProperty("showKps", "true"));
+            scale = Math.max(1, Math.min(2, Integer.parseInt(p.getProperty("scale", "1"))));
+            palette = Math.floorMod(Integer.parseInt(p.getProperty("palette", "0")), 3);
         } catch (Exception ignored) { hudX = hudY = -1; }
     }
+    public String getKeyName(int index) { return Keyboard.getKeyName(keyCodes[index]); }
+    public boolean isVisible(int index) { return visible[index]; }
+    public void toggleVisible(int index) { visible[index] = !visible[index]; saveSettings(); }
+    public void beginRebind(int index) { waitingForKey = index; }
+    public boolean isWaitingForKey(int index) { return waitingForKey == index; }
+    public void setReboundKey(int key) {
+        if (waitingForKey < 0) return;
+        if (key == Keyboard.KEY_ESCAPE || key == Keyboard.KEY_NONE) { waitingForKey = -1; return; }
+        for (int i = 0; i < KEY_COUNT; i++) if (i != waitingForKey && keyCodes[i] == key) {
+            int old = keyCodes[waitingForKey]; keyCodes[waitingForKey] = key; keyCodes[i] = old;
+            labels[waitingForKey] = Keyboard.getKeyName(key).toUpperCase();
+            labels[i] = Keyboard.getKeyName(old).toUpperCase();
+            waitingForKey = -1; saveSettings(); return;
+        }
+        keyCodes[waitingForKey] = key; labels[waitingForKey] = Keyboard.getKeyName(key).toUpperCase();
+        waitingForKey = -1; saveSettings();
+    }
+    public void toggleCps() { showCps = !showCps; saveSettings(); }
+    public void toggleKps() { showKps = !showKps; saveSettings(); }
+    public void cycleScale() { scale = scale == 1 ? 2 : 1; saveSettings(); }
+    public void cyclePalette() { palette = (palette + 1) % 3; saveSettings(); }
+
     private void saveSettings() {
         try {
             File f = settingsFile(); File parent = f.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             Properties p = new Properties(); p.setProperty("x", String.valueOf(hudX)); p.setProperty("y", String.valueOf(hudY));
-            for (int i = 0; i < KEY_COUNT; i++) p.setProperty("visible" + i, String.valueOf(visible[i]));
+            for (int i = 0; i < KEY_COUNT; i++) {
+                p.setProperty("visible" + i, String.valueOf(visible[i]));
+                p.setProperty("key" + i, String.valueOf(keyCodes[i]));
+            }
+            p.setProperty("showCps", String.valueOf(showCps));
+            p.setProperty("showKps", String.valueOf(showKps));
+            p.setProperty("scale", String.valueOf(scale));
+            p.setProperty("palette", String.valueOf(palette));
             FileOutputStream out = new FileOutputStream(f); p.store(out, "MeloClient Keystrokes HUD"); out.close();
         } catch (Exception ignored) { }
     }
