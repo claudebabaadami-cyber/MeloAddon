@@ -58,13 +58,16 @@ public final class HeroClient {
                     mc.player.posZ + look.z * distance, 0.0D, 0.0D, 0.0D);
             }
         } else {
-            EnumParticleTypes particle = abilityId == 3 ? EnumParticleTypes.CRIT_MAGIC
-                    : abilityId == 2 ? EnumParticleTypes.SPELL_WITCH : EnumParticleTypes.SPELL_MOB;
+            int rgb = HeroVisualCatalog.color(selectedHero);
+            double particleRed = ((rgb >> 16) & 255) / 255.0D;
+            double particleGreen = ((rgb >> 8) & 255) / 255.0D;
+            double particleBlue = (rgb & 255) / 255.0D;
             for (int i = 0; i < 22; i++) {
                 double angle = i * Math.PI / 11.0;
-                mc.world.spawnParticle(particle, mc.player.posX + Math.cos(angle) * 0.85,
+                mc.world.spawnParticle(EnumParticleTypes.SPELL_MOB,
+                    mc.player.posX + Math.cos(angle) * 0.85,
                     mc.player.posY + 0.8, mc.player.posZ + Math.sin(angle) * 0.85,
-                    0.0, 0.12, 0.0);
+                    particleRed, particleGreen, particleBlue);
             }
         }
     }
@@ -74,7 +77,7 @@ public final class HeroClient {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || mc.player == null) return;
         int x = 8;
         int y = 8;
-        Gui.drawRect(x - 3, y - 3, x + 205, y + 64, 0x99091422);
+        Gui.drawRect(x - 3, y - 3, x + 220, y + 76, 0x99091422);
         mc.fontRenderer.drawStringWithShadow("Melo Superheroes", x, y, 0xFF55D9FF);
         mc.fontRenderer.drawStringWithShadow("Hero: " + HeroRoster.getName(selectedHero), x, y + 12, 0xFFFFFFFF);
         mc.fontRenderer.drawStringWithShadow("G: Ability 1 | R: Ability 2 | V: Ultimate", x, y + 48, 0xFFBDEBFF);
