@@ -305,6 +305,166 @@ public final class AbilityRequest implements IMessage {
             case 94: // Rescue: powered armor
                 effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.RESISTANCE, 240, 1);
                 effect(p, MobEffects.JUMP_BOOST, 220, 0); break;
+            case 95: // Doctor Octopus: mechanical harness
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.HASTE, 280, 2);
+                effect(p, MobEffects.RESISTANCE, 180, 1); break;
+            case 96: // Sandman: shifting sand body
+                effect(p, MobEffects.RESISTANCE, 260, 2); effect(p, MobEffects.JUMP_BOOST, 220, 2);
+                effect(p, MobEffects.SLOWNESS, 80, 0); break;
+            case 97: // Electro: charged movement
+                effect(p, MobEffects.SPEED, 260, 3); effect(p, MobEffects.HASTE, 220, 2);
+                effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 98: // Lizard: regenerative mutation
+                effect(p, MobEffects.REGENERATION, 300, 2); effect(p, MobEffects.JUMP_BOOST, 220, 2);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 99: // Kraven: hunter senses
+                effect(p, MobEffects.SPEED, 240, 2); effect(p, MobEffects.NIGHT_VISION, 300, 0);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 100: // Rhino: armored charge
+                effect(p, MobEffects.RESISTANCE, 300, 3); effect(p, MobEffects.STRENGTH, 220, 2);
+                effect(p, MobEffects.SPEED, 120, 1); break;
+            case 101: // Classic Mysterio: illusion cloak
+                effect(p, MobEffects.INVISIBILITY, 180, 0); effect(p, MobEffects.NIGHT_VISION, 260, 0);
+                effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 102: // Classic Kingpin: overwhelming presence
+                effect(p, MobEffects.STRENGTH, 240, 2); effect(p, MobEffects.RESISTANCE, 260, 2); break;
+            case 103: // Bullseye: precision focus
+                effect(p, MobEffects.HASTE, 240, 2); effect(p, MobEffects.NIGHT_VISION, 280, 0);
+                effect(p, MobEffects.SPEED, 180, 1); break;
+            case 104: // Purple Man: disorienting aura
+                effect(p, MobEffects.INVISIBILITY, 100, 0); effect(p, MobEffects.ABSORPTION, 240, 2);
+                effect(p, MobEffects.SPEED, 180, 1); break;
+            case 105: // Dormammu: dark dimension
+                effect(p, MobEffects.LEVITATION, 80, 1); effect(p, MobEffects.FIRE_RESISTANCE, 300, 0);
+                effect(p, MobEffects.ABSORPTION, 240, 3); break;
+            case 106: // Baron Mordo: mystic barrier
+                effect(p, MobEffects.ABSORPTION, 260, 3); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 107: // Mephisto: infernal renewal
+                effect(p, MobEffects.FIRE_RESISTANCE, 300, 0); effect(p, MobEffects.REGENERATION, 240, 2);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 108: // Annihilus: cosmic flight burst
+                effect(p, MobEffects.JUMP_BOOST, 300, 4); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.SPEED, 180, 1); break;
+            case 109: // Molecule Man: molecular field
+                effect(p, MobEffects.LEVITATION, 60, 0); effect(p, MobEffects.ABSORPTION, 300, 3);
+                effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 110: // Klaw: sonic energy
+                effect(p, MobEffects.HASTE, 280, 2); effect(p, MobEffects.SPEED, 220, 2);
+                effect(p, MobEffects.STRENGTH, 160, 0); break;
+            case 111: // Crossbones: combat armor
+                effect(p, MobEffects.RESISTANCE, 260, 2); effect(p, MobEffects.STRENGTH, 220, 1); break;
+            case 112: // Taskmaster: copied combat reflexes
+                effect(p, MobEffects.HASTE, 260, 2); effect(p, MobEffects.SPEED, 220, 2);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 113: // Ghost: phasing cloak
+                effect(p, MobEffects.INVISIBILITY, 180, 0); effect(p, MobEffects.SPEED, 220, 2);
+                effect(p, MobEffects.RESISTANCE, 160, 1); break;
+            case 114: // Yellowjacket: miniature mobility
+                effect(p, MobEffects.SPEED, 300, 3); effect(p, MobEffects.JUMP_BOOST, 260, 3);
+                effect(p, MobEffects.INVISIBILITY, 60, 0); break;
+            case 115: // Classic Abomination: gamma force
+                effect(p, MobEffects.STRENGTH, 260, 2); effect(p, MobEffects.RESISTANCE, 280, 2);
+                effect(p, MobEffects.REGENERATION, 180, 1); break;
+            case 116: // Leader: enhanced intellect
+                effect(p, MobEffects.NIGHT_VISION, 300, 0); effect(p, MobEffects.HASTE, 260, 2);
+                effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 117: // MODOK: hover chair
+                effect(p, MobEffects.LEVITATION, 70, 0); effect(p, MobEffects.RESISTANCE, 240, 1);
+                effect(p, MobEffects.ABSORPTION, 220, 2); break;
+            case 118: // Mandarin: ten-ring energy
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.FIRE_RESISTANCE, 260, 0);
+                effect(p, MobEffects.ABSORPTION, 220, 2); break;
+            case 119: // Whiplash: energized cables
+                effect(p, MobEffects.HASTE, 280, 2); effect(p, MobEffects.SPEED, 220, 1);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 120: // Justin Hammer: tech support suit
+                effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.HASTE, 240, 1);
+                effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 121: // Enchantress: enchantment cloak
+                effect(p, MobEffects.INVISIBILITY, 160, 0); effect(p, MobEffects.ABSORPTION, 260, 2);
+                effect(p, MobEffects.REGENERATION, 180, 1); break;
+            case 122: // Executioner: enchanted strength
+                effect(p, MobEffects.STRENGTH, 260, 2); effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 123: // Surtur: eternal flame
+                effect(p, MobEffects.FIRE_RESISTANCE, 360, 0); effect(p, MobEffects.STRENGTH, 260, 2);
+                effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 124: // Malekith: dark elf veil
+                effect(p, MobEffects.INVISIBILITY, 140, 0); effect(p, MobEffects.NIGHT_VISION, 280, 0);
+                effect(p, MobEffects.SPEED, 200, 1); break;
+            case 125: // Gorr: shadow necrosword
+                effect(p, MobEffects.STRENGTH, 260, 2); effect(p, MobEffects.REGENERATION, 220, 1);
+                effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 126: // Super-Skrull: combined powers
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.FIRE_RESISTANCE, 220, 0); effect(p, MobEffects.JUMP_BOOST, 220, 2); break;
+            case 127: // Mole Man: subterranean movement
+                effect(p, MobEffects.NIGHT_VISION, 300, 0); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.SPEED, 220, 1); break;
+            case 128: // Puppet Master: control focus
+                effect(p, MobEffects.ABSORPTION, 260, 2); effect(p, MobEffects.NIGHT_VISION, 240, 0);
+                effect(p, MobEffects.INVISIBILITY, 80, 0); break;
+            case 129: // Sentinel: machine protocol
+                effect(p, MobEffects.RESISTANCE, 300, 2); effect(p, MobEffects.STRENGTH, 220, 1);
+                effect(p, MobEffects.NIGHT_VISION, 280, 0); break;
+            case 130: // Juggernaut: unstoppable momentum
+                effect(p, MobEffects.STRENGTH, 300, 3); effect(p, MobEffects.RESISTANCE, 300, 3);
+                effect(p, MobEffects.SPEED, 140, 1); break;
+            case 131: // Sabretooth: feral recovery
+                effect(p, MobEffects.REGENERATION, 280, 2); effect(p, MobEffects.STRENGTH, 220, 1);
+                effect(p, MobEffects.SPEED, 220, 2); break;
+            case 132: // Toad: leaping agility
+                effect(p, MobEffects.JUMP_BOOST, 300, 4); effect(p, MobEffects.SPEED, 220, 2); break;
+            case 133: // Pyro: flame control
+                effect(p, MobEffects.FIRE_RESISTANCE, 320, 0); effect(p, MobEffects.STRENGTH, 180, 1);
+                effect(p, MobEffects.HASTE, 220, 1); break;
+            case 134: // Blob: immovable mass
+                effect(p, MobEffects.RESISTANCE, 320, 3); effect(p, MobEffects.ABSORPTION, 240, 2); break;
+            case 135: // Lady Deathstrike: adamantium reflexes
+                effect(p, MobEffects.SPEED, 240, 2); effect(p, MobEffects.STRENGTH, 220, 1);
+                effect(p, MobEffects.RESISTANCE, 180, 1); break;
+            case 136: // Omega Red: energy coils
+                effect(p, MobEffects.STRENGTH, 220, 2); effect(p, MobEffects.REGENERATION, 220, 1);
+                effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 137: // Onslaught: psionic barrier
+                effect(p, MobEffects.ABSORPTION, 320, 3); effect(p, MobEffects.RESISTANCE, 260, 2);
+                effect(p, MobEffects.LEVITATION, 50, 0); break;
+            case 138: // Mister Sinister: genetic adaptation
+                effect(p, MobEffects.REGENERATION, 260, 2); effect(p, MobEffects.ABSORPTION, 220, 2);
+                effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 139: // Shadow King: astral veil
+                effect(p, MobEffects.INVISIBILITY, 180, 0); effect(p, MobEffects.LEVITATION, 50, 0);
+                effect(p, MobEffects.ABSORPTION, 220, 2); break;
+            case 140: // Hellfire Club: refined power
+                effect(p, MobEffects.FIRE_RESISTANCE, 260, 0); effect(p, MobEffects.ABSORPTION, 220, 2);
+                effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 141: // A.I.M. Scientist: experimental tech
+                effect(p, MobEffects.HASTE, 280, 2); effect(p, MobEffects.NIGHT_VISION, 280, 0);
+                effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 142: // Dormammu dark dimension: empowered form
+                effect(p, MobEffects.LEVITATION, 80, 1); effect(p, MobEffects.FIRE_RESISTANCE, 360, 0);
+                effect(p, MobEffects.ABSORPTION, 300, 3); break;
+            case 143: // High Evolutionary: adaptive evolution
+                effect(p, MobEffects.REGENERATION, 260, 2); effect(p, MobEffects.RESISTANCE, 260, 2);
+                effect(p, MobEffects.HASTE, 220, 1); break;
+            case 144: // The Maker: advanced tech
+                effect(p, MobEffects.HASTE, 300, 2); effect(p, MobEffects.SPEED, 220, 1);
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); break;
+            case 145: // Red Hulk: gamma overdrive
+                effect(p, MobEffects.STRENGTH, 300, 3); effect(p, MobEffects.FIRE_RESISTANCE, 260, 0);
+                effect(p, MobEffects.RESISTANCE, 220, 2); break;
+            case 146: // Maestro: gamma mastery
+                effect(p, MobEffects.STRENGTH, 300, 3); effect(p, MobEffects.REGENERATION, 240, 2);
+                effect(p, MobEffects.RESISTANCE, 260, 2); break;
+            case 147: // Collector: cosmic artifact shield
+                effect(p, MobEffects.ABSORPTION, 320, 3); effect(p, MobEffects.RESISTANCE, 220, 1);
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); break;
+            case 148: // Grandmaster: temporal agility
+                effect(p, MobEffects.SPEED, 280, 3); effect(p, MobEffects.HASTE, 220, 2);
+                effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 149: // Blackheart: dark regeneration
+                effect(p, MobEffects.REGENERATION, 280, 2); effect(p, MobEffects.STRENGTH, 220, 2);
+                effect(p, MobEffects.INVISIBILITY, 100, 0); break;
             default:
                 applyStableFallback(p, id, slot);
                 break;
