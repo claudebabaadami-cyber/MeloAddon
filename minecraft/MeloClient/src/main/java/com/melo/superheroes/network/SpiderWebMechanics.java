@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 public final class SpiderWebMechanics {
     private static final Map<UUID, Integer> CLING_TICKS = new HashMap<UUID, Integer>();
 
-    private SpiderWebMechanics() {}
+    public SpiderWebMechanics() {}
 
     public static void webPull(EntityPlayer player) {
         Vec3d eye = player.getPositionEyes(1.0F);
