@@ -3,6 +3,7 @@ package com.melo.superheroes.client;
 import com.melo.superheroes.network.AbilityRequest;
 import com.melo.superheroes.network.SuperheroNetwork;
 import com.melo.superheroes.roster.HeroRoster;
+import com.melo.superheroes.roster.HeroPowerCatalog;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.settings.KeyBinding;
@@ -31,7 +32,8 @@ public final class HeroClient {
         if (abilityCooldown > 0) abilityCooldown--;
         while (CYCLE_HERO.isPressed()) {
             selectedHero = HeroRoster.normalize(selectedHero + 1);
-            if (mc.player != null) mc.player.sendMessage(new net.minecraft.util.text.TextComponentString("§bMelo Superheroes: §f" + HeroRoster.getName(selectedHero)));
+            if (mc.player != null) mc.player.sendMessage(new net.minecraft.util.text.TextComponentString(
+                "§bMelo Superheroes: §f" + HeroRoster.getName(selectedHero)));
         }
         while (ACTIVATE_ABILITY.isPressed()) {
             if (mc.player == null || mc.world == null || abilityCooldown > 0) continue;
@@ -51,12 +53,10 @@ public final class HeroClient {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || mc.player == null) return;
         int x = 8;
         int y = 8;
-        String title = "Melo Superheroes";
-        String hero = "Hero: " + HeroRoster.getName(selectedHero);
-        String keys = "H: Next hero  |  G: Mobility/defense ability";
-        Gui.drawRect(x - 3, y - 3, x + 176, y + 38, 0x99091422);
-        mc.fontRenderer.drawStringWithShadow(title, x, y, 0xFF55D9FF);
-        mc.fontRenderer.drawStringWithShadow(hero, x, y + 12, 0xFFFFFFFF);
-        mc.fontRenderer.drawStringWithShadow(keys, x, y + 24, 0xFFCCCCCC);
+        Gui.drawRect(x - 3, y - 3, x + 205, y + 50, 0x99091422);
+        mc.fontRenderer.drawStringWithShadow("Melo Superheroes", x, y, 0xFF55D9FF);
+        mc.fontRenderer.drawStringWithShadow("Hero: " + HeroRoster.getName(selectedHero), x, y + 12, 0xFFFFFFFF);
+        mc.fontRenderer.drawStringWithShadow("Item: " + HeroPowerCatalog.itemFor(selectedHero), x, y + 24, 0xFFFFD36A);
+        mc.fontRenderer.drawStringWithShadow("Power: " + HeroPowerCatalog.powerFor(selectedHero), x, y + 36, 0xFFCCCCCC);
     }
 }
