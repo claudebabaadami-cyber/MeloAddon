@@ -1,0 +1,15 @@
+package com.melo.superheroes.client;
+
+import com.melo.superheroes.CommonProxy;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+
+public class ClientProxy extends CommonProxy {
+    @Override
+    public void register() {
+        ClientRegistry.registerKeyBinding(HeroClient.CYCLE_HERO);
+        ClientRegistry.registerKeyBinding(HeroClient.ACTIVATE_ABILITY);
+        MinecraftForge.EVENT_BUS.register(new HeroClient());
+        MinecraftForge.EVENT_BUS.register(new HeroModelLayer());
+    }
+}
