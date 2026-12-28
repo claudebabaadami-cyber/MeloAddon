@@ -88,7 +88,7 @@ public final class AbilityRequest implements IMessage {
         }
     }
 
-    private static void effect(EntityPlayerMP player, net.minecraft.potion.Potion potion,
+    private static void effect(EntityPlayer player, net.minecraft.potion.Potion potion,
             int duration, int amplifier) {
         player.addPotionEffect(new PotionEffect(potion, duration, amplifier, false, true));
     }
