@@ -35,7 +35,7 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
             buttonList.add(new GuiButton(23, left + 145, 197, 140, 20, "Arka plan: " + on(hud.isBackgroundVisible())));
             buttonList.add(new GuiButton(24, left, 221, 140, 20, "KPS: " + on(hud.isKpsVisible())));
             buttonList.add(new GuiButton(25, left + 145, 221, 140, 20, "CPS: " + on(hud.isCpsVisible())));
-            buttonList.add(new GuiButton(26, left, 245, 140, 20, "HUD boyutu: değiştir"));
+            buttonList.add(new GuiButton(26, left, 245, 140, 20, "Düzen: " + hud.getPresetName()));
             buttonList.add(new GuiButton(27, left + 145, 245, 140, 20, "HUD düzenle (F6)"));
             buttonList.add(new GuiButton(99, left, 273, 285, 20, "Tamam"));
         } else {
@@ -93,7 +93,7 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
             else if (button.id == 23) { hud.toggleBackground(); button.displayString = "Arka plan: " + on(hud.isBackgroundVisible()); }
             else if (button.id == 24) { hud.toggleKps(); button.displayString = "KPS: " + on(hud.isKpsVisible()); }
             else if (button.id == 25) { hud.toggleCps(); button.displayString = "CPS: " + on(hud.isCpsVisible()); }
-            else if (button.id == 26) hud.cycleScale();
+            else if (button.id == 26) { hud.cyclePreset(); button.displayString = "Düzen: " + hud.getPresetName(); }
             else if (button.id == 27) { mc.displayGuiScreen(null); }
         } else if (page == 1) {
             if (button.id >= 30 && button.id < 35) {
