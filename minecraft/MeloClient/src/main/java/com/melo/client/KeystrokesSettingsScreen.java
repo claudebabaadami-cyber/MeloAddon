@@ -42,7 +42,6 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
             colorFields = new GuiTextField[5];
             for (int i = 0; i < 5; i++) {
                 int y = 48 + i * 31;
-                drawColorRowButton(left, y, i, names[i]);
                 colorFields[i] = new GuiTextField(100 + i, fontRenderer, left + 105, y, 105, 20);
                 colorFields[i].setMaxStringLength(8);
                 colorFields[i].setText(hud.getColorHex(i));
@@ -84,7 +83,7 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
                 int i = button.id - 30; hud.toggleChroma(i);
                 button.displayString = hud.isChroma(i) ? "Chroma ON" : "Chroma OFF";
             } else if (button.id == 40) applyColors();
-            else if (button.id == 41) { page = 0; initGui(); }
+            else if (button.id == 41) { applyColors(); page = 0; initGui(); }
         }
     }
 
@@ -122,7 +121,13 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
         drawCenteredString(fontRenderer, "MeloClient - Keystrokes Settings", width / 2, 0, 0xFFFFFF);
         if (page == 1) {
             drawCenteredString(fontRenderer, "ARGB hex format: AARRGGBB (example: CC35B8FF)", width / 2, 31, 0xA0DFFF);
-            if (colorFields != null) for (GuiTextField field : colorFields) field.drawTextBox();
+            if (colorFields != null) {
+                String[] names = {"Background", "Pressed", "Text", "Border", "Glow"};
+                for (int i = 0; i < colorFields.length; i++) {
+                    drawString(fontRenderer, names[i], width / 2 - 145, 54 + i * 31, 0xFFFFFF);
+                    colorFields[i].drawTextBox();
+                }
+            }
             drawCenteredString(fontRenderer, "Chroma can be enabled independently per color.", width / 2, 205, 0xA0DFFF);
         } else {
             drawCenteredString(fontRenderer, "F7 opens settings | F6 moves the HUD | Middle click hides keys", width / 2, 29, 0xA0DFFF);
