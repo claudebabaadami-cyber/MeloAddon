@@ -37,7 +37,10 @@ public final class HeroClient {
         }
         while (ACTIVATE_ABILITY.isPressed()) {
             if (mc.player == null || mc.world == null || abilityCooldown > 0) continue;
-            SuperheroNetwork.CHANNEL.sendToServer(new AbilityRequest(selectedHero, 1));
+            int abilityId = selectedHero == 5
+                ? ((Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) ? 3 : 2)
+                : 1;
+            SuperheroNetwork.CHANNEL.sendToServer(new AbilityRequest(selectedHero, abilityId));
             abilityCooldown = 100;
             for (int i = 0; i < 18; i++) {
                 double angle = i * Math.PI / 9.0;
@@ -56,6 +59,7 @@ public final class HeroClient {
         Gui.drawRect(x - 3, y - 3, x + 205, y + 50, 0x99091422);
         mc.fontRenderer.drawStringWithShadow("Melo Superheroes", x, y, 0xFF55D9FF);
         mc.fontRenderer.drawStringWithShadow("Hero: " + HeroRoster.getName(selectedHero), x, y + 12, 0xFFFFFFFF);
+        if (selectedHero == 5) mc.fontRenderer.drawStringWithShadow("G: Web Pull | Shift+G: Wall Cling", x, y + 48, 0xFFBDEBFF);
         mc.fontRenderer.drawStringWithShadow("Item: " + HeroPowerCatalog.itemFor(selectedHero), x, y + 24, 0xFFFFD36A);
         mc.fontRenderer.drawStringWithShadow("Power: " + HeroPowerCatalog.powerFor(selectedHero), x, y + 36, 0xFFCCCCCC);
     }
