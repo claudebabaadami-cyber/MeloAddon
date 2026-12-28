@@ -15,8 +15,8 @@ public final class HeroRoster {
         "Storm", "Cyclops", "Thanos", "Loki", "Ultron", "Red Skull", "Green Goblin",
         "Doctor Doom", "Magneto", "Venom", "Kingpin", "Ebony Maw", "Corvus Glaive",
         "Ronan the Accuser", "Killmonger", "Mysterio", "Vulture", "Hela", "Baron Zemo",
-        "Kang the Conqueror", "Apocalypse", "Mystique", "Abomination"
-                "Reed Richards",
+        "Kang the Conqueror", "Apocalypse", "Mystique", "Abomination",
+        "Reed Richards",
         "Sue Storm",
         "Johnny Storm",
         "Ben Grimm",
