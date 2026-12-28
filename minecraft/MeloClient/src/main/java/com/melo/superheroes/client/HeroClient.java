@@ -48,27 +48,49 @@ public final class HeroClient {
         if (mc.player == null || mc.world == null || abilityCooldown > 0) return;
         SuperheroNetwork.CHANNEL.sendToServer(new AbilityRequest(selectedHero, abilityId));
         abilityCooldown = 20;
-        if (selectedHero == 5 && abilityId == 2) {
+        String name = HeroRoster.getName(selectedHero).toLowerCase(java.util.Locale.ROOT);
+        if (name.contains("spider") && abilityId == 2) {
             net.minecraft.util.math.Vec3d look = mc.player.getLook(1.0F);
-            for (int i = 1; i <= 18; i++) {
-                double distance = i * 0.55D;
+            for (int i = 1; i <= 24; i++) {
+                double distance = i * 0.48D;
                 mc.world.spawnParticle(EnumParticleTypes.SNOWBALL,
                     mc.player.posX + look.x * distance,
                     mc.player.posY + mc.player.getEyeHeight() + look.y * distance,
                     mc.player.posZ + look.z * distance, 0.0D, 0.0D, 0.0D);
             }
-        } else {
-            int rgb = HeroVisualCatalog.color(selectedHero);
-            double particleRed = ((rgb >> 16) & 255) / 255.0D;
-            double particleGreen = ((rgb >> 8) & 255) / 255.0D;
-            double particleBlue = (rgb & 255) / 255.0D;
-            for (int i = 0; i < 22; i++) {
-                double angle = i * Math.PI / 11.0;
-                mc.world.spawnParticle(EnumParticleTypes.SPELL_MOB,
-                    mc.player.posX + Math.cos(angle) * 0.85,
-                    mc.player.posY + 0.8, mc.player.posZ + Math.sin(angle) * 0.85,
-                    particleRed, particleGreen, particleBlue);
-            }
+            return;
+        }
+
+        EnumParticleTypes particle = EnumParticleTypes.SPELL_MOB;
+        if (name.contains("iron man") || name.contains("war machine") || name.contains("rescue")
+                || name.contains("star-lord") || name.contains("rocket")) particle = EnumParticleTypes.FLAME;
+        else if (name.contains("hulk") || name.contains("juggernaut") || name.contains("thing")
+                || name.contains("rhino") || name.contains("colossus")) particle = EnumParticleTypes.EXPLOSION_NORMAL;
+        else if (name.contains("thor") || name.contains("storm") || name.contains("electro")
+                || name.contains("pyro") || name.contains("sunfire")) particle = EnumParticleTypes.FIREWORKS_SPARK;
+        else if (name.contains("strange") || name.contains("scarlet") || name.contains("wanda")
+                || name.contains("doom") || name.contains("loki") || name.contains("hela")
+                || name.contains("mordo") || name.contains("dormammu")) particle = EnumParticleTypes.SPELL_WITCH;
+        else if (name.contains("galactus") || name.contains("thanos") || name.contains("sentry")
+                || name.contains("void") || name.contains("captain marvel") || name.contains("spectrum"))
+            particle = EnumParticleTypes.PORTAL;
+        else if (name.contains("wolverine") || name.contains("deadpool") || name.contains("sabretooth")
+                || name.contains("deathstrike") || name.contains("gamora")) particle = EnumParticleTypes.CRIT;
+        else if (name.contains("loki") || name.contains("mysterio") || name.contains("mystique")
+                || name.contains("ghost") || name.contains("nightcrawler")) particle = EnumParticleTypes.SMOKE_NORMAL;
+        else if (name.contains("falcon") || name.contains("wasp") || name.contains("angel")
+                || name.contains("vulture") || name.contains("makkari")) particle = EnumParticleTypes.CLOUD;
+
+        int rgb = HeroVisualCatalog.color(selectedHero);
+        double red = ((rgb >> 16) & 255) / 255.0D;
+        double green = ((rgb >> 8) & 255) / 255.0D;
+        double blue = (rgb & 255) / 255.0D;
+        for (int i = 0; i < 28; i++) {
+            double angle = i * Math.PI / 14.0D;
+            double x = mc.player.posX + Math.cos(angle) * (0.65D + (i % 3) * 0.12D);
+            double y = mc.player.posY + 0.65D + Math.sin(angle * 2.0D) * 0.22D;
+            double z = mc.player.posZ + Math.sin(angle) * (0.65D + (i % 3) * 0.12D);
+            mc.world.spawnParticle(particle, x, y, z, red, green, blue);
         }
     }
 
