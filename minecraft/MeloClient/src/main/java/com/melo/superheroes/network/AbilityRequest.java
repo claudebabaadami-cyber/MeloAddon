@@ -35,6 +35,10 @@ public final class AbilityRequest implements IMessage {
                         SpiderWebMechanics.webPull(player);
                     } else if (message.heroId == 5 && message.abilityId == 3) {
                         SpiderWebMechanics.attachToWall(player);
+                    } else if (message.heroId == 8 && message.abilityId == 2) {
+                        applyVoidForm(player);
+                    } else if (message.heroId == 8 && message.abilityId == 3) {
+                        applySentryForm(player);
                     } else if (message.abilityId == 1) {
                         applyHeroAbility(player, message.heroId);
                     }
@@ -162,6 +166,16 @@ public final class AbilityRequest implements IMessage {
         }
     }
 
+    public static void applyVoidForm(EntityPlayer player) {
+        player.removePotionEffect(MobEffects.JUMP_BOOST); effect(player, MobEffects.INVISIBILITY, 240, 0);
+        effect(player, MobEffects.STRENGTH, 240, 2); effect(player, MobEffects.RESISTANCE, 240, 2);
+        effect(player, MobEffects.SPEED, 240, 2); effect(player, MobEffects.NIGHT_VISION, 240, 0);
+    }
+    public static void applySentryForm(EntityPlayer player) {
+        player.removePotionEffect(MobEffects.INVISIBILITY); player.removePotionEffect(MobEffects.NIGHT_VISION);
+        effect(player, MobEffects.JUMP_BOOST, 260, 3); effect(player, MobEffects.SPEED, 240, 2);
+        effect(player, MobEffects.RESISTANCE, 240, 1); effect(player, MobEffects.REGENERATION, 200, 1);
+    }
     private static void effect(EntityPlayer player, net.minecraft.potion.Potion potion,
             int duration, int amplifier) {
         player.addPotionEffect(new PotionEffect(potion, duration, amplifier, false, true));
