@@ -26,6 +26,75 @@ public final class HeroAbilityEngine {
         float damage = slot == 3 ? 12.0F : (slot == 2 ? 7.0F : 4.5F);
         double radius = slot == 3 ? 7.0D : (slot == 2 ? 5.0D : 3.5D);
 
+        // Additional X-Men profiles with characteristic movement/control powers.
+        if (name.equals("magik") || name.equals("blink")) {
+            EntityLivingBase target = lookTarget(player, 20.0D);
+            if (target != null && slot > 1) { blinkBehind(player, target); hit(player, target, damage); }
+            else blinkSafeForward(player, slot == 3 ? 14.0D : 7.0D);
+            add(player, MobEffects.INVISIBILITY, slot == 3 ? 120 : 60, 0);
+            add(player, MobEffects.RESISTANCE, 100, 1);
+            return true;
+        }
+        if (name.equals("havok") || name.equals("dazzler") || name.equals("sunspot")
+                || name.equals("magma") || name.equals("rachel summers")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 30.0D : 22.0D);
+            if (target != null) {
+                hit(player, target, damage + 3.0F);
+                if (name.equals("magma") || name.equals("sunspot")) target.setFire(slot == 3 ? 8 : 4);
+                else add(target, MobEffects.SLOWNESS, 90, 1);
+            } else shockwave(player, radius, damage, 0.8D);
+            add(player, MobEffects.RESISTANCE, 120, 1);
+            return true;
+        }
+        if (name.equals("domino") || name.equals("longshot")) {
+            add(player, MobEffects.SPEED, 200, 2);
+            add(player, MobEffects.RESISTANCE, 120, 1);
+            EntityLivingBase target = lookTarget(player, 20.0D);
+            if (target != null && slot == 3) { hit(player, target, damage + 2.0F); add(target, MobEffects.BLINDNESS, 60, 0); }
+            return true;
+        }
+        if (name.equals("x-23") || name.equals("warpath") || name.equals("wolfsbane")
+                || name.equals("shatterstar") || name.equals("fantomex")) {
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (target != null) { lunge(player, target, slot == 3 ? 1.45D : 0.9D); hit(player, target, damage + 3.0F); }
+            else dash(player, 0.75D);
+            add(player, MobEffects.REGENERATION, 160, 1);
+            add(player, MobEffects.SPEED, 140, 2);
+            return true;
+        }
+        if (name.equals("cannonball") || name.equals("northstar") || name.equals("aurora")) {
+            dash(player, slot == 3 ? 1.75D : 1.1D);
+            add(player, MobEffects.JUMP_BOOST, 180, 3);
+            add(player, MobEffects.RESISTANCE, 100, 1);
+            EntityLivingBase target = lookTarget(player, 6.0D);
+            if (target != null) hit(player, target, damage + 2.0F);
+            return true;
+        }
+        if (name.equals("siryn")) {
+            shockwave(player, radius + 2.0D, damage + 2.0F, 1.0D);
+            for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius + 2.0D))
+                if (target != player) add(target, MobEffects.WEAKNESS, 120, 1);
+            return true;
+        }
+        if (name.equals("strong guy") || name.equals("ares")) {
+            add(player, MobEffects.STRENGTH, 200, 2);
+            add(player, MobEffects.RESISTANCE, 200, 2);
+            shockwave(player, radius + 1.0D, damage + 3.0F, 1.35D);
+            return true;
+        }
+        if (name.equals("multiple man")) {
+            add(player, MobEffects.SPEED, 180, 2);
+            add(player, MobEffects.RESISTANCE, 120, 1);
+            shockwave(player, radius, damage, 0.85D);
+            return true;
+        }
+        if (name.equals("quake") || name.equals("graviton")) {
+            shockwave(player, radius + 2.0D, damage + 2.0F, 1.25D);
+            for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius + 2.0D))
+                if (target != player) add(target, MobEffects.LEVITATION, slot == 3 ? 60 : 30, 0);
+            return true;
+        }
+
         // Named antagonist signatures with direct combat, movement and control interactions.
         if (name.equals("kang the conqueror")) {
             add(player, MobEffects.SPEED, slot == 3 ? 260 : 180, slot == 3 ? 3 : 2);
