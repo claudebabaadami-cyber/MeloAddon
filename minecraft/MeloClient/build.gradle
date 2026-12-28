@@ -4,7 +4,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.+'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
     }
 }
 
@@ -16,21 +16,18 @@ archivesBaseName = 'MeloClient'
 sourceCompatibility = targetCompatibility = '1.8'
 
 minecraft {
-    mappings channel: 'snapshot', version: '20171003'
-    runs {
-        client {
-            workingDirectory project.file('run')
-        }
-    }
-}
-
-dependencies {
-    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+    version = '1.12.2-14.23.5.2860'
+    runDir = 'run'
+    mappings = 'stable_39'
 }
 
 repositories {
     mavenCentral()
     maven { url = 'https://maven.minecraftforge.net' }
+}
+
+dependencies {
+    // ForgeGradle 2.3 supplies the mapped Forge/Minecraft compile classpath.
 }
 
 processResources {
