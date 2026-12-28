@@ -18,8 +18,9 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
         buttonList.clear();
         colorFields = null;
         int left = width / 2 - 145;
-        buttonList.add(new GuiButton(90, left, 12, 140, 20, "Tuş Ayarları"));
-        buttonList.add(new GuiButton(91, left + 145, 12, 140, 20, "Özel Renkler"));
+        buttonList.add(new GuiButton(90, left, 12, 92, 20, "Tuşlar"));
+        buttonList.add(new GuiButton(91, left + 96, 12, 92, 20, "Renkler"));
+        buttonList.add(new GuiButton(92, left + 192, 12, 93, 20, "Boyut/Konum"));
         if (page == 0) {
             String[] names = {"W", "A", "S", "D", "SPACE"};
             for (int i = 0; i < 5; i++) {
@@ -52,7 +53,22 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
             buttonList.add(new GuiButton(40, left, 215, 140, 20, "Renkleri uygula"));
             buttonList.add(new GuiButton(41, left + 145, 215, 140, 20, "Geri"));
             buttonList.add(new GuiButton(99, left, 243, 285, 20, "Tamam"));
+        } else if (page == 2) {
+            String[] names = {"W", "A", "S", "D", "SPACE"};
+            for (int i = 0; i < 5; i++) {
+                int y = 48 + i * 34;
+                drawKeySizeControls(left, y, i, names[i]);
+            }
+            buttonList.add(new GuiButton(99, left, 235, 285, 20, "Tamam"));
         }
+    }
+
+    private void drawKeySizeControls(int left, int y, int index, String name) {
+        buttonList.add(new GuiButton(60 + index * 4, left, y, 68, 20, name));
+        buttonList.add(new GuiButton(61 + index * 4, left + 72, y, 45, 20, "Genişlik -"));
+        buttonList.add(new GuiButton(62 + index * 4, left + 121, y, 45, 20, "Genişlik +"));
+        buttonList.add(new GuiButton(63 + index * 4, left + 170, y, 45, 20, "Yükseklik +"));
+        buttonList.add(new GuiButton(80 + index, left + 219, y, 66, 20, "Yükseklik -"));
     }
 
     private void drawColorRowButton(int left, int y, int index, String name) {
@@ -63,6 +79,7 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
     @Override protected void actionPerformed(GuiButton button) throws IOException {
         if (button.id == 90) { page = 0; initGui(); return; }
         if (button.id == 91) { page = 1; initGui(); return; }
+        if (button.id == 92) { page = 2; initGui(); return; }
         if (button.id == 99) { applyColors(); mc.displayGuiScreen(null); return; }
         if (page == 0) {
             if (button.id >= 0 && button.id < 5) {
@@ -78,12 +95,20 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
             else if (button.id == 25) { hud.toggleCps(); button.displayString = "CPS: " + on(hud.isCpsVisible()); }
             else if (button.id == 26) hud.cycleScale();
             else if (button.id == 27) { mc.displayGuiScreen(null); }
-        } else {
+        } else if (page == 1) {
             if (button.id >= 30 && button.id < 35) {
                 int i = button.id - 30; hud.toggleChroma(i);
                 button.displayString = hud.isChroma(i) ? "Chroma AÇIK" : "Chroma KAPALI";
             } else if (button.id == 40) applyColors();
             else if (button.id == 41) { applyColors(); page = 0; initGui(); }
+        } else if (page == 2) {
+            for (int i = 0; i < 5; i++) {
+                int base = 60 + i * 4;
+                if (button.id == base + 1) hud.adjustKeyWidth(i, -2);
+                else if (button.id == base + 2) hud.adjustKeyWidth(i, 2);
+                else if (button.id == base + 3) hud.adjustKeyHeight(i, 2);
+                else if (button.id == 80 + i) hud.adjustKeyHeight(i, -2);
+            }
         }
     }
 
@@ -129,6 +154,14 @@ public final class KeystrokesSettingsScreen extends GuiScreen {
                 }
             }
             drawCenteredString(fontRenderer, "Her renk için Chroma ayrı açılabilir.", width / 2, 205, 0xA0DFFF);
+        } else if (page == 2) {
+            drawCenteredString(fontRenderer, "F6 ile düzenleme moduna gir, her tuş kutusunu ayrı sürükle.", width / 2, 31, 0xA0DFFF);
+            String[] names = {"W", "A", "S", "D", "SPACE"};
+            for (int i = 0; i < 5; i++) {
+                int y = 48 + i * 34;
+                drawString(fontRenderer, names[i] + ": " + hud.getKeyWidth(i) + " x " + hud.getKeyHeight(i),
+                    width / 2 - 145, y + 23, 0xFFFFFF);
+            }
         } else {
             drawCenteredString(fontRenderer, "F7: ayarlar | F6: HUD taşıma | Orta tık: tuşu gizle/göster", width / 2, 29, 0xA0DFFF);
         }
