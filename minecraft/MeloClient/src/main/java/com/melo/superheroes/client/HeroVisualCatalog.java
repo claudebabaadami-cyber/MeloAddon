@@ -1,17 +1,37 @@
 package com.melo.superheroes.client;
 
 import com.melo.superheroes.roster.HeroRoster;
+import java.util.Locale;
 
 /**
- * Per-character visual profile. Each roster index receives a stable palette,
- * accessory combination, and animation timing so switching heroes changes the
- * silhouette and motion rather than only changing the tint.
+ * Named visual profiles for the roster. Bits select distinct model attachments:
+ * wings, horns, tail, tech pack, halo, spikes, energy shell and animated cape.
  */
 public final class HeroVisualCatalog {
     private HeroVisualCatalog() {}
 
     public static int accessoryMask(int heroId) {
-        return HeroRoster.normalize(heroId) + 1;
+        String n = HeroRoster.getName(heroId).toLowerCase(Locale.ROOT);
+        int mask = 0;
+        if (has(n, "angel", "falcon", "wasp", "vulture", "surtur", "annihilus")) mask |= 1;
+        if (has(n, "loki", "hela", "surtur", "dormammu", "blackheart", "horn")) mask |= 2;
+        if (has(n, "venom", "carnage", "lizard", "sabretooth", "blackheart", "omega red")) mask |= 4;
+        if (has(n, "iron man", "war machine", "rocket", "star-lord", "vulture", "rescue",
+                "yellowjacket", "justin hammer", "ultron", "sentinel", "a.i.m.", "modok")) mask |= 8;
+        if (has(n, "vision", "sentry", "captain marvel", "galactus", "spectrum", "wonder man")) mask |= 16;
+        if (has(n, "wolverine", "black panther", "thanos", "juggernaut", "rhino",
+                "abomination", "colossus", "red hulk", "maestro")) mask |= 32;
+        if (has(n, "iron man", "thor", "storm", "scarlet witch", "doctor doom", "galactus",
+                "captain marvel", "sentry", "void", "magneto", "thanos", "dormammu")) mask |= 64;
+        if (has(n, "thor", "doctor strange", "doctor doom", "magneto", "hela", "loki",
+                "storm", "scarlet witch", "vision", "black panther", "captain america",
+                "sue storm", "emma frost", "moon knight", "gorr")) mask |= 128;
+        return mask;
+    }
+
+    private static boolean has(String name, String... terms) {
+        for (String term : terms) if (name.contains(term)) return true;
+        return false;
     }
 
     public static int color(int heroId) {
@@ -23,7 +43,12 @@ public final class HeroVisualCatalog {
     }
 
     public static float animationSpeed(int heroId) {
-        return 0.035F + (HeroRoster.normalize(heroId) % 13) * 0.006F;
+        String n = HeroRoster.getName(heroId).toLowerCase(Locale.ROOT);
+        if (has(n, "wasp", "falcon", "angel", "vulture")) return 0.105F;
+        if (has(n, "hulk", "juggernaut", "rhino", "thing", "colossus")) return 0.025F;
+        if (has(n, "sentry", "void", "vision", "spectrum", "captain marvel")) return 0.065F;
+        if (has(n, "spider", "venom", "carnage", "lizard")) return 0.085F;
+        return 0.035F + (HeroRoster.normalize(heroId) % 7) * 0.004F;
     }
 
     public static float animationPhase(int heroId) {
@@ -31,6 +56,9 @@ public final class HeroVisualCatalog {
     }
 
     public static float animationAmplitude(int heroId) {
-        return 0.025F + (HeroRoster.normalize(heroId) % 7) * 0.006F;
+        String n = HeroRoster.getName(heroId).toLowerCase(Locale.ROOT);
+        if (has(n, "galactus", "thanos", "hulk", "juggernaut", "rhino")) return 0.012F;
+        if (has(n, "sentry", "void", "captain marvel", "thor", "storm")) return 0.055F;
+        return 0.025F + (HeroRoster.normalize(heroId) % 5) * 0.005F;
     }
 }
