@@ -23,6 +23,7 @@ public final class HeroClient {
     private final Minecraft mc = Minecraft.getMinecraft();
     private static int selectedHero = 0;
     private int abilityCooldown = 0;
+    private static boolean sentryVoidMode = false;
 
     public static int getSelectedHero() { return selectedHero; }
 
@@ -37,9 +38,11 @@ public final class HeroClient {
         }
         while (ACTIVATE_ABILITY.isPressed()) {
             if (mc.player == null || mc.world == null || abilityCooldown > 0) continue;
-            int abilityId = selectedHero == 5
-                ? ((Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) ? 3 : 2)
-                : 1;
+            int abilityId;
+            if (selectedHero == 5) abilityId = (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) ? 3 : 2;
+            else if (selectedHero == 8) { sentryVoidMode = !sentryVoidMode; abilityId = sentryVoidMode ? 2 : 3;
+                mc.player.sendMessage(new net.minecraft.util.text.TextComponentString(sentryVoidMode ? "§5Sentry -> Void" : "§eVoid -> Sentry")); }
+            else abilityId = 1;
             SuperheroNetwork.CHANNEL.sendToServer(new AbilityRequest(selectedHero, abilityId));
             abilityCooldown = 100;
             if (selectedHero == 5 && abilityId == 2) {
@@ -72,6 +75,7 @@ public final class HeroClient {
         mc.fontRenderer.drawStringWithShadow("Melo Superheroes", x, y, 0xFF55D9FF);
         mc.fontRenderer.drawStringWithShadow("Hero: " + HeroRoster.getName(selectedHero), x, y + 12, 0xFFFFFFFF);
         if (selectedHero == 5) mc.fontRenderer.drawStringWithShadow("G: Web Pull | Shift+G: Wall Cling", x, y + 48, 0xFFBDEBFF);
+        if (selectedHero == 8) mc.fontRenderer.drawStringWithShadow("G: Transform Sentry / Void", x, y + 48, 0xFFBDA8FF);
         mc.fontRenderer.drawStringWithShadow("Item: " + HeroPowerCatalog.itemFor(selectedHero), x, y + 24, 0xFFFFD36A);
         mc.fontRenderer.drawStringWithShadow("Power: " + HeroPowerCatalog.powerFor(selectedHero), x, y + 36, 0xFFCCCCCC);
     }
