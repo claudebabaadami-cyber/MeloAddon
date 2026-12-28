@@ -16,6 +16,7 @@ public final class HeroItemModels {
 
     @SubscribeEvent
     public static void registerModels(ModelRegistryEvent event) {
+        if (!MeloSuperheroes.ENABLED) return;
         ModelResourceLocation model = new ModelResourceLocation(MeloSuperheroes.MODID + ":hero_item", "inventory");
         for (int i = 0; i < HeroItems.ITEMS.length; i++) {
             if (HeroItems.ITEMS[i] != null) {
