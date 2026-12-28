@@ -50,6 +50,7 @@ public final class AbilityRequest implements IMessage {
 
     /** Individual non-combat ability profiles for all 54 roster entries. */
     public static void applyHeroAbility(EntityPlayer p, int id) {
+        if (id >= 54) { applyExpandedHeroAbility(p, id); return; }
         switch (id) {
             case 0: // DOOM Slayer: Praetor armor
                 effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.FIRE_RESISTANCE, 240, 0); effect(p, MobEffects.STRENGTH, 160, 0); break;
@@ -163,6 +164,24 @@ public final class AbilityRequest implements IMessage {
                 effect(p, MobEffects.SPEED, 160, 1);
                 effect(p, MobEffects.RESISTANCE, 160, 0);
                 break;
+        }
+    }
+
+    /** Expanded roster abilities use distinct themed effect profiles. */
+    private static void applyExpandedHeroAbility(EntityPlayer p, int id) {
+        switch (Math.floorMod(id - 54, 12)) {
+            case 0: effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
+            case 1: effect(p, MobEffects.INVISIBILITY, 160, 0); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 2: effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.FIRE_RESISTANCE, 180, 0); break;
+            case 3: effect(p, MobEffects.REGENERATION, 240, 1); effect(p, MobEffects.RESISTANCE, 220, 1); break;
+            case 4: effect(p, MobEffects.LEVITATION, 50, 0); effect(p, MobEffects.ABSORPTION, 220, 2); effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 5: effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.HASTE, 220, 1); effect(p, MobEffects.STRENGTH, 160, 0); break;
+            case 6: effect(p, MobEffects.WATER_BREATHING, 260, 0); effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.SPEED, 180, 1); break;
+            case 7: effect(p, MobEffects.JUMP_BOOST, 220, 2); effect(p, MobEffects.SPEED, 220, 1); effect(p, MobEffects.REGENERATION, 180, 0); break;
+            case 8: effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.FIRE_RESISTANCE, 220, 0); effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 9: effect(p, MobEffects.INVISIBILITY, 140, 0); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.ABSORPTION, 160, 1); break;
+            case 10: effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.NIGHT_VISION, 220, 0); effect(p, MobEffects.REGENERATION, 180, 1); break;
+            default: effect(p, MobEffects.JUMP_BOOST, 220, 2); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.RESISTANCE, 200, 1); break;
         }
     }
 
