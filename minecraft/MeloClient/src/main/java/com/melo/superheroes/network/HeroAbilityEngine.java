@@ -26,6 +26,78 @@ public final class HeroAbilityEngine {
         float damage = slot == 3 ? 12.0F : (slot == 2 ? 7.0F : 4.5F);
         double radius = slot == 3 ? 7.0D : (slot == 2 ? 5.0D : 3.5D);
 
+        // Signature mechanics for named Fantastic Four / X-Men / street-level kits.
+        if (name.equals("reed richards") || name.equals("ms. marvel")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 26.0D : 18.0D);
+            if (target != null) {
+                hit(player, target, damage);
+                if (slot == 3) pullToward(player, target, 1.0D);
+                else {
+                    Vec3d away = target.getPositionVector().subtract(player.getPositionVector()).normalize();
+                    target.motionX += away.x * 0.9D; target.motionY += 0.25D; target.motionZ += away.z * 0.9D;
+                    target.velocityChanged = true;
+                }
+            } else dash(player, 0.65D);
+            return true;
+        }
+        if (name.equals("sue storm")) {
+            add(player, MobEffects.RESISTANCE, slot == 3 ? 260 : 180, slot == 3 ? 2 : 1);
+            add(player, MobEffects.ABSORPTION, slot == 3 ? 220 : 140, 2);
+            repulse(player, radius + 1.0D, slot == 3 ? 1.25D : 0.8D);
+            return true;
+        }
+        if (name.equals("johnny storm")) {
+            dash(player, slot == 3 ? 1.4D : 0.9D);
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (target != null) { hit(player, target, damage + 2.0F); target.setFire(slot == 3 ? 8 : 5); }
+            add(player, MobEffects.FIRE_RESISTANCE, 180, 0);
+            return true;
+        }
+        if (name.equals("rogue")) {
+            EntityLivingBase target = lookTarget(player, 12.0D);
+            if (target != null) { hit(player, target, damage); add(player, MobEffects.STRENGTH, 160, 2); }
+            add(player, MobEffects.ABSORPTION, 180, 2);
+            return true;
+        }
+        if (name.equals("quicksilver")) {
+            dash(player, slot == 3 ? 1.8D : 1.25D);
+            EntityLivingBase target = lookTarget(player, 4.0D);
+            if (target != null) hit(player, target, damage);
+            return true;
+        }
+        if (contains(name, "bishop", "cyclops", "cable", "gambit", "jubilee", "klaw")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 28.0D : 20.0D);
+            if (target != null) {
+                hit(player, target, damage + 2.0F);
+                target.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 70, 1));
+            } else add(player, MobEffects.NIGHT_VISION, 100, 0);
+            return true;
+        }
+        if (name.equals("iceman")) {
+            EntityLivingBase target = lookTarget(player, 22.0D);
+            if (target != null) { hit(player, target, damage); add(target, MobEffects.SLOWNESS, 180, 3); }
+            add(player, MobEffects.RESISTANCE, 120, 1);
+            return true;
+        }
+        if (name.equals("banshee")) {
+            shockwave(player, radius + 2.0D, damage, 0.9D);
+            for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius + 2.0D))
+                if (target != player) add(target, MobEffects.WEAKNESS, 100, 1);
+            return true;
+        }
+        if (name.equals("doctor octopus")) {
+            telekinesis(player, radius + 2.0D, slot == 3 ? 1.0D : 0.6D, true);
+            EntityLivingBase target = lookTarget(player, 18.0D);
+            if (target != null) hit(player, target, damage);
+            return true;
+        }
+        if (name.equals("sandman")) {
+            shockwave(player, radius + 1.5D, damage, 0.65D);
+            for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius + 1.5D))
+                if (target != player) add(target, MobEffects.SLOWNESS, 100, 1);
+            return true;
+        }
+
         if (contains(name, "spider", "venom", "carnage")) {
             if (slot == 3) SpiderWebMechanics.attachToWall(player);
             else if (slot == 2) SpiderWebMechanics.webPull(player);
@@ -169,6 +241,20 @@ public final class HeroAbilityEngine {
                 target.motionX += dx / length * force;
                 target.motionZ += dz / length * force;
                 target.motionY = Math.max(target.motionY, force * 0.45D);
+                target.velocityChanged = true;
+            }
+        }
+    }
+
+    private static void repulse(EntityPlayer player, double radius, double force) {
+        for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius)) {
+            if (target == player || target.isOnSameTeam(player)) continue;
+            double dx = target.posX - player.posX, dz = target.posZ - player.posZ;
+            double length = Math.sqrt(dx * dx + dz * dz);
+            if (length > 0.001D) {
+                target.motionX += dx / length * force;
+                target.motionZ += dz / length * force;
+                target.motionY = Math.max(target.motionY, 0.3D);
                 target.velocityChanged = true;
             }
         }
