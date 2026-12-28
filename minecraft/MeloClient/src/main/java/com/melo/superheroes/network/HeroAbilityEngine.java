@@ -1,0 +1,249 @@
+package com.melo.superheroes.network;
+
+import com.melo.superheroes.roster.HeroRoster;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.MobEffects;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+/**
+ * Server-authoritative active ability layer for the complete roster.
+ * Abilities interact with targets, movement and the world instead of relying
+ * solely on potion-effect bundles. Character names select their power family.
+ */
+public final class HeroAbilityEngine {
+    private HeroAbilityEngine() {}
+
+    public static boolean activate(EntityPlayer player, int heroId, int slot) {
+        if (player == null || player.world.isRemote || slot < 1 || slot > 3) return false;
+        String name = HeroRoster.getName(heroId).toLowerCase(Locale.ROOT);
+        float damage = slot == 3 ? 12.0F : (slot == 2 ? 7.0F : 4.5F);
+        double radius = slot == 3 ? 7.0D : (slot == 2 ? 5.0D : 3.5D);
+
+        if (contains(name, "spider", "venom", "carnage")) {
+            if (slot == 3) SpiderWebMechanics.attachToWall(player);
+            else if (slot == 2) SpiderWebMechanics.webPull(player);
+            else {
+                EntityLivingBase target = lookTarget(player, 18.0D);
+                if (target != null) { hit(player, target, damage); pullToward(player, target, 0.8D); }
+                else SpiderWebMechanics.webPull(player);
+            }
+            return true;
+        }
+        if (contains(name, "iron man", "war machine", "rescue", "falcon", "wasp", "angel",
+                "vulture", "star-lord", "rocket", "captain marvel", "spectrum", "makkari",
+                "america chavez", "wonder man")) {
+            Vec3d look = player.getLook(1.0F);
+            double boost = slot == 3 ? 1.55D : (slot == 2 ? 1.15D : 0.82D);
+            player.motionX = look.x * boost;
+            player.motionY = Math.max(player.motionY, Math.max(0.35D, look.y * boost + 0.38D));
+            player.motionZ = look.z * boost;
+            player.fallDistance = 0.0F;
+            player.velocityChanged = true;
+            EntityLivingBase target = lookTarget(player, 5.0D);
+            if (target != null) hit(player, target, damage);
+            if (contains(name, "iron man", "war machine", "rescue", "star-lord")) add(player, MobEffects.FIRE_RESISTANCE, 100, 0);
+            return true;
+        }
+        if (contains(name, "hulk", "abomination", "maestro", "thing", "juggernaut",
+                "rhino", "blob", "colossus", "kingpin", "gilgamesh", "hercules")) {
+            shockwave(player, radius, damage, slot == 3 ? 1.35D : 0.85D);
+            return true;
+        }
+        if (contains(name, "strange", "scarlet", "wanda", "mordo", "maw", "magneto",
+                "professor x", "psylocke", "shadow king", "dormammu", "mephisto",
+                "blackheart", "molecule man", "polaris", "jean grey", "onslaught",
+                "puppet master", "druig")) {
+            telekinesis(player, radius, slot == 3 ? 1.15D : 0.65D,
+                contains(name, "magneto", "polaris") || slot == 2);
+            add(player, MobEffects.ABSORPTION, 100, slot == 3 ? 2 : 1);
+            return true;
+        }
+        if (contains(name, "thor", "storm", "electro", "pyro", "sunfire", "surtur",
+                "hela", "flame", "fire", "iceman", "frost", "malekith")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 28.0D : 20.0D);
+            if (target != null) {
+                hit(player, target, damage + 2.0F);
+                if (contains(name, "thor", "storm", "electro")) {
+                    add(target, MobEffects.SLOWNESS, 80, 1);
+                    add(target, MobEffects.WEAKNESS, 80, 0);
+                } else if (contains(name, "iceman", "frost")) add(target, MobEffects.SLOWNESS, 120, 2);
+                else target.setFire(slot == 3 ? 7 : 4);
+            } else {
+                Vec3d eye = player.getPositionEyes(1.0F);
+                Vec3d look = player.getLook(1.0F);
+                net.minecraft.util.math.RayTraceResult block = player.world.rayTraceBlocks(
+                    eye, eye.addVector(look.x * 24.0D, look.y * 24.0D, look.z * 24.0D), false, true, false);
+                if (block != null && block.getBlockPos() != null && contains(name, "thor", "storm", "electro")) {
+                    BlockPos pos = block.getBlockPos().up();
+                    for (EntityLivingBase e : nearby(player, pos.getX(), pos.getY(), pos.getZ(), 2.5D))
+                        if (e != player) hit(player, e, damage);
+                }
+            }
+            add(player, MobEffects.FIRE_RESISTANCE, 80, 0);
+            return true;
+        }
+        if (contains(name, "loki", "mysterio", "mystique", "ghost", "nightcrawler",
+                "kitty pryde", "kang", "vision", "moon knight", "black widow",
+                "daredevil", "echo")) {
+            EntityLivingBase target = lookTarget(player, 16.0D);
+            if (target != null && slot > 1) blinkBehind(player, target);
+            else blinkSafeForward(player, slot == 3 ? 8.0D : 4.0D);
+            add(player, MobEffects.INVISIBILITY, slot == 3 ? 100 : 50, 0);
+            if (target != null) hit(player, target, damage);
+            return true;
+        }
+        if (contains(name, "galactus", "thanos", "sentry", "void", "ronan",
+                "annihilus", "eternal", "collector", "grandmaster", "black knight",
+                "gorr", "super-skrull", "apocalypse", "high evolutionary")) {
+            shockwave(player, radius + 1.5D, damage + 2.0F, 1.05D);
+            add(player, MobEffects.RESISTANCE, 120, slot == 3 ? 2 : 1);
+            add(player, MobEffects.ABSORPTION, 160, 2);
+            return true;
+        }
+
+        // Tactical / martial / tech archetypes: focused strike, then a short
+        // signature control effect. This covers every remaining roster name.
+        EntityLivingBase target = lookTarget(player, slot == 3 ? 24.0D : 16.0D);
+        if (target != null) {
+            hit(player, target, damage);
+            if (contains(name, "wolverine", "deadpool", "gamora", "black panther",
+                    "bullseye", "taskmaster", "glaive", "sabretooth", "deathstrike")) {
+                lunge(player, target, slot == 3 ? 1.2D : 0.75D);
+                target.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 80, 0));
+            } else {
+                target.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 80, 1));
+                target.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 60, 0));
+            }
+        } else {
+            if (Math.floorMod(heroId, 3) == 0) shockwave(player, radius, damage, 0.7D);
+            else if (Math.floorMod(heroId, 3) == 1) dash(player, slot == 3 ? 1.25D : 0.7D);
+            else add(player, MobEffects.STRENGTH, 100, slot == 3 ? 2 : 1);
+        }
+        return true;
+    }
+
+    private static boolean contains(String name, String... parts) {
+        for (String part : parts) if (name.contains(part)) return true;
+        return false;
+    }
+
+    private static EntityLivingBase lookTarget(EntityPlayer player, double range) {
+        Vec3d eye = player.getPositionEyes(1.0F);
+        Vec3d look = player.getLook(1.0F).normalize();
+        AxisAlignedBB box = player.getEntityBoundingBox().grow(range);
+        List<EntityLivingBase> list = player.world.getEntitiesWithinAABB(EntityLivingBase.class, box);
+        EntityLivingBase best = null;
+        double bestDistance = range * range;
+        for (EntityLivingBase target : list) {
+            if (target == player || !target.isEntityAlive() || target.isOnSameTeam(player)) continue;
+            Vec3d center = target.getPositionVector().addVector(0.0D, target.height * 0.5D, 0.0D);
+            Vec3d delta = center.subtract(eye);
+            double distance = delta.lengthVector();
+            if (distance < 0.01D || distance > range) continue;
+            double dot = look.dotProduct(delta.scale(1.0D / distance));
+            if (dot < 0.91D) continue;
+            if (distance < bestDistance) { bestDistance = distance; best = target; }
+        }
+        return best;
+    }
+
+    private static void hit(EntityPlayer player, EntityLivingBase target, float damage) {
+        target.attackEntityFrom(DamageSource.causePlayerDamage(player), damage);
+        target.hurtResistantTime = Math.min(target.hurtResistantTime, 5);
+    }
+
+    private static void shockwave(EntityPlayer player, double radius, float damage, double force) {
+        for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius)) {
+            if (target == player || target.isOnSameTeam(player)) continue;
+            hit(player, target, damage);
+            double dx = target.posX - player.posX, dz = target.posZ - player.posZ;
+            double length = Math.sqrt(dx * dx + dz * dz);
+            if (length > 0.001D) {
+                target.motionX += dx / length * force;
+                target.motionZ += dz / length * force;
+                target.motionY = Math.max(target.motionY, force * 0.45D);
+                target.velocityChanged = true;
+            }
+        }
+    }
+
+    private static void telekinesis(EntityPlayer player, double radius, double force, boolean pull) {
+        for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius)) {
+            if (target == player || target.isOnSameTeam(player)) continue;
+            double dx = player.posX - target.posX, dz = player.posZ - target.posZ;
+            double length = Math.sqrt(dx * dx + dz * dz);
+            if (length < 0.001D) continue;
+            if (pull) {
+                target.motionX += dx / length * force;
+                target.motionZ += dz / length * force;
+            } else target.motionY = Math.max(target.motionY, force);
+            target.velocityChanged = true;
+        }
+    }
+
+    private static List<EntityLivingBase> nearby(EntityPlayer player, double x, double y, double z, double radius) {
+        AxisAlignedBB area = new AxisAlignedBB(x - radius, y - radius, z - radius,
+            x + radius, y + radius, z + radius);
+        return player.world.getEntitiesWithinAABB(EntityLivingBase.class, area);
+    }
+
+    private static void blinkBehind(EntityPlayer player, EntityLivingBase target) {
+        Vec3d look = target.getLook(1.0F);
+        double x = target.posX - look.x * 1.5D;
+        double y = target.posY;
+        double z = target.posZ - look.z * 1.5D;
+        AxisAlignedBB destination = player.getEntityBoundingBox().offset(x - player.posX, y - player.posY, z - player.posZ);
+        if (player.world.getCollisionBoxes(player, destination).isEmpty()) {
+            player.setPositionAndUpdate(x, y, z);
+            player.fallDistance = 0.0F;
+        }
+    }
+
+    private static void blinkSafeForward(EntityPlayer player, double distance) {
+        Vec3d look = player.getLook(1.0F);
+        for (double d = distance; d >= 1.0D; d -= 0.5D) {
+            double x = player.posX + look.x * d, y = player.posY + look.y * d, z = player.posZ + look.z * d;
+            AxisAlignedBB box = player.getEntityBoundingBox().offset(x - player.posX, y - player.posY, z - player.posZ);
+            if (player.world.getCollisionBoxes(player, box).isEmpty()) {
+                player.setPositionAndUpdate(x, y, z); player.fallDistance = 0.0F; return;
+            }
+        }
+        dash(player, 0.65D);
+    }
+
+    private static void lunge(EntityPlayer player, EntityLivingBase target, double speed) {
+        Vec3d delta = target.getPositionVector().subtract(player.getPositionVector()).normalize();
+        player.motionX = delta.x * speed;
+        player.motionY = Math.max(player.motionY, 0.18D);
+        player.motionZ = delta.z * speed;
+        player.velocityChanged = true;
+    }
+
+    private static void dash(EntityPlayer player, double speed) {
+        Vec3d look = player.getLook(1.0F);
+        player.motionX = look.x * speed;
+        player.motionY = Math.max(player.motionY, look.y * speed + 0.18D);
+        player.motionZ = look.z * speed;
+        player.fallDistance = 0.0F;
+        player.velocityChanged = true;
+    }
+
+    private static void pullToward(EntityPlayer player, EntityLivingBase target, double force) {
+        Vec3d delta = target.getPositionVector().subtract(player.getPositionVector()).normalize();
+        player.motionX = delta.x * force;
+        player.motionY = delta.y * force + 0.12D;
+        player.motionZ = delta.z * force;
+        player.velocityChanged = true;
+    }
+
+    private static void add(EntityLivingBase entity, net.minecraft.potion.Potion potion, int duration, int amplifier) {
+        entity.addPotionEffect(new PotionEffect(potion, duration, amplifier, false, true));
+    }
+}
