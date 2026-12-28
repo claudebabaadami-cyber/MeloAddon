@@ -6,10 +6,11 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.ResourceLocation;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
 
 /**
- * Generates original 64x32 pixel-art costume atlases at runtime.
- * No third-party character textures are copied or redistributed.
+ * Original procedural 64x32 pixel costume atlas for every roster entry.
+ * Character families get distinct palettes and readable costume motifs.
  */
 public final class HeroTextureCatalog {
     private static final Map<Integer, ResourceLocation> TEXTURES = new HashMap<Integer, ResourceLocation>();
@@ -23,41 +24,37 @@ public final class HeroTextureCatalog {
         ResourceLocation cached = TEXTURES.get(id);
         if (cached != null) return cached;
 
-        int[] palette = palette(id);
-        DynamicTexture texture = new DynamicTexture(WIDTH, HEIGHT);
-        int[] pixels = texture.getTextureData();
+        String name = HeroRoster.getName(id).toLowerCase(Locale.ROOT);
+        int[] p = palette(name, id);
+        int[] pixels = new int[WIDTH * HEIGHT];
 
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                int color;
-                int band = (y / 4 + (x / 8)) % 5;
-                if (y < 8) {
-                    color = (x >= 20 && x <= 43 && y >= 3 && y <= 5) ? palette[2] : palette[0];
-                } else if (y >= 8 && y < 20) {
-                    color = band == 0 || band == 3 ? palette[1] : palette[0];
-                } else {
-                    color = (x / 4 + y / 3) % 4 == 0 ? palette[1] : palette[0];
-                }
+                int color = basePixel(x, y, id, p);
+                if (isWebHero(name) && webPixel(x, y)) color = p[2];
+                if (isArmor(name) && armorPixel(x, y)) color = p[2];
+                if (isGamma(name) && gammaPixel(x, y, id)) color = p[2];
+                if (isCosmic(name) && cosmicPixel(x, y)) color = p[2];
+                if (isMystic(name) && runePixel(x, y, id)) color = p[2];
+                if (isMutant(name) && mutantPixel(x, y)) color = p[2];
+                if (isTech(name) && techPixel(x, y)) color = p[2];
 
-                // Pixel-art chest crest and shoulder/arm markings.
-                if (y >= 10 && y <= 16 && x >= 27 && x <= 36) {
-                    int dx = Math.abs(x - 31);
-                    int dy = Math.abs(y - 13);
-                    if (dx + dy <= 4 || (x >= 29 && x <= 33 && y >= 12 && y <= 14)) {
-                        color = palette[2];
-                    }
-                }
-                if ((x < 8 || x >= 56) && y >= 9 && y <= 18 && ((x + y + id) % 5 == 0)) {
-                    color = palette[2];
-                }
-                if (y >= 22 && ((x + id) % 16 < 2)) color = palette[2];
+                // Face panel, eye lenses, chest insignia and belt details.
+                if (y < 8 && x >= 22 && x <= 41 && y >= 3 && y <= 5) color = p[1];
+                if (y >= 3 && y <= 4 && ((x >= 24 && x <= 28) || (x >= 35 && x <= 39))) color = p[3];
+                if (y >= 10 && y <= 17 && x >= 27 && x <= 36 && emblemPixel(name, x, y)) color = p[2];
+                if (y >= 20 && y <= 22 && (x % 8 == 0 || x % 8 == 1)) color = p[2];
+                if (y >= 24 && y <= 29 && (x < 7 || x > 56) && (y + x + id) % 3 == 0) color = p[3];
 
-                // Fine highlights make the flat atlas read as pixelated fabric/armor.
-                if (((x * 7 + y * 11 + id * 13) % 29) == 0) color = palette[3];
+                // Fine pixel highlights and dark seams add material definition.
+                if (((x * 13 + y * 7 + id * 11) % 37) == 0) color = p[3];
+                if (y > 8 && y < 30 && (x % 16 == 0) && (y % 5 != 0)) color = p[1];
                 pixels[y * WIDTH + x] = 0xFF000000 | (color & 0x00FFFFFF);
             }
         }
 
+        DynamicTexture texture = new DynamicTexture(WIDTH, HEIGHT);
+        System.arraycopy(pixels, 0, texture.getTextureData(), 0, pixels.length);
         texture.updateDynamicTexture();
         ResourceLocation location = Minecraft.getMinecraft().getTextureManager()
             .getDynamicTextureLocation("melo_hero_" + id, texture);
@@ -65,52 +62,73 @@ public final class HeroTextureCatalog {
         return location;
     }
 
-    private static int[] palette(int id) {
-        String name = HeroRoster.getName(id).toLowerCase(java.util.Locale.ROOT);
-        int primary = 0x3977B8;
-        int secondary = 0x18283E;
-        int accent = 0xE8D34B;
-        int highlight = 0xD5E8F5;
-
-        if (name.contains("spider") || name.contains("carnage") || name.contains("deadpool")) {
-            primary = name.contains("carnage") ? 0x8F101C : 0xB51E2B;
-            secondary = 0x17243B; accent = 0xE9E9E9; highlight = 0xF4C7C7;
-        } else if (name.contains("iron man") || name.contains("war machine") || name.contains("rescue") || name.contains("hammer")) {
-            primary = name.contains("war machine") ? 0x58616D : 0xB83227;
-            secondary = 0xB88A38; accent = 0xF5D76E; highlight = 0xDDEAF2;
-        } else if (name.contains("hulk") || name.contains("abomination") || name.contains("maestro")) {
-            primary = 0x438B43; secondary = 0x34264A; accent = 0x6BBD63; highlight = 0xD8E7C6;
-        } else if (name.contains("thor") || name.contains("loki") || name.contains("hela") || name.contains("surtur")) {
-            primary = name.contains("loki") ? 0x176344 : 0x315C9B;
-            secondary = 0x252B3A; accent = 0xD9B64B; highlight = 0xE9E2C8;
-        } else if (name.contains("doom") || name.contains("magneto") || name.contains("ultron")) {
-            primary = name.contains("doom") ? 0x426C52 : 0x7B263C;
-            secondary = 0x31343A; accent = 0xC5A64B; highlight = 0xD7DADD;
-        } else if (name.contains("captain") || name.contains("winter") || name.contains("falcon")) {
-            primary = 0x24519A; secondary = 0xB72C32; accent = 0xE6E5D8; highlight = 0xAFCBEA;
-        } else if (name.contains("strange") || name.contains("wanda") || name.contains("scarlet") || name.contains("vision")) {
-            primary = name.contains("vision") ? 0x4B9A72 : 0x682C91;
-            secondary = 0x202B45; accent = 0xD84B57; highlight = 0xE8C9F2;
-        } else if (name.contains("x") || name.contains("wolverine") || name.contains("cyclops") || name.contains("storm") || name.contains("jean")) {
-            primary = 0x315B9B; secondary = 0x262B38; accent = 0xE2B83F; highlight = 0xD4DDED;
-        } else if (name.contains("thanos") || name.contains("galactus") || name.contains("dormammu") || name.contains("mephisto")) {
-            primary = 0x6846A1; secondary = 0x29213B; accent = 0xC65B55; highlight = 0xD9C8F1;
+    private static int basePixel(int x, int y, int id, int[] p) {
+        if (y < 8) return (x >= 20 && x <= 43) ? p[0] : p[1];
+        if (y < 20) {
+            int stripe = (x / 4 + y / 3 + id) % 7;
+            return stripe == 0 || stripe == 1 ? p[1] : p[0];
         }
+        return ((x / 4 + y / 3 + id) % 5 == 0) ? p[1] : p[0];
+    }
 
-        // Deterministic per-character hue variation prevents duplicate-looking suits.
-        int variation = (id * 17) % 31 - 15;
+    private static int[] palette(String n, int id) {
+        int primary = 0x315F9B, secondary = 0x202B3C, accent = 0xE5C64B, light = 0xDCE8F3;
+        if (isWebHero(n)) { primary = n.contains("carnage") ? 0x8F1425 : 0xB52231; secondary = 0x17243A; accent = 0xE8E8E8; light = 0xF4C7C7; }
+        else if (isArmor(n)) { primary = n.contains("war machine") ? 0x59616D : 0xB73529; secondary = 0x26303D; accent = 0xEAC45B; light = 0xDDEAF4; }
+        else if (isGamma(n)) { primary = 0x438B43; secondary = 0x302343; accent = 0x9DD96B; light = 0xD8E8C8; }
+        else if (n.contains("thor") || n.contains("hela") || n.contains("surtur") || n.contains("loki") || n.contains("enchantress") || n.contains("executioner")) { primary = n.contains("loki") || n.contains("enchantress") ? 0x176344 : 0x315B98; secondary = 0x252B3A; accent = 0xD9B64B; light = 0xE9E2C8; }
+        else if (n.contains("doom")) { primary = 0x486B50; secondary = 0x34383B; accent = 0xC7A84D; light = 0xD5D9D8; }
+        else if (n.contains("captain") || n.contains("winter") || n.contains("falcon") || n.contains("red skull")) { primary = 0x24519A; secondary = 0xB72C32; accent = 0xE6E5D8; light = 0xAFCBEA; }
+        else if (isMystic(n)) { primary = n.contains("vision") ? 0x4B9A72 : 0x682C91; secondary = 0x202B45; accent = 0xD84B57; light = 0xE8C9F2; }
+        else if (isMutant(n)) { primary = 0x315B9B; secondary = 0x262B38; accent = 0xE2B83F; light = 0xD4DDED; }
+        else if (isCosmic(n)) { primary = 0x6846A1; secondary = 0x29213B; accent = 0xC65B55; light = 0xD9C8F1; }
+        else if (isTech(n)) { primary = 0x3D687D; secondary = 0x202B38; accent = 0x67D4D1; light = 0xDCEEF0; }
+
+        int variation = (id * 7) % 13 - 6;
         primary = shift(primary, variation);
-        return new int[] { primary, secondary, accent, highlight };
+        return new int[] { primary, secondary, accent, light };
     }
 
+    private static boolean isWebHero(String n) { return n.contains("spider") || n.contains("venom") || n.contains("carnage") || n.contains("deadpool"); }
+    private static boolean isArmor(String n) { return n.contains("iron man") || n.contains("war machine") || n.contains("rescue") || n.contains("hammer") || n.contains("mandarin") || n.contains("whiplash"); }
+    private static boolean isGamma(String n) { return n.contains("hulk") || n.contains("abomination") || n.contains("maestro") || n.contains("leader"); }
+    private static boolean isCosmic(String n) { return n.contains("thanos") || n.contains("galactus") || n.contains("dormammu") || n.contains("mephisto") || n.contains("blackheart") || n.contains("sentry") || n.contains("void") || n.contains("captain marvel") || n.contains("spectrum"); }
+    private static boolean isMystic(String n) { return n.contains("strange") || n.contains("wanda") || n.contains("scarlet") || n.contains("vision") || n.contains("mordo") || n.contains("hela") || n.contains("loki") || n.contains("enchantress"); }
+    private static boolean isMutant(String n) { return n.contains("wolverine") || n.contains("cyclops") || n.contains("storm") || n.contains("jean") || n.contains("xavier") || n.contains("beast") || n.contains("iceman") || n.contains("nightcrawler") || n.contains("colossus") || n.contains("rogue") || n.contains("gambit") || n.contains("jubilee") || n.contains("bishop") || n.contains("psylocke") || n.contains("polaris") || n.contains("magneto") || n.contains("apocalypse") || n.contains("mystique") || n.contains("juggernaut") || n.contains("sabertooth") || n.contains("sentinel") || n.contains("onslaught"); }
+    private static boolean isTech(String n) { return n.contains("ultron") || n.contains("modok") || n.contains("sentinel") || n.contains("rocket") || n.contains("ant-man") || n.contains("wasp") || n.contains("yellowjacket") || n.contains("kang") || n.contains("high evolutionary") || n.contains("maker"); }
+
+    private static boolean webPixel(int x, int y) {
+        int dx = Math.abs(x - 31), dy = Math.abs(y - 15);
+        return (dx + dy) % 6 == 0 || (x == 31) || (y == 15);
+    }
+    private static boolean armorPixel(int x, int y) {
+        return (x >= 29 && x <= 34 && y >= 10 && y <= 16) || (y == 9 && x % 3 == 0) || (x % 8 == 0 && y >= 9 && y <= 19);
+    }
+    private static boolean gammaPixel(int x, int y, int id) {
+        return y >= 8 && y <= 21 && ((x * 3 + y * 5 + id) % 11 < 2);
+    }
+    private static boolean cosmicPixel(int x, int y) {
+        int dx = x - 31, dy = y - 13;
+        return dx * dx + dy * dy <= 8 || (y == 8 && x % 5 == 0);
+    }
+    private static boolean runePixel(int x, int y, int id) {
+        return y >= 8 && y <= 20 && ((x + y + id) % 9 == 0 || (x - y + 64) % 13 == 0);
+    }
+    private static boolean mutantPixel(int x, int y) {
+        return (x >= 28 && x <= 35 && y >= 9 && y <= 18 && (x == 28 || x == 35 || y == 9 || y == 18));
+    }
+    private static boolean techPixel(int x, int y) {
+        return (x % 8 == 0 && y >= 8 && y <= 22) || (y % 6 == 0 && x >= 8 && x <= 55);
+    }
+    private static boolean emblemPixel(String n, int x, int y) {
+        if (n.contains("spider") || n.contains("venom") || n.contains("carnage")) return x == 31 || y == 13 || Math.abs(x - 31) == Math.abs(y - 13);
+        if (n.contains("captain") || n.contains("red skull")) return Math.abs(x - 31) + Math.abs(y - 13) <= 3;
+        if (n.contains("iron") || n.contains("war machine") || n.contains("rescue")) return (x - 31) * (x - 31) + (y - 13) * (y - 13) <= 5;
+        if (n.contains("x-men") || n.contains("wolverine") || n.contains("cyclops") || n.contains("storm")) return x == 31 || y == 13;
+        return Math.abs(x - 31) + Math.abs(y - 13) <= 2;
+    }
     private static int shift(int rgb, int amount) {
-        int r = clamp(((rgb >> 16) & 255) + amount);
-        int g = clamp(((rgb >> 8) & 255) + amount);
-        int b = clamp((rgb & 255) + amount);
-        return (r << 16) | (g << 8) | b;
+        return (clamp(((rgb >> 16) & 255) + amount) << 16) | (clamp(((rgb >> 8) & 255) + amount) << 8) | clamp((rgb & 255) + amount);
     }
-
-    private static int clamp(int value) {
-        return Math.max(0, Math.min(255, value));
-    }
+    private static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
 }
