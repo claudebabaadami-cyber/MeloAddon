@@ -13,6 +13,7 @@ public final class MeloClient {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new PvPHud());
+        MinecraftForge.EVENT_BUS.register(new KeystrokesHud());
         MinecraftForge.EVENT_BUS.register(new ClientKeyHandler());
     }
 }
