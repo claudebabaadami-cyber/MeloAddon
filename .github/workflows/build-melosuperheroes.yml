@@ -1,0 +1,30 @@
+name: Build Melo Superheroes Forge 1.12.2
+on:
+  push:
+    branches: [meloclient-pvp]
+    paths:
+      - 'minecraft/MeloSuperheroes/**'
+      - '.github/workflows/build-melosuperheroes.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Install Gradle 4.10.3
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -O gradle.zip
+          unzip -q gradle.zip
+          echo "$PWD/gradle-4.10.3/bin" >> "$GITHUB_PATH"
+      - name: Build Forge mod
+        working-directory: minecraft/MeloSuperheroes
+        run: gradle --no-daemon build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeloSuperheroes-Forge-1.12.2
+          path: minecraft/MeloSuperheroes/build/libs/*.jar
+          if-no-files-found: error
