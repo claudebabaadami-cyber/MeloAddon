@@ -156,3 +156,7 @@ item.melosuperheroes.infinity_3.name=Power Stone
 item.melosuperheroes.infinity_4.name=Time Stone
 item.melosuperheroes.infinity_5.name=Soul Stone
 item.melosuperheroes.infinity_6.name=Infinity Gauntlet
+key.categories.melosuperheroes=Melo Superheroes
+key.melosuperheroes.ability.primary=Primary Ability
+key.melosuperheroes.ability.secondary=Secondary Ability
+key.melosuperheroes.ability.ultimate=Ultimate Ability
