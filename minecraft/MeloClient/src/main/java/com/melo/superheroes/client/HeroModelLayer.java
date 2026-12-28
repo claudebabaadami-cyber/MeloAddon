@@ -96,6 +96,18 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         shoulderSpikes.setRotationPoint(0F, 1F, 0F);
         energyShell.addBox(-5F, -1F, -3F, 10, 13, 6);
         energyShell.setRotationPoint(0F, 0F, 0F);
+        webShooterL.addBox(-1.5F, -1F, -3.2F, 3, 2, 4);
+        webShooterL.setRotationPoint(5F, 3F, 0F);
+        webShooterR.addBox(-1.5F, -1F, -3.2F, 3, 2, 4);
+        webShooterR.setRotationPoint(-5F, 3F, 0F);
+        arcCore.addBox(-2F, 3F, -3.35F, 4, 4, 1);
+        arcCore.setRotationPoint(0F, 0F, 0F);
+        shield.addBox(-4F, -2F, -1F, 8, 9, 1);
+        shield.setRotationPoint(5F, 3F, -1F);
+        clawL.addBox(-1F, -1F, -7F, 1, 1, 6);
+        clawL.setRotationPoint(5F, 4F, 0F);
+        clawR.addBox(0F, -1F, -7F, 1, 1, 6);
+        clawR.setRotationPoint(-5F, 4F, 0F);
     }
 
     @SubscribeEvent
@@ -107,8 +119,9 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     @Override
     public void doRenderLayer(AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
             float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        if (player != Minecraft.getMinecraft().player) return;
         int hero = HeroClient.getSelectedHero();
-        String name = HeroRoster.getName(hero);
+        String name = HeroRoster.getName(hero).toLowerCase(java.util.Locale.ROOT);
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         Minecraft.getMinecraft().getTextureManager().bindTexture(HeroTextureCatalog.get(hero));
@@ -138,25 +151,27 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         chestEmblem.render(scale);
 
         // Named signature geometry: web cartridges, arc reactor, shield and claws.
-        if (hero == 5 || hero == 7 || hero == 40) {
+        if (name.contains("spider") || name.contains("venom") || name.contains("carnage")) {
             webShooterL.render(scale); webShooterR.render(scale);
         }
-        if (hero == 1 || hero == 38 || hero == 79 || hero == 95) arcCore.render(scale);
-        if (hero == 13) shield.render(scale);
-        if (hero == 4 || hero == 131 || hero == 135) {
+        if (name.contains("iron man") || name.contains("war machine") || name.contains("rescue")
+                || name.contains("doctor doom") || name.contains("ultron")) arcCore.render(scale);
+        if (name.contains("captain america") || name.contains("taskmaster") || name.contains("red skull"))
+            shield.render(scale);
+        if (name.contains("wolverine") || name.contains("sabretooth") || name.contains("deathstrike")) {
             clawL.render(scale); clawR.render(scale);
         }
 
         // Character-specific silhouette accents (still blocky, skin-overlay geometry).
-        if (hero == 1 || hero == 5 || hero == 7 || hero == 9 || hero == 13 || hero == 17 || hero == 32 || hero == 35 || hero == 40) {
-            visor.render(scale);
-        }
-        if (hero == 12 || hero == 16 || hero == 19 || hero == 31 || hero == 33 || hero == 38 || hero == 48 || hero == 51) {
-            crest.render(scale);
-        }
-        if (hero == 8 || hero == 12 || hero == 16 || hero == 19 || hero == 31 || hero == 33 || hero == 38 || hero == 48) {
-            cape.render(scale);
-        }
+        if (name.contains("iron man") || name.contains("spider") || name.contains("venom")
+                || name.contains("carnage") || name.contains("captain america") || name.contains("panther")
+                || name.contains("cyclops") || name.contains("ultron") || name.contains("vision")) visor.render(scale);
+        if (name.contains("thor") || name.contains("strange") || name.contains("loki")
+                || name.contains("doom") || name.contains("hela") || name.contains("magneto")
+                || name.contains("gorr") || name.contains("kang")) crest.render(scale);
+        if (name.contains("sentry") || name.contains("void") || name.contains("thor")
+                || name.contains("strange") || name.contains("scarlet") || name.contains("storm")
+                || name.contains("doom") || name.contains("hela") || name.contains("galactus")) cape.render(scale);
 
         // Per-character accessory combinations create different silhouettes.
         if ((visualMask & 1) != 0) {
