@@ -54,7 +54,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     @SubscribeEvent
     public void onPlayerRender(RenderPlayerEvent.Pre event) {
         RenderPlayer renderer = event.getRenderer();
-        if (INSTALLED.add(renderer)) renderer.addLayer(new HeroModelLayer());
+        if (INSTALLED.add(renderer)) renderer.addLayer(this);
     }
 
     @Override
