@@ -79,11 +79,11 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
 
-        // Palette and silhouette variation by hero archetype.
-        int palette = Math.floorMod(name.hashCode(), 6);
-        float red = palette == 0 ? 0.22F : palette == 1 ? 0.80F : palette == 2 ? 0.18F : 0.62F;
-        float green = palette == 0 ? 0.28F : palette == 1 ? 0.16F : palette == 2 ? 0.72F : 0.12F;
-        float blue = palette == 0 ? 0.82F : palette == 1 ? 0.12F : palette == 2 ? 0.20F : 0.72F;
+        // Stable per-character palette: all 54 roster entries receive a distinct hue.
+        int rgb = java.awt.Color.HSBtoRGB((hero * 0.6180339F) % 1.0F, 0.78F, 0.92F);
+        float red = ((rgb >> 16) & 255) / 255.0F;
+        float green = ((rgb >> 8) & 255) / 255.0F;
+        float blue = (rgb & 255) / 255.0F;
         GlStateManager.color(red, green, blue, 0.92F);
 
         // Attach costume cubes around the player's standard model.
