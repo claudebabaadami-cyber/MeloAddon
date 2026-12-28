@@ -42,7 +42,7 @@ public final class HeroTextureCatalog {
                 // Face panel, eye lenses, chest insignia and belt details.
                 if (y < 8 && x >= 22 && x <= 41 && y >= 3 && y <= 5) color = p[1];
                 if (y >= 3 && y <= 4 && ((x >= 24 && x <= 28) || (x >= 35 && x <= 39))) color = p[3];
-                if (y >= 10 && y <= 17 && x >= 27 && x <= 36 && emblemPixel(name, x, y)) color = p[2];
+                if (y >= 10 && y <= 17 && x >= 27 && x <= 36 && emblemPixel(name, x, y, id)) color = p[2];
                 if (y >= 20 && y <= 22 && (x % 8 == 0 || x % 8 == 1)) color = p[2];
                 if (y >= 24 && y <= 29 && (x < 7 || x > 56) && (y + x + id) % 3 == 0) color = p[3];
 
@@ -120,18 +120,55 @@ public final class HeroTextureCatalog {
     private static boolean techPixel(int x, int y) {
         return (x % 8 == 0 && y >= 8 && y <= 22) || (y % 6 == 0 && x >= 8 && x <= 55);
     }
-    private static boolean emblemPixel(String n, int x, int y) {
+    private static boolean emblemPixel(String n, int x, int y, int id) {
         int dx = x - 31, dy = y - 13;
-        if (n.contains("spider") || n.contains("venom") || n.contains("carnage")) return dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy);
-        if (n.contains("captain") || n.contains("red skull")) return Math.abs(dx) + Math.abs(dy) <= 3 || (dy == 0 && Math.abs(dx) <= 4);
-        if (n.contains("iron") || n.contains("war machine") || n.contains("rescue")) return dx * dx + dy * dy <= 5 || (Math.abs(dx) == 1 && dy >= -4 && dy <= 4);
-        if (n.contains("thor")) return (Math.abs(dx) <= 2 && dy >= -3 && dy <= 1) || (Math.abs(dx) <= 1 && dy >= 1 && dy <= 4);
-        if (n.contains("hulk") || n.contains("abomination") || n.contains("maestro")) return (Math.abs(dx) <= 3 && dy >= -2 && dy <= 2) || (Math.abs(dx) == 4 && dy == 0);
-        if (n.contains("doom")) return Math.abs(dx) == 2 || (dy == 0 && Math.abs(dx) <= 4) || (dx == 0 && dy >= -3 && dy <= 3);
-        if (n.contains("wolverine") || n.contains("sabretooth") || n.contains("lady deathstrike")) return dy == 0 && Math.abs(dx) <= 4;
-        if (n.contains("strange") || n.contains("mordo") || n.contains("scarlet") || n.contains("wanda")) return Math.abs(dx) + Math.abs(dy) == 3 || (dx == 0 && Math.abs(dy) <= 4);
-        if (n.contains("cyclops") || n.contains("storm")) return dx == 0 || dy == 0;
-        return Math.abs(dx) + Math.abs(dy) <= 2;
+        if (n.contains("spider") || n.contains("venom") || n.contains("carnage"))
+            return dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy);
+        if (n.contains("deadpool"))
+            return (Math.abs(dx) >= 2 && Math.abs(dx) <= 4 && dy == -1) || (Math.abs(dx) >= 2 && Math.abs(dx) <= 4 && dy == 2);
+        if (n.contains("captain america") || n.contains("red skull") || n.contains("taskmaster"))
+            return Math.abs(dx) + Math.abs(dy) <= 3 || (dy == 0 && Math.abs(dx) <= 4);
+        if (n.contains("iron man") || n.contains("war machine") || n.contains("rescue"))
+            return dx * dx + dy * dy <= 5 || (Math.abs(dx) == 1 && dy >= -4 && dy <= 4);
+        if (n.contains("thor") || n.contains("storm") || n.contains("electro"))
+            return (Math.abs(dx) <= 1 && dy >= -4 && dy <= 3) || (Math.abs(dx) == 3 && dy == -2);
+        if (n.contains("hulk") || n.contains("abomination") || n.contains("maestro") || n.contains("thing"))
+            return (Math.abs(dx) <= 3 && dy >= -2 && dy <= 2) || (Math.abs(dx) == 4 && dy == 0);
+        if (n.contains("doom"))
+            return Math.abs(dx) == 2 || (dy == 0 && Math.abs(dx) <= 4) || (dx == 0 && dy >= -3 && dy <= 3);
+        if (n.contains("wolverine") || n.contains("sabretooth") || n.contains("lady deathstrike"))
+            return dy == 0 && Math.abs(dx) <= 4;
+        if (n.contains("strange") || n.contains("mordo") || n.contains("scarlet") || n.contains("wanda"))
+            return Math.abs(dx) + Math.abs(dy) == 3 || (dx == 0 && Math.abs(dy) <= 4);
+        if (n.contains("black panther") || n.contains("killmonger"))
+            return (Math.abs(dx) == 3 && dy <= -1) || (Math.abs(dx) <= 2 && dy >= 0 && dy <= 3);
+        if (n.contains("vision"))
+            return Math.abs(dx) + Math.abs(dy) <= 4 && (dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy));
+        if (n.contains("thanos"))
+            return (Math.abs(dx) <= 3 && dy == -2) || (Math.abs(dx) <= 2 && dy >= -1 && dy <= 3);
+        if (n.contains("galactus") || n.contains("sentry") || n.contains("void") || n.contains("captain marvel"))
+            return dx * dx + dy * dy <= 9 && (dx * dx + dy * dy >= 4 || dx == 0 || dy == 0);
+        if (n.contains("moon knight"))
+            return (dx * dx + dy * dy <= 12 && dx <= 0) || (Math.abs(dx) <= 1 && dy == 0);
+        if (n.contains("hawkeye") || n.contains("bullseye"))
+            return Math.abs(dx) == Math.abs(dy) || dx == 0;
+        if (n.contains("loki") || n.contains("hela") || n.contains("enchantress"))
+            return (Math.abs(dx) == 3 && dy >= -3 && dy <= 1) || (Math.abs(dx) <= 1 && dy == -3);
+        if (n.contains("green goblin") || n.contains("vulture"))
+            return (Math.abs(dx) <= 3 && dy == -2) || (Math.abs(dx) == 3 && dy >= -1 && dy <= 3);
+        if (n.contains("fantastic") || n.contains("reed") || n.contains("sue storm") || n.contains("johnny") || n.contains("ben grimm"))
+            return Math.abs(dx) + Math.abs(dy) <= 4 && (Math.abs(dx) == 3 || Math.abs(dy) == 3);
+        if (n.contains("cyclops") || n.contains("x-men") || n.contains("jean grey") || n.contains("beast")
+                || n.contains("iceman") || n.contains("rogue") || n.contains("gambit") || n.contains("jubilee"))
+            return dx == 0 || dy == 0;
+        // Every other roster entry receives a deterministic individual glyph,
+        // so the complete roster does not collapse to one generic chest mark.
+        int pattern = Math.floorMod(id, 5);
+        if (pattern == 0) return dx == 0 || Math.abs(dx) == Math.abs(dy);
+        if (pattern == 1) return dy == 0 || (Math.abs(dx) == 3 && Math.abs(dy) <= 3);
+        if (pattern == 2) return dx * dx + dy * dy <= 8 && (dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy));
+        if (pattern == 3) return Math.abs(dx) + Math.abs(dy) == 3 || (Math.abs(dx) == 1 && dy == 0);
+        return Math.abs(dx) <= 3 && (dy == -2 || dy == 2 || dx == 0);
     }
     private static int shift(int rgb, int amount) {
         return (clamp(((rgb >> 16) & 255) + amount) << 16) | (clamp(((rgb >> 8) & 255) + amount) << 8) | clamp((rgb & 255) + amount);
