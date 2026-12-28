@@ -3,6 +3,11 @@ package com.melo.superheroes.network;
 import com.melo.superheroes.roster.HeroRoster;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.effect.EntityLightningBolt;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.Vec3d;
+import java.util.List;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
@@ -39,13 +44,121 @@ public final class AbilityRequest implements IMessage {
                         applyVoidForm(player);
                     } else if (message.heroId == 8 && message.abilityId == 3) {
                         applySentryForm(player);
-                    } else {
+                    } else if (!applyWorldAbility(player, message.heroId, message.abilityId)) {
                         applyHeroAbility(player, message.heroId, message.abilityId);
                     }
                 }
             });
             return null;
         }
+    }
+
+    /**
+     * Server-side signature abilities with direct world/entity interactions.
+     * Returns true when the selected hero/slot was handled here.
+     */
+    private static boolean applyWorldAbility(EntityPlayer p, int id, int slot) {
+        if (id == 1) { // Iron Man: repulsor jet burst
+            Vec3d look = p.getLook(1.0F);
+            double lift = slot == 3 ? 1.05D : 0.72D;
+            p.motionX = look.x * 0.55D;
+            p.motionY = Math.max(p.motionY, lift);
+            p.motionZ = look.z * 0.55D;
+            p.fallDistance = 0.0F;
+            p.velocityChanged = true;
+            effect(p, MobEffects.FIRE_RESISTANCE, 100, 0);
+            return true;
+        }
+        if (id == 2) { // Hulk: ground-impact shockwave
+            double radius = slot == 3 ? 6.0D : 4.0D;
+            List<EntityLivingBase> targets = p.world.getEntitiesWithinAABB(EntityLivingBase.class,
+                p.getEntityBoundingBox().grow(radius));
+            for (EntityLivingBase target : targets) {
+                if (target == p || target instanceof EntityPlayer) continue;
+                target.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(p), slot == 3 ? 10.0F : 6.0F);
+                double dx = target.posX - p.posX, dz = target.posZ - p.posZ;
+                double length = Math.sqrt(dx * dx + dz * dz);
+                if (length > 0.001D) {
+                    target.motionX += dx / length * 1.15D;
+                    target.motionZ += dz / length * 1.15D;
+                    target.motionY = Math.max(target.motionY, 0.45D);
+                    target.velocityChanged = true;
+                }
+            }
+            p.world.playSound(null, p.getPosition(), net.minecraft.init.SoundEvents.ENTITY_GENERIC_EXPLODE,
+                net.minecraft.util.SoundCategory.PLAYERS, 0.65F, 0.75F);
+            return true;
+        }
+        if (id == 12 || id == 31) { // Thor / Storm: targeted lightning
+            Vec3d eye = p.getPositionEyes(1.0F);
+            Vec3d end = eye.addVector(p.getLook(1.0F).x * 28.0D,
+                p.getLook(1.0F).y * 28.0D, p.getLook(1.0F).z * 28.0D);
+            net.minecraft.util.math.RayTraceResult hit = p.world.rayTraceBlocks(eye, end, false, true, false);
+            Vec3d strike = hit != null && hit.hitVec != null ? hit.hitVec : end;
+            p.world.addWeatherEffect(new EntityLightningBolt(p.world, strike.x, strike.y, strike.z, false));
+            if (id == 31) effect(p, MobEffects.JUMP_BOOST, 100, 2);
+            return true;
+        }
+        if (id == 13) { // Captain America: shield pulse
+            effect(p, MobEffects.RESISTANCE, slot == 3 ? 240 : 160, 2);
+            List<EntityLivingBase> targets = p.world.getEntitiesWithinAABB(EntityLivingBase.class,
+                p.getEntityBoundingBox().grow(3.5D));
+            for (EntityLivingBase target : targets) {
+                if (target == p || target instanceof EntityPlayer) continue;
+                double dx = target.posX - p.posX, dz = target.posZ - p.posZ;
+                double length = Math.sqrt(dx * dx + dz * dz);
+                if (length > 0.001D) {
+                    target.motionX += dx / length * 0.8D;
+                    target.motionZ += dz / length * 0.8D;
+                    target.velocityChanged = true;
+                }
+            }
+            return true;
+        }
+        if (id == 16) { // Doctor Strange: short mystic displacement
+            blinkForward(p, slot == 3 ? 9.0D : 5.0D);
+            effect(p, MobEffects.ABSORPTION, 180, 2);
+            return true;
+        }
+        if (id == 18) { // Captain Marvel: photon flight dash
+            Vec3d look = p.getLook(1.0F);
+            p.motionX = look.x * 1.35D;
+            p.motionY = look.y * 1.35D + 0.35D;
+            p.motionZ = look.z * 1.35D;
+            p.fallDistance = 0.0F;
+            p.velocityChanged = true;
+            effect(p, MobEffects.FIRE_RESISTANCE, 140, 0);
+            return true;
+        }
+        if (id == 19) { // Scarlet Witch: local telekinetic lift
+            List<EntityLivingBase> targets = p.world.getEntitiesWithinAABB(EntityLivingBase.class,
+                p.getEntityBoundingBox().grow(slot == 3 ? 8.0D : 5.0D));
+            for (EntityLivingBase target : targets) {
+                if (target == p || target instanceof EntityPlayer) continue;
+                target.motionY = Math.max(target.motionY, slot == 3 ? 0.85D : 0.55D);
+                target.velocityChanged = true;
+            }
+            effect(p, MobEffects.ABSORPTION, 120, 1);
+            return true;
+        }
+        if (id == 39) { // Magneto: magnetic pull toward the caster
+            List<EntityLivingBase> targets = p.world.getEntitiesWithinAABB(EntityLivingBase.class,
+                p.getEntityBoundingBox().grow(slot == 3 ? 12.0D : 8.0D));
+            for (EntityLivingBase target : targets) {
+                if (target == p || target instanceof EntityPlayer) continue;
+                double dx = p.posX - target.posX, dy = p.posY + 0.6D - target.posY, dz = p.posZ - target.posZ;
+                double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (length > 0.001D) {
+                    double strength = slot == 3 ? 1.1D : 0.7D;
+                    target.motionX += dx / length * strength;
+                    target.motionY += dy / length * strength;
+                    target.motionZ += dz / length * strength;
+                    target.velocityChanged = true;
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     /** Dispatches one of three character-specific ability slots. */
