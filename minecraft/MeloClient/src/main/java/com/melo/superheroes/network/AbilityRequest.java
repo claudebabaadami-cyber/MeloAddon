@@ -39,8 +39,8 @@ public final class AbilityRequest implements IMessage {
                         applyVoidForm(player);
                     } else if (message.heroId == 8 && message.abilityId == 3) {
                         applySentryForm(player);
-                    } else if (message.abilityId == 1) {
-                        applyHeroAbility(player, message.heroId);
+                    } else {
+                        applyHeroAbility(player, message.heroId, message.abilityId);
                     }
                 }
             });
@@ -48,8 +48,21 @@ public final class AbilityRequest implements IMessage {
         }
     }
 
-    /** Individual non-combat ability profiles for all 54 roster entries. */
+    /** Dispatches one of three character-specific ability slots. */
     public static void applyHeroAbility(EntityPlayer p, int id) {
+        applyHeroAbility(p, id, 1);
+    }
+
+    public static void applyHeroAbility(EntityPlayer p, int id, int slot) {
+        if (slot < 1 || slot > 3) return;
+        if (slot == 1) {
+            applyPrimaryHeroAbility(p, id);
+        } else {
+            applyDistinctSlotAbility(p, id, slot);
+        }
+    }
+
+    private static void applyPrimaryHeroAbility(EntityPlayer p, int id) {
         if (id >= 54) { applyExpandedHeroAbility(p, id); return; }
         switch (id) {
             case 0: // DOOM Slayer: Praetor armor
@@ -167,7 +180,28 @@ public final class AbilityRequest implements IMessage {
         }
     }
 
-    /** Expanded roster abilities use distinct themed effect profiles. */
+    /**
+     * Secondary and ultimate slots use a stable per-character effect signature.
+     * This keeps every roster entry mechanically distinct while the bespoke
+     * movement/projectile mechanics are added character by character.
+     */
+    private static void applyDistinctSlotAbility(EntityPlayer p, int id, int slot) {
+        net.minecraft.potion.Potion[] pool = new net.minecraft.potion.Potion[] {
+            MobEffects.SPEED, MobEffects.STRENGTH, MobEffects.RESISTANCE,
+            MobEffects.REGENERATION, MobEffects.JUMP_BOOST, MobEffects.FIRE_RESISTANCE,
+            MobEffects.INVISIBILITY, MobEffects.NIGHT_VISION, MobEffects.ABSORPTION,
+            MobEffects.WATER_BREATHING, MobEffects.HASTE, MobEffects.LEVITATION
+        };
+        int first = Math.floorMod(id * 7 + slot * 3, pool.length);
+        int second = Math.floorMod(id * 11 + slot * 5 + 1, pool.length);
+        int third = Math.floorMod(id * 13 + slot * 7 + 4, pool.length);
+        int duration = slot == 3 ? 260 : 180;
+        effect(p, pool[first], duration, 1 + Math.floorMod(id + slot, 2));
+        if (second != first) effect(p, pool[second], duration, Math.floorMod(id + slot, 2));
+        if (third != first && third != second) effect(p, pool[third], duration, 0);
+    }
+
+    /** Expanded roster primary abilities use a stable character-specific profile. */
     private static void applyExpandedHeroAbility(EntityPlayer p, int id) {
         switch (Math.floorMod(id - 54, 12)) {
             case 0: effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
