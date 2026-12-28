@@ -30,8 +30,14 @@ public final class AbilityRequest implements IMessage {
             player.getServerWorld().addScheduledTask(new Runnable() {
                 @Override public void run() {
                     if (message.heroId < 0 || message.heroId >= HeroRoster.NAMES.size()
-                            || message.abilityId != 1) return;
-                    applyHeroAbility(player, message.heroId);
+                            || message.abilityId < 1 || message.abilityId > 3) return;
+                    if (message.heroId == 5 && message.abilityId == 2) {
+                        SpiderWebMechanics.webPull(player);
+                    } else if (message.heroId == 5 && message.abilityId == 3) {
+                        SpiderWebMechanics.attachToWall(player);
+                    } else if (message.abilityId == 1) {
+                        applyHeroAbility(player, message.heroId);
+                    }
                 }
             });
             return null;
