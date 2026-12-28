@@ -1,8 +1,14 @@
 buildscript {
-    repositories { jcenter(); maven { name = 'Forge'; url = 'https://maven.minecraftforge.net' } }
-    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT' }
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.+'
+    }
 }
-apply plugin: 'net.minecraftforge.gradle.forge'
+
+apply plugin: 'net.minecraftforge.gradle'
 
 version = '0.1.0'
 group = 'com.melo.client'
@@ -10,12 +16,22 @@ archivesBaseName = 'MeloClient'
 sourceCompatibility = targetCompatibility = '1.8'
 
 minecraft {
-    version = '1.12.2-14.23.5.2860'
-    runDir = 'run'
-    mappings = 'snapshot_20171003'
+    mappings channel: 'snapshot', version: '20171003'
+    runs {
+        client {
+            workingDirectory project.file('run')
+        }
+    }
 }
 
-repositories { mavenCentral() }
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net' }
+}
 
 processResources {
     inputs.property 'version', project.version
