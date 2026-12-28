@@ -27,6 +27,10 @@ public final class KeystrokesHud {
     private final int[] keyKps = new int[KEY_COUNT];
     private final int[] colors = {0x99000000, 0xCC35B8FF, 0xFFFFFFFF, 0xFF55CCFF, 0x6655CCFF};
     private final boolean[] chroma = new boolean[COLOR_COUNT];
+    private final int[] keyOffsetX = new int[KEY_COUNT];
+    private final int[] keyOffsetY = new int[KEY_COUNT];
+    private final int[] keyWidths = {20, 20, 20, 20, 64};
+    private final int[] keyHeights = {20, 20, 20, 20, 20};
     private int leftClicks, rightClicks, tick, lmbCps, rmbCps;
     private boolean prevL, prevR, prevEditKey, prevSettingsKey, prevMiddle, prevEditorLeft;
     private boolean editMode, dragging, showCps = true, showKps = true;
@@ -87,20 +91,29 @@ public final class KeystrokesHud {
         prevMiddle = middle;
         if (left && !prevEditorLeft) {
             selected = hitKey(mx, my);
-            if (selected >= 0) { dragging = true; dragOffsetX = mx - hudX; dragOffsetY = my - hudY; }
+            if (selected >= 0) {
+                int[] baseX = {22, 0, 22, 44, 0}, baseY = {0, 22, 22, 22, 44};
+                dragging = true;
+                dragOffsetX = mx - (hudX + baseX[selected] * scale + keyOffsetX[selected]);
+                dragOffsetY = my - (hudY + baseY[selected] * scale + keyOffsetY[selected]);
+            }
         }
-        if (left && dragging) { hudX = mx - dragOffsetX; hudY = my - dragOffsetY; }
+        if (left && dragging && selected >= 0) {
+            int[] baseX = {22, 0, 22, 44, 0}, baseY = {0, 22, 22, 22, 44};
+            keyOffsetX[selected] = mx - dragOffsetX - hudX - baseX[selected] * scale;
+            keyOffsetY[selected] = my - dragOffsetY - hudY - baseY[selected] * scale;
+        }
         if (!left && dragging) { dragging = false; saveSettings(); }
         prevEditorLeft = left;
     }
 
     private int hitKey(int mx, int my) {
-        int[] xs = {hudX + 22 * scale, hudX, hudX + 22 * scale, hudX + 44 * scale, hudX};
-        int[] ys = {hudY, hudY + 22 * scale, hudY + 22 * scale, hudY + 22 * scale, hudY + 44 * scale};
-        int[] widths = {20, 20, 20, 20, 64};
+        int[] baseX = {22, 0, 22, 44, 0}, baseY = {0, 22, 22, 22, 44};
         for (int i = 0; i < KEY_COUNT; i++) {
-            int w = widths[i] * scale;
-            if (visible[i] && mx >= xs[i] && mx <= xs[i] + w && my >= ys[i] && my <= ys[i] + 20 * scale) return i;
+            int x = hudX + baseX[i] * scale + keyOffsetX[i];
+            int y = hudY + baseY[i] * scale + keyOffsetY[i];
+            int w = keyWidths[i] * scale, h = keyHeights[i] * scale;
+            if (visible[i] && mx >= x && mx <= x + w && my >= y && my <= y + h) return i;
         }
         return -1;
     }
@@ -112,11 +125,10 @@ public final class KeystrokesHud {
         if (hudX < 0) hudX = sr.getScaledWidth() / 2 - 46;
         if (hudY < 0) hudY = sr.getScaledHeight() - 92;
         int x = hudX, y = hudY;
-        drawKey(x + 22 * scale, y, 20, 0);
-        drawKey(x, y + 22 * scale, 20, 1);
-        drawKey(x + 22 * scale, y + 22 * scale, 20, 2);
-        drawKey(x + 44 * scale, y + 22 * scale, 20, 3);
-        drawKey(x, y + 44 * scale, 64, 4);
+        int[] baseX = {22, 0, 22, 44, 0}, baseY = {0, 22, 22, 22, 44};
+        for (int i = 0; i < KEY_COUNT; i++)
+            drawKey(x + baseX[i] * scale + keyOffsetX[i], y + baseY[i] * scale + keyOffsetY[i],
+                keyWidths[i], keyHeights[i], i);
         if (showCps) {
             int c = renderColor(2);
             mc.fontRenderer.drawStringWithShadow("LMB " + lmbCps + " CPS", x - 34 * scale, y - 13 * scale, c);
@@ -126,10 +138,10 @@ public final class KeystrokesHud {
             x - 35, y + 68 * scale, 0xFF55FFFF);
     }
 
-    private void drawKey(int x, int y, int w, int index) {
+    private void drawKey(int x, int y, int w, int h, int index) {
         if (!visible[index]) return;
         boolean down = Keyboard.isKeyDown(keyCodes[index]);
-        int actualW = w * scale, actualH = 20 * scale;
+        int actualW = w * scale, actualH = h * scale;
         int bg = down ? renderColor(1) : renderColor(0);
         if (showGlow) Gui.drawRect(x - 2, y - 2, x + actualW + 2, y + actualH + 2, renderColor(4));
         if (showBackground) Gui.drawRect(x, y, x + actualW, y + actualH, bg);
@@ -162,6 +174,10 @@ public final class KeystrokesHud {
 
     public String getKeyName(int index) { return labels[index]; }
     public boolean isVisible(int index) { return visible[index]; }
+    public int getKeyWidth(int index) { return keyWidths[index]; }
+    public int getKeyHeight(int index) { return keyHeights[index]; }
+    public void adjustKeyWidth(int index, int delta) { keyWidths[index] = Math.max(12, Math.min(100, keyWidths[index] + delta)); saveSettings(); }
+    public void adjustKeyHeight(int index, int delta) { keyHeights[index] = Math.max(12, Math.min(48, keyHeights[index] + delta)); saveSettings(); }
     public void toggleVisible(int index) { visible[index] = !visible[index]; saveSettings(); }
     public void beginRebind(int index) { waitingForKey = index; }
     public boolean isWaitingForKey(int index) { return waitingForKey == index; }
@@ -219,6 +235,10 @@ public final class KeystrokesHud {
                 visible[i] = Boolean.parseBoolean(p.getProperty("visible" + i, "true"));
                 keyCodes[i] = Integer.parseInt(p.getProperty("key" + i, String.valueOf(keyCodes[i])));
                 labels[i] = Keyboard.getKeyName(keyCodes[i]).toUpperCase();
+                keyOffsetX[i] = Integer.parseInt(p.getProperty("offsetX" + i, "0"));
+                keyOffsetY[i] = Integer.parseInt(p.getProperty("offsetY" + i, "0"));
+                keyWidths[i] = Math.max(12, Math.min(100, Integer.parseInt(p.getProperty("width" + i, String.valueOf(keyWidths[i])))));
+                keyHeights[i] = Math.max(12, Math.min(48, Integer.parseInt(p.getProperty("height" + i, String.valueOf(keyHeights[i])))));
             }
             showCps = Boolean.parseBoolean(p.getProperty("showCps", "true"));
             showKps = Boolean.parseBoolean(p.getProperty("showKps", "true"));
@@ -242,6 +262,10 @@ public final class KeystrokesHud {
             for (int i = 0; i < KEY_COUNT; i++) {
                 p.setProperty("visible" + i, String.valueOf(visible[i]));
                 p.setProperty("key" + i, String.valueOf(keyCodes[i]));
+                p.setProperty("offsetX" + i, String.valueOf(keyOffsetX[i]));
+                p.setProperty("offsetY" + i, String.valueOf(keyOffsetY[i]));
+                p.setProperty("width" + i, String.valueOf(keyWidths[i]));
+                p.setProperty("height" + i, String.valueOf(keyHeights[i]));
             }
             p.setProperty("showCps", String.valueOf(showCps)); p.setProperty("showKps", String.valueOf(showKps));
             p.setProperty("showText", String.valueOf(showText)); p.setProperty("showBorder", String.valueOf(showBorder));
