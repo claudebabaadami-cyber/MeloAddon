@@ -20,12 +20,10 @@ public final class HeroClient {
     public static final KeyBinding ACTIVATE_ABILITY = new KeyBinding("key.melosuperheroes.ability", Keyboard.KEY_G, "key.categories.melosuperheroes");
 
     private final Minecraft mc = Minecraft.getMinecraft();
-    private int selectedHero = 0;
+    private static int selectedHero = 0;
     private int abilityCooldown = 0;
 
-    public static int getSelectedHero() { return INSTANCE.selectedHero; }
-    private static final HeroClient INSTANCE = new HeroClient(true);
-    private HeroClient(boolean internal) {}
+    public static int getSelectedHero() { return selectedHero; }
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
