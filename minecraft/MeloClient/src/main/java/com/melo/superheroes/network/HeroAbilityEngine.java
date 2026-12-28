@@ -768,7 +768,6 @@ public final class HeroAbilityEngine {
             else shockwave(player, slot == 3 ? 8.0D : 5.0D, damage + 3.0F, slot == 3 ? 1.65D : 1.0D);
             return true;
         }
-        if (name.equals("thanos") || name.equals("doctor doom") || name.equals("sentry") || name.equals("void")) return true;
         if (name.equals("black widow")) {
             EntityLivingBase target = lookTarget(player, 16.0D);
             if (slot == 1) { add(player, MobEffects.INVISIBILITY, 120, 0); add(player, MobEffects.SPEED, 180, 2); }
