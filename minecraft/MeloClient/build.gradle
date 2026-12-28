@@ -4,23 +4,34 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        // Forge 1.12.2 build 2860 publishes UserDev3, which requires ForgeGradle 3+.
-        // Pin 3.0.194: this version has a reported working setup for Forge 14.23.5.2860.
+        // Forge 1.12.2 uses the ForgeGradle 3.x legacy toolchain.
         classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.194'
     }
 }
 
 apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
 
 version = '0.1.0'
 group = 'com.melo.client'
 archivesBaseName = 'MeloClient'
-sourceCompatibility = targetCompatibility = '1.8'
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
 
 minecraft {
-    version = '1.12.2-14.23.5.2860'
-    runDir = 'run'
-    mappings = 'stable_39'
+    // ForgeGradle 3 uses channel/version mappings rather than the FG2 version DSL.
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+            property 'forge.logging.console.level', 'debug'
+        }
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+            property 'forge.logging.console.level', 'debug'
+        }
+    }
 }
 
 repositories {
@@ -29,7 +40,7 @@ repositories {
 }
 
 dependencies {
-    // ForgeGradle supplies the mapped Forge/Minecraft compile classpath.
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
 }
 
 processResources {
@@ -41,3 +52,5 @@ processResources {
     }
     from(sourceSets.main.resources.srcDirs) { exclude 'mcmod.info' }
 }
+
+jar.finalizedBy('reobfJar')
