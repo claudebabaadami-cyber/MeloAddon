@@ -1,17 +1,35 @@
 name: Build MeloClient Forge 1.12.2
+
 on:
   push:
     branches: [meloclient-pvp]
+  pull_request:
+    branches: [meloclient-pvp]
   workflow_dispatch:
+
+concurrency:
+  group: meloclient-forge-1122-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: meloclient-gradle-${{ runner.os }}-${{ hashFiles('minecraft/MeloClient/**/*.gradle', 'minecraft/MeloClient/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            meloclient-gradle-${{ runner.os }}-
       - name: Install Gradle 4.10.3
         run: |
           wget -q https://services.gradle.org/distributions/gradle-4.10.3-bin.zip -O gradle.zip
@@ -20,8 +38,10 @@ jobs:
       - name: Build Forge mod
         working-directory: minecraft/MeloClient
         run: gradle --no-daemon build
-      - uses: actions/upload-artifact@v4
+      - name: Upload Forge JAR
+        uses: actions/upload-artifact@v4
         with:
           name: MeloClient-Forge-1.12.2
           path: minecraft/MeloClient/build/libs/*.jar
           if-no-files-found: error
+          retention-days: 90
