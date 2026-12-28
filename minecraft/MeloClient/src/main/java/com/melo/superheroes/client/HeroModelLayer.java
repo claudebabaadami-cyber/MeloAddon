@@ -246,7 +246,11 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         bootL.render(scale);
         bootR.render(scale);
         chestEmblem.render(scale);
-        individualSignatureModels[hero].render(scale);
+        ModelRenderer signatureModel = individualSignatureModels[hero];
+        signatureModel.rotateAngleX = (float)Math.sin(anim * (0.42F + (hero % 5) * 0.07F)) * 0.045F;
+        signatureModel.rotateAngleY = (float)Math.cos(anim * (0.31F + (hero % 7) * 0.04F)) * 0.035F;
+        signatureModel.rotateAngleZ = (float)Math.sin(anim * 0.53F) * 0.025F;
+        signatureModel.render(scale);
 
         // Named signature geometry: web cartridges, arc reactor, shield and claws.
         if (name.contains("spider") || name.contains("venom") || name.contains("carnage")) {
