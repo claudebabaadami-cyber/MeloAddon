@@ -13,7 +13,7 @@ public final class MeloSuperheroes {
     public static final String NAME = "Melo Superheroes";
     public static final String VERSION = "0.1.0";
     /** Set true when the superhero module is ready to be enabled in-game. */
-    public static final boolean ENABLED = false;
+    public static final boolean ENABLED = true;
 
     @SidedProxy(clientSide = "com.melo.superheroes.client.ClientProxy", serverSide = "com.melo.superheroes.CommonProxy")
     public static CommonProxy proxy;
