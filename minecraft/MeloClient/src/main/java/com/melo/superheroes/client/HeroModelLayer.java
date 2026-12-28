@@ -2,6 +2,7 @@ package com.melo.superheroes.client;
 
 import com.melo.superheroes.roster.HeroRoster;
 import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
@@ -100,6 +101,8 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         String name = HeroRoster.getName(hero);
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
+        Minecraft.getMinecraft().getTextureManager().bindTexture(HeroTextureCatalog.get(hero));
+        GlStateManager.color(1F, 1F, 1F, 0.96F);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
 
@@ -108,7 +111,7 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         float red = ((rgb >> 16) & 255) / 255.0F;
         float green = ((rgb >> 8) & 255) / 255.0F;
         float blue = (rgb & 255) / 255.0F;
-        GlStateManager.color(red, green, blue, 0.92F);
+        GlStateManager.color(1F, 1F, 1F, 0.96F);
         int visualMask = HeroVisualCatalog.accessoryMask(hero);
         float animSpeed = HeroVisualCatalog.animationSpeed(hero);
         float animPhase = HeroVisualCatalog.animationPhase(hero);
