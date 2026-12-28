@@ -2,6 +2,7 @@ package com.melo.superheroes.client;
 
 import com.melo.superheroes.MeloSuperheroes;
 import com.melo.superheroes.registry.HeroItems;
+import com.melo.superheroes.registry.InfinityArtifacts;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
@@ -37,6 +38,11 @@ public final class HeroItemModels {
                 ModelResourceLocation model = new ModelResourceLocation("minecraft:" + modelName, "inventory");
                 ModelLoader.setCustomModelResourceLocation(HeroItems.ITEMS[i], 0, model);
             }
+        }
+        String[] artifactModels = {"ender_pearl", "ender_eye", "redstone", "diamond", "clock", "ghast_tear", "nether_star"};
+        for (int i = 0; i < InfinityArtifacts.ITEMS.length; i++) if (InfinityArtifacts.ITEMS[i] != null) {
+            ModelResourceLocation artifactModel = new ModelResourceLocation("minecraft:" + artifactModels[i], "inventory");
+            ModelLoader.setCustomModelResourceLocation(InfinityArtifacts.ITEMS[i], 0, artifactModel);
         }
     }
 }
