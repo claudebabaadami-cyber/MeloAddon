@@ -50,6 +50,14 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private final ModelRenderer shield = part(36, 20);
     private final ModelRenderer clawL = part(40, 20);
     private final ModelRenderer clawR = part(40, 20);
+    private final ModelRenderer armArmorL = part(0, 24);
+    private final ModelRenderer armArmorR = part(16, 24);
+    private final ModelRenderer legArmorL = part(32, 24);
+    private final ModelRenderer legArmorR = part(48, 24);
+    private final ModelRenderer helmet = part(0, 0);
+    private final ModelRenderer energyBlade = part(24, 24);
+    private final ModelRenderer jetPack = part(40, 24);
+    private final ModelRenderer forceBands = part(56, 24);
 
     private static ModelRenderer part(int u, int v) {
         return new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, u, v);
@@ -108,6 +116,22 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         clawL.setRotationPoint(5F, 4F, 0F);
         clawR.addBox(0F, -1F, -7F, 1, 1, 6);
         clawR.setRotationPoint(-5F, 4F, 0F);
+        armArmorL.addBox(-2.2F, -2F, -2.5F, 4, 8, 5);
+        armArmorL.setRotationPoint(5F, 2F, 0F);
+        armArmorR.addBox(-1.8F, -2F, -2.5F, 4, 8, 5);
+        armArmorR.setRotationPoint(-5F, 2F, 0F);
+        legArmorL.addBox(-2.1F, 0F, -2.6F, 4, 6, 5);
+        legArmorL.setRotationPoint(1.9F, 12F, 0F);
+        legArmorR.addBox(-2.1F, 0F, -2.6F, 4, 6, 5);
+        legArmorR.setRotationPoint(-1.9F, 12F, 0F);
+        helmet.addBox(-4.45F, -8.1F, -4.45F, 9, 8, 9);
+        helmet.setRotationPoint(0F, 0F, 0F);
+        energyBlade.addBox(-0.5F, -9F, -0.5F, 1, 9, 1);
+        energyBlade.setRotationPoint(5F, 8F, 0F);
+        jetPack.addBox(-3F, -1F, 1F, 6, 8, 4);
+        jetPack.setRotationPoint(0F, 0F, 2F);
+        forceBands.addBox(-5F, 4F, -3.2F, 10, 1, 1);
+        forceBands.setRotationPoint(0F, 0F, 0F);
     }
 
     @SubscribeEvent
@@ -163,6 +187,27 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         }
 
         // Character-specific silhouette accents (still blocky, skin-overlay geometry).
+        // Armor silhouettes, helmets, energy blades and elastic/force-field bands.
+        if (name.contains("iron man") || name.contains("war machine") || name.contains("rescue")
+                || name.contains("ultron") || name.contains("sentinel") || name.contains("doctor doom")
+                || name.contains("yellowjacket") || name.contains("ant-man") || name.contains("high evolutionary")
+                || name.contains("maker")) {
+            armArmorL.render(scale); armArmorR.render(scale);
+            legArmorL.render(scale); legArmorR.render(scale);
+        }
+        if (name.contains("magneto") || name.contains("juggernaut") || name.contains("thanos")
+                || name.contains("doctor doom") || name.contains("red skull") || name.contains("taskmaster"))
+            helmet.render(scale);
+        if (name.contains("falcon") || name.contains("rocket") || name.contains("star-lord")
+                || name.contains("vulture") || name.contains("rescue") || name.contains("war machine"))
+            jetPack.render(scale);
+        if (name.contains("black knight") || name.contains("gamora") || name.contains("corvus glaive")
+                || name.contains("executioner") || name.contains("gorr") || name.contains("psylocke")) {
+            energyBlade.rotateAngleX = (float)Math.sin(anim * 0.8F) * 0.08F;
+            energyBlade.render(scale);
+        }
+        if (name.contains("sue storm") || name.contains("reed richards") || name.contains("ms. marvel"))
+            forceBands.render(scale);
         if (name.contains("iron man") || name.contains("spider") || name.contains("venom")
                 || name.contains("carnage") || name.contains("captain america") || name.contains("panther")
                 || name.contains("cyclops") || name.contains("ultron") || name.contains("vision")) visor.render(scale);
