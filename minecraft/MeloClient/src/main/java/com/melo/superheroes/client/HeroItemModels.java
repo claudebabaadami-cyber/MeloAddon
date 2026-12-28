@@ -18,7 +18,7 @@ public final class HeroItemModels {
         "prismarine_shard", "nether_star", "iron_axe", "shield", "shears",
         "bow", "ender_eye", "diamond_chestplate", "fire_charge", "redstone",
         "sea_lantern", "rabbit_foot", "feather", "elytra", "iron_boots",
-        "firework_rocket", "golden_sword", "tnt_minecart", "sapling", "stick",
+        "fireworks", "golden_sword", "minecart_tnt", "sapling", "stick",
         "book", "water_bucket", "spectral_arrow", "gold_block", "blaze_rod",
         "redstone_block", "skull", "pumpkin", "diamond_chestplate", "iron_ingot",
         "fermented_spider_eye", "anvil", "chorus_fruit", "iron_hoe", "prismarine_crystals",
