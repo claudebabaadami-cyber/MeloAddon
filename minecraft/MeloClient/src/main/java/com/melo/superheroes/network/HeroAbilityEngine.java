@@ -77,7 +77,7 @@ public final class HeroAbilityEngine {
         }
         if (name.equals("angel") || name.equals("falcon") || name.equals("wasp")) {
             dash(player, slot == 3 ? 1.5D : 0.95D);
-            add(player, MobEffects.SLOW_FALLING, 180, 0);
+            add(player, MobEffects.RESISTANCE, 80, 0);
             add(player, MobEffects.JUMP_BOOST, 180, 3);
             EntityLivingBase target = lookTarget(player, 6.0D);
             if (target != null) hit(player, target, damage);
