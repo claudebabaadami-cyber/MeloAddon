@@ -44,53 +44,121 @@ public final class AbilityRequest implements IMessage {
         }
     }
 
-    /** Character-themed, non-offensive gameplay: traversal, visibility, protection and recovery. */
+    /** Individual non-combat ability profiles for all 54 roster entries. */
     public static void applyHeroAbility(EntityPlayer p, int id) {
         switch (id) {
-            // Powered armor / technology users
-            case 1: case 8: case 18: case 20: case 21: case 22: case 23:
-            case 25: case 27: case 35: case 36: case 50:
-                effect(p, MobEffects.SPEED, 180, 1);
-                effect(p, MobEffects.RESISTANCE, 140, 0);
-                effect(p, MobEffects.JUMP_BOOST, 100, 1);
-                effect(p, MobEffects.NIGHT_VISION, 240, 0);
-                break;
-
-            // Heavy / durable heroes
-            case 2: case 12: case 13: case 17: case 28: case 33: case 39: case 53:
-                effect(p, MobEffects.RESISTANCE, 240, 1);
-                effect(p, MobEffects.REGENERATION, 120, 0);
-                effect(p, MobEffects.FIRE_RESISTANCE, 180, 0);
-                break;
-
-            // Agile and acrobatic heroes
-            case 3: case 4: case 5: case 14: case 15: case 24: case 26:
-            case 29: case 32: case 40: case 45: case 47: case 49: case 52:
-                effect(p, MobEffects.SPEED, 240, 2);
-                effect(p, MobEffects.JUMP_BOOST, 220, 2);
-                effect(p, MobEffects.RESISTANCE, 100, 0);
-                break;
-
-            // Mystic / cosmic mobility
-            case 6: case 10: case 11: case 16: case 19: case 31: case 34:
-            case 37: case 38: case 42: case 44: case 48: case 51:
-                effect(p, MobEffects.SPEED, 160, 1);
-                effect(p, MobEffects.JUMP_BOOST, 180, 2);
-                effect(p, MobEffects.ABSORPTION, 160, 1);
-                effect(p, MobEffects.NIGHT_VISION, 160, 0);
-                break;
-
-            // Recovery / adaptive characters
-            case 7: case 9: case 30: case 41: case 43: case 46:
-                effect(p, MobEffects.REGENERATION, 180, 1);
-                effect(p, MobEffects.RESISTANCE, 140, 0);
-                effect(p, MobEffects.WATER_BREATHING, 180, 0);
-                break;
-
+            case 0: // DOOM Slayer: Praetor armor
+                effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.FIRE_RESISTANCE, 240, 0); effect(p, MobEffects.STRENGTH, 160, 0); break;
+            case 1: // Iron Man: powered armor
+                effect(p, MobEffects.SPEED, 200, 1); effect(p, MobEffects.JUMP_BOOST, 200, 2); effect(p, MobEffects.RESISTANCE, 180, 0); break;
+            case 2: // Hulk: gamma surge
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.JUMP_BOOST, 180, 2); break;
+            case 3: // Deadpool: regeneration
+                effect(p, MobEffects.REGENERATION, 240, 1); effect(p, MobEffects.SPEED, 180, 1); break;
+            case 4: // Wolverine: healing factor
+                effect(p, MobEffects.REGENERATION, 260, 2); effect(p, MobEffects.STRENGTH, 160, 0); break;
+            case 5: // Spider-Man: agility fallback
+                effect(p, MobEffects.SPEED, 240, 2); effect(p, MobEffects.JUMP_BOOST, 240, 2); break;
+            case 6: // Player avatar: balanced boost
+                effect(p, MobEffects.SPEED, 180, 1); effect(p, MobEffects.RESISTANCE, 180, 0); effect(p, MobEffects.REGENERATION, 120, 0); break;
+            case 7: // Carnage: symbiote adaptation
+                effect(p, MobEffects.STRENGTH, 200, 1); effect(p, MobEffects.REGENERATION, 200, 1); effect(p, MobEffects.SPEED, 160, 1); break;
+            case 8: // Sentry: solar flight-like leap
+                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.SPEED, 200, 2); effect(p, MobEffects.RESISTANCE, 180, 1); break;
+            case 9: // Void: shadow veil
+                effect(p, MobEffects.INVISIBILITY, 160, 0); effect(p, MobEffects.SPEED, 180, 1); effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 10: // Fantastic Four: adaptive energy
+                effect(p, MobEffects.RESISTANCE, 180, 1); effect(p, MobEffects.JUMP_BOOST, 180, 1); effect(p, MobEffects.WATER_BREATHING, 180, 0); break;
+            case 11: // Galactus: cosmic presence
+                effect(p, MobEffects.ABSORPTION, 260, 3); effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 12: // Thor: storm-born strength
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.JUMP_BOOST, 220, 2); effect(p, MobEffects.FIRE_RESISTANCE, 220, 0); break;
+            case 13: // Captain America: shield stance
+                effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.SPEED, 180, 1); effect(p, MobEffects.ABSORPTION, 160, 1); break;
+            case 14: // Black Widow: stealth
+                effect(p, MobEffects.INVISIBILITY, 140, 0); effect(p, MobEffects.SPEED, 220, 2); break;
+            case 15: // Hawkeye: focus
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); effect(p, MobEffects.SPEED, 180, 1); effect(p, MobEffects.JUMP_BOOST, 140, 1); break;
+            case 16: // Doctor Strange: mystic focus
+                effect(p, MobEffects.ABSORPTION, 220, 2); effect(p, MobEffects.REGENERATION, 160, 1); effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 17: // Black Panther: kinetic suit
+                effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.RESISTANCE, 200, 1); break;
+            case 18: // Captain Marvel: photon charge
+                effect(p, MobEffects.STRENGTH, 180, 1); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.FIRE_RESISTANCE, 180, 0); break;
+            case 19: // Scarlet Witch: chaos focus
+                effect(p, MobEffects.ABSORPTION, 240, 2); effect(p, MobEffects.REGENERATION, 180, 1); effect(p, MobEffects.JUMP_BOOST, 180, 1); break;
+            case 20: // Vision: phase-like movement
+                effect(p, MobEffects.INVISIBILITY, 100, 0); effect(p, MobEffects.SPEED, 200, 1); effect(p, MobEffects.RESISTANCE, 140, 0); break;
+            case 21: // Ant-Man: Pym mobility
+                effect(p, MobEffects.SPEED, 240, 2); effect(p, MobEffects.JUMP_BOOST, 240, 3); break;
+            case 22: // Wasp: wing burst
+                effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.JUMP_BOOST, 240, 3); effect(p, MobEffects.NIGHT_VISION, 160, 0); break;
+            case 23: // Falcon: aerial maneuver
+                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.SPEED, 220, 1); break;
+            case 24: // Winter Soldier: tactical gear
+                effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.SPEED, 180, 1); effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 25: // Star-Lord: jet boots
+                effect(p, MobEffects.JUMP_BOOST, 220, 2); effect(p, MobEffects.SPEED, 220, 1); effect(p, MobEffects.FIRE_RESISTANCE, 180, 0); break;
+            case 26: // Gamora: agile movement
+                effect(p, MobEffects.SPEED, 240, 2); effect(p, MobEffects.STRENGTH, 160, 0); break;
+            case 27: // Rocket: gadget boost
+                effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.NIGHT_VISION, 240, 0); effect(p, MobEffects.RESISTANCE, 140, 0); break;
+            case 28: // Groot: rooted recovery
+                effect(p, MobEffects.REGENERATION, 240, 1); effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.WATER_BREATHING, 180, 0); break;
+            case 29: // Daredevil: heightened senses
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.JUMP_BOOST, 180, 1); break;
+            case 30: // Professor X: mental barrier
+                effect(p, MobEffects.ABSORPTION, 240, 2); effect(p, MobEffects.RESISTANCE, 180, 0); effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 31: // Storm: sky movement
+                effect(p, MobEffects.JUMP_BOOST, 240, 3); effect(p, MobEffects.SPEED, 200, 1); effect(p, MobEffects.FIRE_RESISTANCE, 160, 0); break;
+            case 32: // Cyclops: visor focus
+                effect(p, MobEffects.NIGHT_VISION, 260, 0); effect(p, MobEffects.STRENGTH, 180, 0); effect(p, MobEffects.RESISTANCE, 160, 0); break;
+            case 33: // Thanos: titan resilience
+                effect(p, MobEffects.RESISTANCE, 260, 2); effect(p, MobEffects.STRENGTH, 200, 1); effect(p, MobEffects.ABSORPTION, 220, 2); break;
+            case 34: // Loki: illusion step
+                effect(p, MobEffects.INVISIBILITY, 160, 0); effect(p, MobEffects.JUMP_BOOST, 180, 2); effect(p, MobEffects.SPEED, 180, 1); break;
+            case 35: // Ultron: machine core
+                effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.NIGHT_VISION, 240, 0); effect(p, MobEffects.STRENGTH, 180, 0); break;
+            case 36: // Red Skull: iron will
+                effect(p, MobEffects.RESISTANCE, 220, 1); effect(p, MobEffects.STRENGTH, 180, 0); effect(p, MobEffects.FIRE_RESISTANCE, 180, 0); break;
+            case 37: // Green Goblin: glider agility
+                effect(p, MobEffects.JUMP_BOOST, 240, 2); effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 38: // Doctor Doom: arcane armor
+                effect(p, MobEffects.RESISTANCE, 240, 2); effect(p, MobEffects.ABSORPTION, 200, 2); effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 39: // Magneto: magnetic field
+                effect(p, MobEffects.ABSORPTION, 220, 2); effect(p, MobEffects.JUMP_BOOST, 180, 2); effect(p, MobEffects.RESISTANCE, 180, 0); break;
+            case 40: // Venom: symbiote surge
+                effect(p, MobEffects.STRENGTH, 200, 1); effect(p, MobEffects.REGENERATION, 220, 1); effect(p, MobEffects.JUMP_BOOST, 180, 1); break;
+            case 41: // Kingpin: heavy presence
+                effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.SLOWNESS, 80, 0); break;
+            case 42: // Ebony Maw: mystic levity
+                effect(p, MobEffects.LEVITATION, 50, 0); effect(p, MobEffects.ABSORPTION, 200, 1); effect(p, MobEffects.NIGHT_VISION, 180, 0); break;
+            case 43: // Corvus Glaive: agile defense
+                effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.RESISTANCE, 180, 0); effect(p, MobEffects.STRENGTH, 160, 0); break;
+            case 44: // Ronan: cosmic armor
+                effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.FIRE_RESISTANCE, 240, 0); effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 45: // Killmonger: panther agility
+                effect(p, MobEffects.SPEED, 220, 2); effect(p, MobEffects.STRENGTH, 180, 0); effect(p, MobEffects.NIGHT_VISION, 160, 0); break;
+            case 46: // Mysterio: illusion
+                effect(p, MobEffects.INVISIBILITY, 160, 0); effect(p, MobEffects.ABSORPTION, 160, 1); effect(p, MobEffects.NIGHT_VISION, 220, 0); break;
+            case 47: // Vulture: winged leap
+                effect(p, MobEffects.JUMP_BOOST, 260, 3); effect(p, MobEffects.SPEED, 180, 1); break;
+            case 48: // Hela: Asgardian vitality
+                effect(p, MobEffects.REGENERATION, 220, 1); effect(p, MobEffects.STRENGTH, 180, 1); effect(p, MobEffects.RESISTANCE, 200, 1); break;
+            case 49: // Baron Zemo: tactical focus
+                effect(p, MobEffects.SPEED, 200, 1); effect(p, MobEffects.NIGHT_VISION, 220, 0); effect(p, MobEffects.RESISTANCE, 160, 0); break;
+            case 50: // Kang: temporal acceleration
+                effect(p, MobEffects.SPEED, 260, 2); effect(p, MobEffects.JUMP_BOOST, 180, 2); effect(p, MobEffects.ABSORPTION, 180, 1); break;
+            case 51: // Apocalypse: adaptive armor
+                effect(p, MobEffects.RESISTANCE, 260, 2); effect(p, MobEffects.REGENERATION, 200, 1); effect(p, MobEffects.STRENGTH, 180, 1); break;
+            case 52: // Mystique: disguise
+                effect(p, MobEffects.INVISIBILITY, 180, 0); effect(p, MobEffects.SPEED, 220, 1); break;
+            case 53: // Abomination: gamma durability
+                effect(p, MobEffects.STRENGTH, 220, 1); effect(p, MobEffects.RESISTANCE, 240, 1); effect(p, MobEffects.REGENERATION, 160, 0); break;
             default:
                 effect(p, MobEffects.SPEED, 160, 1);
                 effect(p, MobEffects.RESISTANCE, 160, 0);
-                effect(p, MobEffects.REGENERATION, 100, 0);
+                break;
         }
     }
 
