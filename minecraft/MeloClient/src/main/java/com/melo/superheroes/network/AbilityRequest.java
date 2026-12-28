@@ -2,6 +2,7 @@ package com.melo.superheroes.network;
 
 import com.melo.superheroes.roster.HeroRoster;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.MobEffects;
 import net.minecraft.potion.PotionEffect;
@@ -38,7 +39,7 @@ public final class AbilityRequest implements IMessage {
     }
 
     /** Character-themed, non-offensive gameplay: traversal, visibility, protection and recovery. */
-    private static void applyHeroAbility(EntityPlayerMP p, int id) {
+    public static void applyHeroAbility(EntityPlayer p, int id) {
         switch (id) {
             // Powered armor / technology users
             case 1: case 8: case 18: case 20: case 21: case 22: case 23:
