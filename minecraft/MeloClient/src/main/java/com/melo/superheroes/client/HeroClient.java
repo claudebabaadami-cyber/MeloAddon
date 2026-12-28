@@ -42,11 +42,23 @@ public final class HeroClient {
                 : 1;
             SuperheroNetwork.CHANNEL.sendToServer(new AbilityRequest(selectedHero, abilityId));
             abilityCooldown = 100;
-            for (int i = 0; i < 18; i++) {
-                double angle = i * Math.PI / 9.0;
-                mc.world.spawnParticle(EnumParticleTypes.SPELL_MOB, mc.player.posX + Math.cos(angle) * 0.8,
-                    mc.player.posY + 0.8, mc.player.posZ + Math.sin(angle) * 0.8,
-                    0.2, 0.6, 1.0);
+            if (selectedHero == 5 && abilityId == 2) {
+                // Client-side white particle strand makes the server-authoritative web pull visible.
+                net.minecraft.util.math.Vec3d look = mc.player.getLook(1.0F);
+                for (int i = 1; i <= 18; i++) {
+                    double distance = i * 0.55D;
+                    mc.world.spawnParticle(EnumParticleTypes.SNOWBALL,
+                        mc.player.posX + look.x * distance,
+                        mc.player.posY + mc.player.getEyeHeight() + look.y * distance,
+                        mc.player.posZ + look.z * distance, 0.0D, 0.0D, 0.0D);
+                }
+            } else {
+                for (int i = 0; i < 18; i++) {
+                    double angle = i * Math.PI / 9.0;
+                    mc.world.spawnParticle(EnumParticleTypes.SPELL_MOB, mc.player.posX + Math.cos(angle) * 0.8,
+                        mc.player.posY + 0.8, mc.player.posZ + Math.sin(angle) * 0.8,
+                        0.2, 0.6, 1.0);
+                }
             }
         }
     }
@@ -56,7 +68,7 @@ public final class HeroClient {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || mc.player == null) return;
         int x = 8;
         int y = 8;
-        Gui.drawRect(x - 3, y - 3, x + 205, y + 50, 0x99091422);
+        Gui.drawRect(x - 3, y - 3, x + 205, y + 64, 0x99091422);
         mc.fontRenderer.drawStringWithShadow("Melo Superheroes", x, y, 0xFF55D9FF);
         mc.fontRenderer.drawStringWithShadow("Hero: " + HeroRoster.getName(selectedHero), x, y + 12, 0xFFFFFFFF);
         if (selectedHero == 5) mc.fontRenderer.drawStringWithShadow("G: Web Pull | Shift+G: Wall Cling", x, y + 48, 0xFFBDEBFF);
