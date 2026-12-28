@@ -769,6 +769,131 @@ public final class HeroAbilityEngine {
             return true;
         }
         if (name.equals("thanos") || name.equals("doctor doom") || name.equals("sentry") || name.equals("void")) return true;
+        if (name.equals("black widow")) {
+            EntityLivingBase target = lookTarget(player, 16.0D);
+            if (slot == 1) { add(player, MobEffects.INVISIBILITY, 120, 0); add(player, MobEffects.SPEED, 180, 2); }
+            else if (target != null) { hit(player, target, damage); add(target, MobEffects.WEAKNESS, slot == 3 ? 180 : 100, 2); add(target, MobEffects.SLOWNESS, 100, 1); }
+            else { dash(player, 0.85D); add(player, MobEffects.HASTE, 180, 1); }
+            return true;
+        }
+        if (name.equals("hawkeye")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 36.0D : 28.0D);
+            if (target != null) { hit(player, target, damage + (slot == 3 ? 4.0F : 1.0F)); if (slot == 3) add(target, MobEffects.SLOWNESS, 100, 2); }
+            else add(player, MobEffects.NIGHT_VISION, 220, 0);
+            add(player, MobEffects.HASTE, 120, 1);
+            return true;
+        }
+        if (name.equals("vision")) {
+            if (slot == 1) { add(player, MobEffects.INVISIBILITY, 140, 0); add(player, MobEffects.RESISTANCE, 160, 1); }
+            else if (slot == 2) { add(player, MobEffects.LEVITATION, 100, 1); add(player, MobEffects.NIGHT_VISION, 200, 0); }
+            else { add(player, MobEffects.INVISIBILITY, 180, 0); add(player, MobEffects.LEVITATION, 120, 2); shockwave(player, 7.0D, damage + 3.0F, 1.1D); }
+            return true;
+        }
+        if (name.equals("ant-man")) {
+            if (slot == 1) { add(player, MobEffects.INVISIBILITY, 100, 0); add(player, MobEffects.SPEED, 220, 3); }
+            else if (slot == 2) { EntityLivingBase target = lookTarget(player, 5.0D); if (target != null) { hit(player, target, damage + 1.0F); add(target, MobEffects.SLOWNESS, 100, 2); } add(player, MobEffects.JUMP_BOOST, 160, 3); }
+            else { add(player, MobEffects.SPEED, 280, 3); add(player, MobEffects.STRENGTH, 180, 2); shockwave(player, 5.0D, damage + 3.0F, 1.0D); }
+            return true;
+        }
+        if (name.equals("winter soldier")) {
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (slot == 1) add(player, MobEffects.RESISTANCE, 220, 2);
+            else if (target != null) { lunge(player, target, slot == 3 ? 1.45D : 0.95D); hit(player, target, damage + 3.0F); }
+            else { dash(player, 0.95D); add(player, MobEffects.STRENGTH, 160, 1); }
+            return true;
+        }
+        if (name.equals("star-lord")) {
+            if (slot == 1) { add(player, MobEffects.NIGHT_VISION, 240, 0); add(player, MobEffects.SPEED, 160, 1); }
+            else if (slot == 2) { dash(player, 1.15D); add(player, MobEffects.JUMP_BOOST, 100, 2); }
+            else { EntityLivingBase target = lookTarget(player, 24.0D); if (target != null) hit(player, target, damage + 4.0F); repulse(player, 5.0D, 1.15D); }
+            return true;
+        }
+        if (name.equals("gamora")) {
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (slot == 1) add(player, MobEffects.SPEED, 220, 2);
+            else if (target != null) { lunge(player, target, slot == 3 ? 1.6D : 1.0D); hit(player, target, damage + 4.0F); add(target, MobEffects.WEAKNESS, 100, 1); }
+            else add(player, MobEffects.STRENGTH, 180, 2);
+            return true;
+        }
+        if (name.equals("rocket raccoon")) {
+            if (slot == 1) { add(player, MobEffects.HASTE, 220, 2); add(player, MobEffects.NIGHT_VISION, 220, 0); }
+            else if (slot == 2) shockwave(player, 5.5D, damage + 2.0F, 1.25D);
+            else { shockwave(player, 8.0D, damage + 5.0F, 1.8D); add(player, MobEffects.RESISTANCE, 160, 1); }
+            return true;
+        }
+        if (name.equals("groot")) {
+            if (slot == 1) add(player, MobEffects.REGENERATION, 260, 2);
+            else if (slot == 2) { for (EntityLivingBase t : nearby(player, player.posX, player.posY, player.posZ, 6.0D)) if (t != player && !t.isOnSameTeam(player)) add(t, MobEffects.SLOWNESS, 160, 3); }
+            else { shockwave(player, 7.0D, damage + 3.0F, 0.75D); add(player, MobEffects.REGENERATION, 300, 3); add(player, MobEffects.RESISTANCE, 220, 2); }
+            return true;
+        }
+        if (name.equals("daredevil")) {
+            EntityLivingBase target = lookTarget(player, 8.0D);
+            if (slot == 1) { add(player, MobEffects.NIGHT_VISION, 260, 0); add(player, MobEffects.SPEED, 180, 2); }
+            else if (target != null) { hit(player, target, damage + 2.0F); add(target, MobEffects.WEAKNESS, 120, 1); if (slot == 3) lunge(player, target, 1.35D); }
+            else { repulse(player, 4.0D, 0.8D); add(player, MobEffects.NIGHT_VISION, 180, 0); }
+            return true;
+        }
+        if (name.equals("carnage")) {
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (slot == 1) { add(player, MobEffects.REGENERATION, 200, 2); add(player, MobEffects.STRENGTH, 160, 1); }
+            else if (target != null) { hit(player, target, damage + 3.0F); add(target, MobEffects.WITHER, slot == 3 ? 100 : 50, 0); lunge(player, target, 1.0D); }
+            else shockwave(player, 5.0D, damage + 2.0F, 0.9D);
+            return true;
+        }
+        if (name.equals("venom")) {
+            EntityLivingBase target = lookTarget(player, 9.0D);
+            if (slot == 1) { add(player, MobEffects.REGENERATION, 220, 2); add(player, MobEffects.JUMP_BOOST, 180, 2); }
+            else if (target != null) { hit(player, target, damage + 2.0F); pullToward(player, target, 0.8D); add(target, MobEffects.SLOWNESS, 100, 2); }
+            else { add(player, MobEffects.STRENGTH, 220, 2); shockwave(player, 5.0D, damage, 0.8D); }
+            return true;
+        }
+        if (name.equals("green goblin")) {
+            if (slot == 1) { dash(player, 1.2D); add(player, MobEffects.JUMP_BOOST, 180, 3); }
+            else if (slot == 2) { EntityLivingBase target = lookTarget(player, 20.0D); if (target != null) { hit(player, target, damage + 3.0F); add(target, MobEffects.POISON, 100, 1); } }
+            else { dash(player, 1.6D); shockwave(player, 6.0D, damage + 3.0F, 1.25D); }
+            return true;
+        }
+        if (name.equals("mystique")) {
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (slot == 1) add(player, MobEffects.INVISIBILITY, 220, 0);
+            else if (target != null) { blinkBehind(player, target); hit(player, target, damage + 2.0F); add(target, MobEffects.WEAKNESS, 120, 1); }
+            else { blinkSafeForward(player, 8.0D); add(player, MobEffects.INVISIBILITY, 100, 0); }
+            return true;
+        }
+        if (name.equals("hela")) {
+            if (slot == 1) add(player, MobEffects.STRENGTH, 220, 2);
+            else if (slot == 2) { EntityLivingBase target = lookTarget(player, 22.0D); if (target != null) { hit(player, target, damage + 3.0F); add(target, MobEffects.WITHER, 100, 1); } }
+            else { shockwave(player, 8.0D, damage + 5.0F, 1.55D); add(player, MobEffects.REGENERATION, 220, 2); }
+            return true;
+        }
+        if (name.equals("ebony maw")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 28.0D : 20.0D);
+            if (target != null) { target.motionY = Math.max(target.motionY, slot == 3 ? 1.3D : 0.8D); target.motionX += player.getLook(1.0F).x * 0.65D; target.motionZ += player.getLook(1.0F).z * 0.65D; target.velocityChanged = true; add(target, MobEffects.SLOWNESS, 120, 2); }
+            else telekinesis(player, 7.0D, 1.1D, true);
+            add(player, MobEffects.ABSORPTION, 160, 2);
+            return true;
+        }
+        if (name.equals("corvus glaive")) {
+            EntityLivingBase target = lookTarget(player, 8.0D);
+            if (slot == 1) add(player, MobEffects.STRENGTH, 180, 2);
+            else if (target != null) { hit(player, target, damage + 4.0F); lunge(player, target, 1.15D); }
+            else dash(player, 0.9D);
+            return true;
+        }
+        if (name.equals("ronan the accuser")) {
+            if (slot == 1) add(player, MobEffects.RESISTANCE, 220, 2);
+            else if (slot == 2) shockwave(player, 6.0D, damage + 3.0F, 1.25D);
+            else { shockwave(player, 9.0D, damage + 5.0F, 1.75D); add(player, MobEffects.STRENGTH, 220, 2); }
+            return true;
+        }
+        if (name.equals("killmonger")) {
+            EntityLivingBase target = lookTarget(player, 7.0D);
+            if (slot == 1) { add(player, MobEffects.SPEED, 180, 2); add(player, MobEffects.RESISTANCE, 160, 1); }
+            else if (target != null) { hit(player, target, damage + 3.0F); lunge(player, target, 1.2D); }
+            else add(player, MobEffects.STRENGTH, 200, 2);
+            return true;
+        }
         // Tactical / martial / tech archetypes: focused strike, then a short
         // signature control effect. This covers every remaining roster name.
         EntityLivingBase target = lookTarget(player, slot == 3 ? 24.0D : 16.0D);
