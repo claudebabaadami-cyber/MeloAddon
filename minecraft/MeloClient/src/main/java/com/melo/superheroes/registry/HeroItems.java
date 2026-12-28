@@ -17,6 +17,7 @@ public final class HeroItems {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
+        if (!MeloSuperheroes.ENABLED) return;
         for (int i = 0; i < ITEMS.length; i++) {
             Item item = new HeroSignatureItem(i)
                 .setRegistryName(MeloSuperheroes.MODID, "hero_item_" + i)
