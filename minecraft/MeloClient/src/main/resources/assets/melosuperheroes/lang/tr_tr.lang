@@ -156,3 +156,7 @@ item.melosuperheroes.infinity_3.name=Güç Taşı
 item.melosuperheroes.infinity_4.name=Zaman Taşı
 item.melosuperheroes.infinity_5.name=Ruh Taşı
 item.melosuperheroes.infinity_6.name=Sonsuzluk Eldiveni
+key.categories.melosuperheroes=Melo Süper Kahramanlar
+key.melosuperheroes.ability.primary=Birincil Yetenek
+key.melosuperheroes.ability.secondary=İkincil Yetenek
+key.melosuperheroes.ability.ultimate=Özel Yetenek
