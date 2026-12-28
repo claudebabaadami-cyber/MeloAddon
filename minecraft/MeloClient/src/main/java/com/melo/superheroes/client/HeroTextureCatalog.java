@@ -121,11 +121,17 @@ public final class HeroTextureCatalog {
         return (x % 8 == 0 && y >= 8 && y <= 22) || (y % 6 == 0 && x >= 8 && x <= 55);
     }
     private static boolean emblemPixel(String n, int x, int y) {
-        if (n.contains("spider") || n.contains("venom") || n.contains("carnage")) return x == 31 || y == 13 || Math.abs(x - 31) == Math.abs(y - 13);
-        if (n.contains("captain") || n.contains("red skull")) return Math.abs(x - 31) + Math.abs(y - 13) <= 3;
-        if (n.contains("iron") || n.contains("war machine") || n.contains("rescue")) return (x - 31) * (x - 31) + (y - 13) * (y - 13) <= 5;
-        if (n.contains("x-men") || n.contains("wolverine") || n.contains("cyclops") || n.contains("storm")) return x == 31 || y == 13;
-        return Math.abs(x - 31) + Math.abs(y - 13) <= 2;
+        int dx = x - 31, dy = y - 13;
+        if (n.contains("spider") || n.contains("venom") || n.contains("carnage")) return dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy);
+        if (n.contains("captain") || n.contains("red skull")) return Math.abs(dx) + Math.abs(dy) <= 3 || (dy == 0 && Math.abs(dx) <= 4);
+        if (n.contains("iron") || n.contains("war machine") || n.contains("rescue")) return dx * dx + dy * dy <= 5 || (Math.abs(dx) == 1 && dy >= -4 && dy <= 4);
+        if (n.contains("thor")) return (Math.abs(dx) <= 2 && dy >= -3 && dy <= 1) || (Math.abs(dx) <= 1 && dy >= 1 && dy <= 4);
+        if (n.contains("hulk") || n.contains("abomination") || n.contains("maestro")) return (Math.abs(dx) <= 3 && dy >= -2 && dy <= 2) || (Math.abs(dx) == 4 && dy == 0);
+        if (n.contains("doom")) return Math.abs(dx) == 2 || (dy == 0 && Math.abs(dx) <= 4) || (dx == 0 && dy >= -3 && dy <= 3);
+        if (n.contains("wolverine") || n.contains("sabretooth") || n.contains("lady deathstrike")) return dy == 0 && Math.abs(dx) <= 4;
+        if (n.contains("strange") || n.contains("mordo") || n.contains("scarlet") || n.contains("wanda")) return Math.abs(dx) + Math.abs(dy) == 3 || (dx == 0 && Math.abs(dy) <= 4);
+        if (n.contains("cyclops") || n.contains("storm")) return dx == 0 || dy == 0;
+        return Math.abs(dx) + Math.abs(dy) <= 2;
     }
     private static int shift(int rgb, int amount) {
         return (clamp(((rgb >> 16) & 255) + amount) << 16) | (clamp(((rgb >> 8) & 255) + amount) << 8) | clamp((rgb & 255) + amount);
