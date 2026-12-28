@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "meloclient",
+    "name": "MeloClient PvP",
+    "description": "Lightweight PvP HUD and quick-item helper for Minecraft 1.12.2.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["MeloAddon"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
