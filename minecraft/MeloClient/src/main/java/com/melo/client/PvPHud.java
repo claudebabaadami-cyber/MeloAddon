@@ -26,7 +26,6 @@ public final class PvPHud {
         drawLine(font, x, y, "Ping: " + (ping < 0 ? "--" : ping + " ms"), 0xFFFFFFFF); y += 11;
         drawLine(font, x, y, String.format("Can: %.1f/%.1f  Zırh: %d", mc.player.getHealth(), mc.player.getMaxHealth(), mc.player.getTotalArmorValue()), 0xFFFF7777);
 
-        // Compact armor durability strip above the hotbar.
         int center = sr.getScaledWidth() / 2;
         int armorY = sr.getScaledHeight() - 58;
         int slotX = center - 40;
@@ -35,10 +34,9 @@ public final class PvPHud {
             int drawX = slotX + i * 20;
             if (!stack.isEmpty()) {
                 mc.getRenderItem().renderItemAndEffectIntoGUI(stack, drawX, armorY);
-                if (stack.isItemStack damageable) {
+                if (stack.isItemStackDamageable()) {
                     int remaining = stack.getMaxDamage() - stack.getItemDamage();
-                    String text = String.valueOf(Math.max(0, remaining));
-                    font.drawStringWithShadow(text, drawX + 2, armorY + 16, 0xFFFFFF55);
+                    font.drawStringWithShadow(String.valueOf(Math.max(0, remaining)), drawX + 2, armorY + 16, 0xFFFFFF55);
                 }
             }
         }
