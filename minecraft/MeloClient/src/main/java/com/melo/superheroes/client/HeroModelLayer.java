@@ -24,28 +24,28 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
     private static final Set<RenderPlayer> INSTALLED =
         Collections.newSetFromMap(new WeakHashMap<RenderPlayer, Boolean>());
 
-    private final ModelRenderer chest = new ModelRenderer(net.minecraft.client.model.ModelBase.class.cast(new net.minecraft.client.model.ModelBase() {}), 0, 0);
-    private final ModelRenderer shoulderL = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer shoulderR = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer back = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer mask = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer belt = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer bootL = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer bootR = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer chestEmblem = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer visor = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer crest = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer cape = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer wingL = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer wingR = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer horns = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer tail = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer backpack = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer halo = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer shoulderSpikes = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
-    private final ModelRenderer energyShell = new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, 0, 0);
+    private final ModelRenderer chest = part(0, 8);
+    private final ModelRenderer shoulderL = part(20, 8);
+    private final ModelRenderer shoulderR = part(28, 8);
+    private final ModelRenderer back = part(36, 8);
+    private final ModelRenderer mask = part(0, 0);
+    private final ModelRenderer belt = part(44, 20);
+    private final ModelRenderer bootL = part(0, 20);
+    private final ModelRenderer bootR = part(12, 20);
+    private final ModelRenderer chestEmblem = part(20, 20);
+    private final ModelRenderer visor = part(32, 20);
+    private final ModelRenderer crest = part(40, 20);
+    private final ModelRenderer cape = part(48, 0);
+    private final ModelRenderer wingL = part(48, 12);
+    private final ModelRenderer wingR = part(48, 12);
+    private final ModelRenderer horns = part(40, 0);
+    private final ModelRenderer tail = part(56, 20);
+    private final ModelRenderer backpack = part(36, 20);
+    private final ModelRenderer halo = part(56, 0);
+    private final ModelRenderer shoulderSpikes = part(28, 20);
+    private final ModelRenderer energyShell = part(16, 20);
 
-    public HeroModelLayer() {
+    private static ModelRenderer part(int u, int v) {\n        return new ModelRenderer(new net.minecraft.client.model.ModelBase() {}, u, v);\n    }\n\n    public HeroModelLayer() {
         chest.addBox(-4.5F, 0F, -2.7F, 9, 12, 5);
         chest.setRotationPoint(0F, 0F, 0F);
         shoulderL.addBox(-3F, -2F, -3F, 5, 5, 6);
