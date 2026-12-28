@@ -2,48 +2,131 @@ package com.melo.client;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
 import org.lwjgl.input.Keyboard;
 import java.io.IOException;
 
-/** In-game Keystrokes configuration: rebind keys and tune HUD visibility and style. */
+/** Full Keystrokes setup: key mapping, per-key visibility, HUD layers and ARGB/chroma colors. */
 public final class KeystrokesSettingsScreen extends GuiScreen {
     private final KeystrokesHud hud;
+    private int page;
+    private GuiTextField[] colorFields;
+
     public KeystrokesSettingsScreen(KeystrokesHud hud) { this.hud = hud; }
 
     @Override public void initGui() {
         buttonList.clear();
-        int left = width / 2 - 150;
-        String[] names = {"W", "A", "S", "D", "SPACE"};
-        for (int i = 0; i < 5; i++) {
-            buttonList.add(new GuiButton(i, left, 48 + i * 27, 180, 20, "Rebind " + names[i] + ": " + hud.getKeyName(i)));
-            buttonList.add(new GuiButton(10 + i, left + 186, 48 + i * 27, 90, 20, "Visible: " + (hud.isVisible(i) ? "ON" : "OFF")));
+        colorFields = null;
+        int left = width / 2 - 145;
+        buttonList.add(new GuiButton(90, left, 12, 140, 20, "HUD Controls"));
+        buttonList.add(new GuiButton(91, left + 145, 12, 140, 20, "Custom Colors"));
+        if (page == 0) {
+            String[] names = {"W", "A", "S", "D", "SPACE"};
+            for (int i = 0; i < 5; i++) {
+                buttonList.add(new GuiButton(i, left, 42 + i * 25, 180, 20,
+                    "Bind " + names[i] + ": " + hud.getKeyName(i)));
+                buttonList.add(new GuiButton(10 + i, left + 185, 42 + i * 25, 100, 20,
+                    "Visible: " + (hud.isVisible(i) ? "ON" : "OFF")));
+            }
+            buttonList.add(new GuiButton(20, left, 173, 140, 20, "Text: " + on(hud.isTextVisible())));
+            buttonList.add(new GuiButton(21, left + 145, 173, 140, 20, "Border: " + on(hud.isBorderVisible())));
+            buttonList.add(new GuiButton(22, left, 197, 140, 20, "Glow: " + on(hud.isGlowVisible())));
+            buttonList.add(new GuiButton(23, left + 145, 197, 140, 20, "Background: " + on(hud.isBackgroundVisible())));
+            buttonList.add(new GuiButton(24, left, 221, 140, 20, "KPS: " + on(hud.isKpsVisible())));
+            buttonList.add(new GuiButton(25, left + 145, 221, 140, 20, "CPS: " + on(hud.isCpsVisible())));
+            buttonList.add(new GuiButton(26, left, 245, 140, 20, "HUD scale: cycle"));
+            buttonList.add(new GuiButton(27, left + 145, 245, 140, 20, "Edit HUD (F6)"));
+            buttonList.add(new GuiButton(99, left, 273, 285, 20, "Done"));
+        } else {
+            String[] names = {"Background", "Pressed", "Text", "Border", "Glow"};
+            colorFields = new GuiTextField[5];
+            for (int i = 0; i < 5; i++) {
+                int y = 48 + i * 31;
+                drawColorRowButton(left, y, i, names[i]);
+                colorFields[i] = new GuiTextField(100 + i, fontRenderer, left + 105, y, 105, 20);
+                colorFields[i].setMaxStringLength(8);
+                colorFields[i].setText(hud.getColorHex(i));
+                colorFields[i].setFocused(false);
+                buttonList.add(new GuiButton(30 + i, left + 215, y, 70, 20,
+                    hud.isChroma(i) ? "Chroma ON" : "Chroma OFF"));
+            }
+            buttonList.add(new GuiButton(40, left, 215, 140, 20, "Apply ARGB colors"));
+            buttonList.add(new GuiButton(41, left + 145, 215, 140, 20, "Back"));
+            buttonList.add(new GuiButton(99, left, 243, 285, 20, "Done"));
         }
-        buttonList.add(new GuiButton(20, left, 190, 135, 20, "HUD scale"));
-        buttonList.add(new GuiButton(21, left + 140, 190, 135, 20, "Color theme"));
-        buttonList.add(new GuiButton(22, left, 216, 135, 20, "Toggle KPS"));
-        buttonList.add(new GuiButton(23, left + 140, 216, 135, 20, "Toggle CPS"));
-        buttonList.add(new GuiButton(24, left, 248, 275, 20, "Done"));
     }
 
+    private void drawColorRowButton(int left, int y, int index, String name) {
+        buttonList.add(new GuiButton(50 + index, left, y, 100, 20, name));
+    }
+    private String on(boolean value) { return value ? "ON" : "OFF"; }
+
     @Override protected void actionPerformed(GuiButton button) throws IOException {
-        if (button.id >= 0 && button.id < 5) { hud.beginRebind(button.id); button.displayString = "Press a key..."; }
-        else if (button.id >= 10 && button.id < 15) { hud.toggleVisible(button.id - 10); button.displayString = "Visible: " + (hud.isVisible(button.id - 10) ? "ON" : "OFF"); }
-        else if (button.id == 20) hud.cycleScale();
-        else if (button.id == 21) hud.cyclePalette();
-        else if (button.id == 22) hud.toggleKps();
-        else if (button.id == 23) hud.toggleCps();
-        else if (button.id == 24) mc.displayGuiScreen(null);
+        if (button.id == 90) { page = 0; initGui(); return; }
+        if (button.id == 91) { page = 1; initGui(); return; }
+        if (button.id == 99) { applyColors(); mc.displayGuiScreen(null); return; }
+        if (page == 0) {
+            if (button.id >= 0 && button.id < 5) {
+                hud.beginRebind(button.id); button.displayString = "Press a key...";
+            } else if (button.id >= 10 && button.id < 15) {
+                int i = button.id - 10; hud.toggleVisible(i);
+                button.displayString = "Visible: " + on(hud.isVisible(i));
+            } else if (button.id == 20) { hud.toggleText(); button.displayString = "Text: " + on(hud.isTextVisible()); }
+            else if (button.id == 21) { hud.toggleBorder(); button.displayString = "Border: " + on(hud.isBorderVisible()); }
+            else if (button.id == 22) { hud.toggleGlow(); button.displayString = "Glow: " + on(hud.isGlowVisible()); }
+            else if (button.id == 23) { hud.toggleBackground(); button.displayString = "Background: " + on(hud.isBackgroundVisible()); }
+            else if (button.id == 24) { hud.toggleKps(); button.displayString = "KPS: " + on(hud.isKpsVisible()); }
+            else if (button.id == 25) { hud.toggleCps(); button.displayString = "CPS: " + on(hud.isCpsVisible()); }
+            else if (button.id == 26) hud.cycleScale();
+            else if (button.id == 27) { mc.displayGuiScreen(null); }
+        } else {
+            if (button.id >= 30 && button.id < 35) {
+                int i = button.id - 30; hud.toggleChroma(i);
+                button.displayString = hud.isChroma(i) ? "Chroma ON" : "Chroma OFF";
+            } else if (button.id == 40) applyColors();
+            else if (button.id == 41) { page = 0; initGui(); }
+        }
+    }
+
+    private void applyColors() {
+        if (colorFields == null) return;
+        for (int i = 0; i < colorFields.length; i++) hud.setColorHex(i, colorFields[i].getText());
     }
 
     @Override protected void keyTyped(char typedChar, int keyCode) throws IOException {
-        for (int i = 0; i < 5; i++) if (hud.isWaitingForKey(i)) { hud.setReboundKey(keyCode); initGui(); return; }
-        if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(null); else super.keyTyped(typedChar, keyCode);
+        for (int i = 0; i < 5; i++) {
+            if (hud.isWaitingForKey(i)) {
+                hud.setReboundKey(keyCode);
+                initGui();
+                return;
+            }
+        }
+        if (page == 1 && colorFields != null) {
+            for (GuiTextField field : colorFields) field.textboxKeyTyped(typedChar, keyCode);
+            if (keyCode == Keyboard.KEY_RETURN) applyColors();
+            if (keyCode == Keyboard.KEY_ESCAPE) { mc.displayGuiScreen(null); return; }
+            return;
+        }
+        if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(null);
+        else super.keyTyped(typedChar, keyCode);
+    }
+
+    @Override protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (page == 1 && colorFields != null)
+            for (GuiTextField field : colorFields) field.mouseClicked(mouseX, mouseY, mouseButton);
     }
 
     @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        drawCenteredString(fontRenderer, "MeloClient - Keystrokes Settings", width / 2, 20, 0xFFFFFF);
-        drawCenteredString(fontRenderer, "F7 opens this screen | F6 toggles HUD editor", width / 2, 34, 0xA0DFFF);
+        drawCenteredString(fontRenderer, "MeloClient - Keystrokes Settings", width / 2, 0, 0xFFFFFF);
+        if (page == 1) {
+            drawCenteredString(fontRenderer, "ARGB hex format: AARRGGBB (example: CC35B8FF)", width / 2, 31, 0xA0DFFF);
+            if (colorFields != null) for (GuiTextField field : colorFields) field.drawTextBox();
+            drawCenteredString(fontRenderer, "Chroma can be enabled independently per color.", width / 2, 205, 0xA0DFFF);
+        } else {
+            drawCenteredString(fontRenderer, "F7 opens settings | F6 moves the HUD | Middle click hides keys", width / 2, 29, 0xA0DFFF);
+        }
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 }
