@@ -247,9 +247,9 @@ public final class HeroModelLayer implements LayerRenderer<AbstractClientPlayer>
         bootR.render(scale);
         chestEmblem.render(scale);
         ModelRenderer signatureModel = individualSignatureModels[hero];
-        signatureModel.rotateAngleX = (float)Math.sin(anim * (0.42F + (hero % 5) * 0.07F)) * 0.045F;
-        signatureModel.rotateAngleY = (float)Math.cos(anim * (0.31F + (hero % 7) * 0.04F)) * 0.035F;
-        signatureModel.rotateAngleZ = (float)Math.sin(anim * 0.53F) * 0.025F;
+        signatureModel.rotateAngleX = (float)Math.sin(anim * HeroVisualCatalog.animationFrequencyX(hero)) * HeroVisualCatalog.animationRollAmplitude(hero);
+        signatureModel.rotateAngleY = (float)Math.cos(anim * HeroVisualCatalog.animationFrequencyY(hero)) * HeroVisualCatalog.animationRollAmplitude(hero) * 0.82F;
+        signatureModel.rotateAngleZ = (float)Math.sin(anim * HeroVisualCatalog.animationFrequencyZ(hero)) * HeroVisualCatalog.animationRollAmplitude(hero) * 0.66F;
         signatureModel.render(scale);
 
         // Named signature geometry: web cartridges, arc reactor, shield and claws.
