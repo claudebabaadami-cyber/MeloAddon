@@ -26,6 +26,85 @@ public final class HeroAbilityEngine {
         float damage = slot == 3 ? 12.0F : (slot == 2 ? 7.0F : 4.5F);
         double radius = slot == 3 ? 7.0D : (slot == 2 ? 5.0D : 3.5D);
 
+        // Named antagonist signatures with direct combat, movement and control interactions.
+        if (name.equals("kang the conqueror")) {
+            add(player, MobEffects.SPEED, slot == 3 ? 260 : 180, slot == 3 ? 3 : 2);
+            add(player, MobEffects.RESISTANCE, 140, 1);
+            for (EntityLivingBase target : nearby(player, player.posX, player.posY, player.posZ, radius + 2.0D))
+                if (target != player) add(target, MobEffects.SLOWNESS, slot == 3 ? 180 : 100, 3);
+            return true;
+        }
+        if (name.equals("ultron") || name.equals("sentinel")) {
+            add(player, MobEffects.RESISTANCE, slot == 3 ? 300 : 180, 2);
+            add(player, MobEffects.STRENGTH, 180, 1);
+            shockwave(player, radius + 1.0D, damage + 2.0F, 1.1D);
+            return true;
+        }
+        if (name.equals("mysterio") || name.equals("mysterio (classic)")) {
+            add(player, MobEffects.INVISIBILITY, slot == 3 ? 180 : 100, 0);
+            EntityLivingBase target = lookTarget(player, 18.0D);
+            if (target != null) {
+                add(target, MobEffects.BLINDNESS, slot == 3 ? 120 : 70, 0);
+                add(target, MobEffects.SLOWNESS, 100, 1);
+                if (slot == 3) hit(player, target, damage);
+            }
+            return true;
+        }
+        if (name.equals("enchantress") || name.equals("purple man") || name.equals("druig")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 26.0D : 18.0D);
+            if (target != null) {
+                add(target, MobEffects.SLOWNESS, slot == 3 ? 220 : 140, 4);
+                add(target, MobEffects.WEAKNESS, 160, 2);
+            }
+            add(player, MobEffects.ABSORPTION, 160, 2);
+            return true;
+        }
+        if (name.equals("apocalypse") || name.equals("onslaught")) {
+            telekinesis(player, radius + 3.0D, slot == 3 ? 1.5D : 0.9D, true);
+            add(player, MobEffects.STRENGTH, 220, 2);
+            add(player, MobEffects.RESISTANCE, 220, 2);
+            return true;
+        }
+        if (name.equals("molecule man")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 28.0D : 20.0D);
+            if (target != null) {
+                target.motionY = Math.max(target.motionY, slot == 3 ? 1.15D : 0.7D);
+                target.velocityChanged = true;
+                hit(player, target, damage + 2.0F);
+            } else telekinesis(player, radius + 2.0D, 0.8D, true);
+            add(player, MobEffects.RESISTANCE, 160, 2);
+            return true;
+        }
+        if (name.equals("annihilus")) {
+            shockwave(player, radius + 2.0D, damage + 3.0F, 1.2D);
+            add(player, MobEffects.STRENGTH, 180, 2);
+            add(player, MobEffects.RESISTANCE, 180, 1);
+            return true;
+        }
+        if (name.equals("dormammu") || name.equals("dormammu (dark dimension)") || name.equals("mephisto")
+                || name.equals("mephisto (classic)") || name.equals("blackheart")) {
+            telekinesis(player, radius + 2.0D, slot == 3 ? 1.3D : 0.8D, true);
+            add(player, MobEffects.FIRE_RESISTANCE, 220, 0);
+            add(player, MobEffects.ABSORPTION, 180, 2);
+            EntityLivingBase target = lookTarget(player, 22.0D);
+            if (target != null) { hit(player, target, damage + 2.0F); target.setFire(slot == 3 ? 8 : 4); }
+            return true;
+        }
+        if (name.equals("modok") || name.equals("leader")) {
+            EntityLivingBase target = lookTarget(player, slot == 3 ? 26.0D : 18.0D);
+            if (target != null) { add(target, MobEffects.SLOWNESS, 160, 3); add(target, MobEffects.WEAKNESS, 140, 2); }
+            add(player, MobEffects.NIGHT_VISION, 220, 0);
+            add(player, MobEffects.RESISTANCE, 160, 1);
+            return true;
+        }
+        if (name.equals("taskmaster")) {
+            EntityLivingBase target = lookTarget(player, 6.0D);
+            if (target != null) { lunge(player, target, slot == 3 ? 1.25D : 0.8D); hit(player, target, damage + 2.0F); }
+            add(player, MobEffects.RESISTANCE, 160, 1);
+            add(player, MobEffects.SPEED, 160, 1);
+            return true;
+        }
+
         // Added roster identities receive named mechanics rather than only generic buffs.
         if (name.equals("black bolt")) {
             shockwave(player, radius + 3.0D, damage + 4.0F, slot == 3 ? 1.8D : 1.1D);
